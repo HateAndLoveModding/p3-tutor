@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s2",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (d) — an agent is a loop: the model picks an action, the program runs it, and the result comes back so the model can decide its next step, until it stops. That action-and-feedback loop is what makes it an agent, not any property of a single call.\n- (a) is wrong because a longer, more detailed prompt only changes what one call describes; it gives no way to act or get new information back. Suppose it did make something an agent: a one-shot chatbot with an exhaustive prompt would still produce one answer and stop, never actually checking a real calendar. This is M1, mistaking elaborate instructions for the agentic loop.\n- (b) is wrong because remembering past chats is a separate feature from the ability to act. Suppose memory alone made an agent: perfect recall of old conversations still couldn't check tomorrow's calendar — it would just restate old chats. This is M3, confusing memory with the acting loop.\n- (c) is wrong because a bigger context window just lets one call hold more text; it still produces one output and stops, so it still can't check a live calendar or come back with a fresh answer."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (c) — once the model decides to use the tool, it outputs a structured request: the tool's name (check_calendar) plus the arguments it filled in. That request is text, not an action; the program reads it and does the real work.\n- (a) is wrong because the model never opens the booking system itself. Suppose it did: there'd be no need for a check_calendar tool at all, and the program would have no role between the model's two outputs. This is M4, treating the model as if it performs the action instead of requesting it.\n- (b) is wrong because it skips who decides — the stem says the model decides to use the tool, so the decision is inside the model's turn, not something the program notices on its own.\n- (d) is wrong for the same reason as (a): outputting the tool's Python code would mean the model is handing back your implementation rather than requesting it, and the model can't run that code either way. This is the same M4 as (a)."
+    },
+    {
+      "id": "q3",
+      "verdict": "wrong",
+      "misconception": "M6",
+      "feedback": "- Wrong: you picked (c), 'No change; it will eventually fix the bug.' Nothing here supports that: the agent has made the same edit and hit the same failing test forty times with no new information, so there's no reason the forty-first step differs from the first. Suppose it were true that agents always converge eventually: the loop would need some signal that an attempt failed, and the failing test is that signal — but the model isn't using it to try something different, so 'eventually' never arrives on its own. This is M6, the belief that an agent needs no stopping condition at all.\n- Right: (b) is the answer — a step limit stops the loop and hands the problem back to a person once it's clearly going nowhere; that safeguard lives in the program, not something the model can give itself mid-loop.\n- (a) is wrong because the problem isn't missing information — all 40 steps are already in context — so a bigger window just gives it more room to keep repeating itself.\n- (d) is wrong because this agent isn't failing from a lack of instruction; telling it to 'try harder' gives the program no mechanism to notice the loop and end it."
+    },
+    {
+      "id": "q4",
+      "verdict": "partial",
+      "misconception": "M4",
+      "feedback": "- Right: your number, 4, is correct. The model is called once for the original question, then once after each of the three tool results comes back (check_calendar, search_manuals, check_training_record) — 3 tool-triggering calls plus the final-answer call, 3 + 1 = 4.\n- Wrong: your reasoning — 'the model can only run one tool itself each time it's called' — reaches the right count but the wrong picture of who runs the tool. The model never runs these tools itself; each call it only requests one of them (or writes the final answer), and the program around it actually executes the tool and feeds the result back in.\n- Why: suppose the model really could run a tool itself inside a call — it wouldn't need to be called again afterward, and the answer would be 1, not 4. The fact that it's 4 is exactly the evidence that the model never runs the tool: every tool request ends that call and costs a fresh one to see the result. This is M4, the same misconception behind options (a) and (d) in q2."
+    },
+    {
+      "id": "q5",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: 'the result goes back in as the next input... and then the model takes its next turn with that in front of it, so it can figure out what to do next' covers both parts the key wants: what happens (the tool result is added to the model's next input) and why (so the model can use it to decide the next step or write the final answer). Your group-chat analogy fits: like a reply in a group chat, the model only sees the latest result once it's added to the conversation, and its next turn responds to everything said so far, including that result."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: you have the first part — the model does rely on the tool's name to pick which tool fits the request; 'check_calendar' signals that it's for checking the calendar.\n- Missing: the name alone isn't the whole story. The key also wants the tool's description — what it does and the parameters it takes — because that's the full information the model is actually given to choose between tools.\n- Why: a name alone can mislead. Suppose the model only ever looked at names: a tool named check_calendar that was actually written to *book* a slot rather than check availability would fool the model into using it for the wrong purpose, because it never reads the tool's real code — only whatever text description the program hands it."
+    }
+  ],
+  "summary": "You're solid on the structure of the agent loop and what the model actually outputs when it calls a tool (q1, q2), and q5 shows real understanding of why the result goes back to the model as new input, not just that it does. Two things need work: M6 in q3 — you picked 'it'll eventually work' for a stuck agent, but nothing in a repeating failure loop makes the next identical attempt different; only an explicit stopping condition like a step limit ends it. And M4 in q4 — your number (4) was right, but your reasoning still has the model 'running' the tool itself; the model only ever requests a tool, and the program runs it and reports back, which is exactly why 3 tool calls plus 1 final answer costs 4 separate model calls. On q6, naming only the tool's name (and not its fuller description) was partial credit, a separate, smaller gap. Next step: re-read the agent-loop lesson's section on who executes a tool call, then re-trace q4 yourself, writing out after each tool result 'program runs tool → sends result back → model is called again,' so the M4 distinction sticks before your next spaced-practice attempt."
+}

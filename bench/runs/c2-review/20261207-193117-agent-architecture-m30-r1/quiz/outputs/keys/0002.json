@@ -1,0 +1,53 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "Ask who decides the order of the steps: if the code fixes it in advance, every part is a workflow; if the model chooses at run time what to do next, it is an agent. The number of model calls doesn't answer that, because a fixed-order workflow can call the model many times too.",
+      "accepted": [
+        "Whether the sequence of steps is fixed by the code ahead of time (workflow) or chosen by the model as it goes (agent); call count says nothing about who is choosing the order.",
+        "Who controls the next step, code or the model; both workflows and agents can call the model several times, so counting calls cannot tell them apart."
+      ],
+      "rationale": "The defining question is who owns the control flow: a part is a workflow when its sequence of steps is fixed by the developer's code no matter what the model's outputs are, and an agent when the model itself decides, at run time, what to do next and when to stop. Call count is orthogonal to that: a workflow can chain several fixed model calls, and an agent can finish in one. A common wrong answer is 'count the model calls, or count the tools, and the one with more is the agent' (M7): this fails because a workflow with several fixed steps can out-call a short agent run. A partial answer names only half the criterion, for example 'ask if the model decides things' without contrasting it against the code fixing the order, or vice versa."
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The order of check_calendar, check_training_record and make_booking never changes, whatever the model extracts from the sentence, so the code owns the control flow and this is a workflow; the model is only supplying arguments, not deciding what happens next or in what order. (a) counts the tools instead of asking who sequences them (M7): three tools run in a fixed order is still a workflow. (b) treats any judgment call by the model, such as reading out a machine name and time, as agent-level autonomy (M8); extracting a value is not the same as deciding the next step. (d) judges the category by how simple or cheap the tools are rather than by who controls their order (M9): three simple calls run in a model-chosen order would still be an agent. (e) judges the category by how often the task runs rather than by who controls the order within one run (M13): a high-volume task can be built either way.",
+      "distractors": {"a": "M7", "b": "M8", "d": "M9", "e": "M13"}
+    },
+    {
+      "id": "q3",
+      "answer": "No, this is an agent: the model itself decides which action to take next and when to stop on each call, instead of the code fixing that; handling the same kind of request every time, or looking like one feature from outside, doesn't make something a workflow.",
+      "accepted": [
+        "No. It's an agent, because the model, not the code, is choosing between search_manuals and ask_followup and deciding when to stop; being the same feature for every question is irrelevant to that.",
+        "No, your teammate is wrong: what makes it a workflow or agent is who picks the next action, and here the model picks it every time, with no fixed limit."
+      ],
+      "rationale": "This is an agent, because on every call the model itself is choosing which action to take and when it has enough to answer, with no limit fixing how many times it can loop; that the feature always handles 'a manual question' from the outside says nothing about who controls the steps on the inside. The common wrong answer is 'yes, because it's always the same feature handling the same kind of request' (M15): this confuses a feature's consistent purpose with a fixed internal control flow, when the two are independent. A partial answer gets 'no' right but gives an unrelated reason, such as calling search_manuals and ask_followup 'two tools' (M7), instead of pointing at who decides between them."
+    },
+    {
+      "id": "q4",
+      "answer": "A fixed workflow: since the same three steps apply to every machine and every student, a model given freedom here could not do anything useful that the fixed sequence doesn't already do, so its only effect would be added cost and a chance it skips or reorders a safety check.",
+      "accepted": [
+        "Workflow, because an agent's planning would have nothing to plan here, every case already follows the same steps, so the only thing letting the model decide could add is cost and the risk of a mistake, not a better outcome.",
+        "Build it as a workflow: the policy never branches, so a fixed sequence already gets the best possible outcome at the lowest cost, and an agent could only match that at best or get it wrong at worst."
+      ],
+      "rationale": "This is a workflow, not just because the steps happen to be fixed, but because that fixedness means an agent has nothing to gain here: it cannot reach a better outcome than the fixed sequence already gets, since there is no case the policy doesn't already cover, so giving the model room to plan only adds cost and a chance it skips or reorders a check. A common wrong answer is 'agent, because safety matters and the model should be free to be careful,' which shows the misconception that agents are inherently more careful or reliable (M12): here there is nothing extra for care to improve on. A partial answer correctly says 'workflow' but stops at 'the steps are fixed,' without explaining why that fixedness means an agent adds risk rather than value."
+    },
+    {
+      "id": "q5",
+      "answer": "b",
+      "rationale": "Because the number and order of diagnostic checks cannot be known before seeing the photo and the student's answers, no fixed sequence of steps could be written in advance to cover every case, which is exactly the situation where letting the model decide its own next step, as an agent, pays for its extra cost. (a) treats a workflow as unconditionally cheaper regardless of the task (M10): here a workflow would need to either miss cases its fixed steps did not anticipate or stuff in every possible check for every student, which costs more than an agent that only asks what it needs. (c) judges the choice by input type (an image) instead of by how predictable the task's steps are (M11): plenty of image-handling tasks are fully decomposable and suit a workflow. (d) treats agents as unconditionally more accurate at every task (M12): that ignores the real tradeoff of higher cost and compounding errors, and is wrong for the well-defined tasks in q2 and q4. (e) confuses the single message the student sends with the number of internal steps the assistant can take to answer it (M14): one incoming message can still trigger several internal tool calls or follow-up questions.",
+      "distractors": {"a": "M10", "c": "M11", "d": "M12", "e": "M14"}
+    },
+    {
+      "id": "q6",
+      "answer": "No: the two-step workflow already handles every case, since search reliably finds what's needed on the first try, so adding open-ended looping would only add cost and the risk of extra, unnecessary steps without fixing any real gap.",
+      "accepted": [
+        "No, the worry isn't a good reason: since the first search is already enough every time, giving the model room to loop just adds cost and risk for no benefit.",
+        "No. 'Feels rigid' isn't evidence of a case the two steps can't handle; because the task is fully covered already, an agent's extra freedom here is pure downside."
+      ],
+      "rationale": "The reason to add agent-style freedom would be a real case the fixed two steps can't handle, and there isn't one: search already finds what's needed every time, so letting the model loop or ask follow-ups could only add cost and the risk of unnecessary extra steps, never a better outcome. A common wrong answer is 'yes, give it the freedom, since agents are more flexible and can catch cases a fixed workflow would miss' (M12): that argument needs an actual missed case to point to, and this task has none. A partial answer correctly says 'no' but gives a reason unrelated to the task, such as 'agents are always worse' in general, instead of pointing at search already covering every case here."
+    }
+  ]
+}

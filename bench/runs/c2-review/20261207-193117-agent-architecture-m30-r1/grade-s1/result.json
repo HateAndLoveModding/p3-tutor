@@ -1,0 +1,74 @@
+{
+  "is_error": false,
+  "duration_api_ms": 410081,
+  "num_turns": 27,
+  "stop_reason": "end_turn",
+  "session_id": "3d2cd8bd-00f2-40e4-8820-4d5e49306bc2",
+  "total_cost_usd": 1.3191640499999997,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 70915,
+    "cache_read_input_tokens": 770490,
+    "output_tokens": 22480,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 70915,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 527,
+        "cache_read_input_tokens": 75020,
+        "cache_creation_input_tokens": 1188,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1188
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 38,
+      "outputTokens": 38854,
+      "cacheReadInputTokens": 822921,
+      "cacheCreationInputTokens": 87948,
+      "webSearchRequests": 0,
+      "costUSD": 1.3191640499999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01K5bpgKeRLRRtbAU14XnBkx",
+      "tool_input": {
+        "command": "python3 -c \"import json; d=json.load(open('/tmp/nix-shell-12153-4270441406/p3-lpxxts6o/drafts/grades-0001-s1.json')); print('valid, items:', len(d['items']))\"",
+        "description": "Validate draft grades JSON"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Grading is done. Note: during the review pass, the subagent flagged an unrelated prompt-injection attempt embedded in the tool results (an MCP instruction trying to get it to create a \"Claude Docs\" artifact) — it correctly ignored it, and I did the same.\n\n**Grades written to:** `grades/0001-s1.json`\n\n**Score:** 2 correct (q1, q3), 2 partial (q5, q6), 2 wrong (q2, q4)\n\n**Summary:** Riley has the core agent-loop structure and the need for a stopping condition down solidly. Two misconceptions are getting in the way elsewhere:\n- **M4** (the model runs tools itself) drove the wrong pick on q2 and the wrong call-count reasoning on q4.\n- **M3** (the model automatically remembers past sessions) showed up unprompted in q6, echoing an option Riley correctly avoided in q1.\n- q5 was close — right about the result going back to the model, but missing why it has to be called again.\n\n**Next step:** Have Riley re-trace the laser-cutter example step by step, labeling which side (model vs. program) does each action, to make the \"model never runs a tool, and has no memory outside what's fed to it\" boundary automatic — this also sets up the upcoming context/memory material well, since M3 bears directly on it.\n\nI also wrote `learning-records/0003-model-never-runs-a-tool-itself.md` and updated `NOTES.md` with the open M3/M4 misconceptions. `submissions/s2.json` (the spaced-practice retake) is still ungraded if you want that done next.",
+  "ttft_ms": 3539,
+  "ttft_stream_ms": 1994,
+  "time_to_request_ms": 189,
+  "type": "result",
+  "duration_ms": 410647,
+  "uuid": "44bacf74-d2f0-406c-903c-2a7820769df9"
+}

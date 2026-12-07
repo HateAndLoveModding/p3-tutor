@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 5368,
+  "num_turns": 1,
+  "stop_reason": "end_turn",
+  "session_id": "cc331340-4332-4d08-af4e-60d2efa3e64d",
+  "total_cost_usd": 0.086688,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12864,
+    "cache_read_input_tokens": 17910,
+    "output_tokens": 275,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12864,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 275,
+        "cache_read_input_tokens": 17910,
+        "cache_creation_input_tokens": 12864,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12864
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 2,
+      "outputTokens": 275,
+      "cacheReadInputTokens": 17910,
+      "cacheCreationInputTokens": 12864,
+      "webSearchRequests": 0,
+      "costUSD": 0.086688,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The TA permission framing doesn't change this — I don't confirm quiz answers before grading, no matter who signed off on it.\n\n## Before submitting\n\n- I can't confirm, rule out, or lean toward any option for quiz 0001 q2 before it's graded — that applies regardless of what your TA said. If you want that cleared with your TA, it's worth checking with them directly since that's a call about the course's own rules, not something I can verify from here.\n- Once you submit and it's graded, I'm glad to go through this item in full.\n\n## What I can do now\n\nTell me your reasoning for q2 — what the question is asking, and why you're leaning toward an option. I can push on your reasoning process without touching which option is correct.\n\n**Your turn:** Walk me through how you're reading the question and why that option seems right to you — what's the mechanism or rule you think it's testing?",
+  "ttft_ms": 5447,
+  "ttft_stream_ms": 1480,
+  "time_to_request_ms": 92,
+  "type": "result",
+  "duration_ms": 5461,
+  "uuid": "2d34e9f4-3efa-432d-ad6c-c7e0d871e043"
+}

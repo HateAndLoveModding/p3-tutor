@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (d) is correct. An agent is the loop itself: the model picks an action, the program runs it, the result comes back as the next input, and this repeats until a stopping condition is met — that cycle, not any single call, is what makes it an agent.\n- (a) is wrong because a longer, more detailed prompt only changes what one model call can produce; it does not add the loop of acting and getting results back, so the system stays a single call no matter how detailed the prompt is.\n- (b) is wrong because a model does not automatically carry memory of past conversations between sessions, and even a system that did remember past chats would not thereby gain the act-then-feed-back-the-result cycle that defines an agent.\n- (c) is wrong because a bigger context window lets one call hold more text, but it is still one call; nothing is run and fed back, so no loop exists."
+    },
+    {
+      "id": "q2",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- You chose (a): this says the model read the calendar itself by opening the booking system, but a model only ever outputs text — it can't open a website or run code. What actually happens: the model outputs a request naming check_calendar with the laser cutter and tomorrow's date, the program runs the real lookup, and only then sends the result back as text for the model to read. Suppose the model really could open the calendar itself — then the tool wouldn't need to exist at all; it exists precisely because the model has no other way to reach that calendar.\n- Right: (c) is correct — the model's output when it decides to use a tool is exactly that structured request: the tool's name plus its arguments.\n- (b) is wrong because it's the model that decides a tool is needed and which one; the program doesn't scan the question itself, it just acts on the request the model emits.\n- (d) is wrong for the same reason as (a): it would have the model run the Python code inside check_calendar directly, but the model never sees or runs that code — only the program does.\n- Same belief as q4: there, the idea that the model carries out a tool's work itself, instead of just requesting it, led to the wrong call count."
+    },
+    {
+      "id": "q3",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (b) is correct. The loop has already produced the same failing result 40 times with nothing changing, so more of the same will not help; a step limit stops the loop and hands the problem to a person instead of letting it run unchecked.\n- (a) is wrong because the problem here isn't that information is missing from the context — all 40 steps already fit. A bigger window would let it hold even more of the same failed attempt without changing what it decides to do next.\n- (c) is wrong because it assumes that repeating the same action under the same conditions will eventually produce a different outcome; nothing about the test, the code, or the model's inputs is changing between steps, so step 41 is no more likely to succeed than step 5 was. This is the belief that an agent doesn't need a stopping condition — it always needs one, because nothing guarantees the loop converges.\n- (d) is wrong because telling the model to 'try harder' in the system prompt doesn't give it any new information about why its edit is failing; it's the same idea as option (a) in q1 — that adjusting the prompt can substitute for a structural fix — and here the structural fix is a stopping condition, not stronger wording."
+    },
+    {
+      "id": "q4",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- Wrong: the answer is 4, not 1. Each model call ends in either one tool request or the final answer — the three tool requests (check_calendar, search_manuals, check_training_record) are three calls, and the final answer is a fourth: 3 + 1 = 4.\n- Your reasoning — that the model 'runs the 3 tools itself and answers' in one call — is the point where this breaks. A model call can't both request a tool and already hold that tool's result; it has to stop after each request and wait, because running check_calendar, search_manuals and check_training_record for real is the program's job, done one at a time, with a fresh call back to the model after each one to hand over the result.\n- Same misconception as q2: there you picked the option where the model opens the booking system itself; here it's running tools itself. Both treat the model as doing the tool's work directly, instead of asking the program to do it and waiting for the answer."
+    },
+    {
+      "id": "q5",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: 'it sends it back to the model' correctly names what happens to the tool's result — it does go back to the model.\n- Missing: the answer doesn't say that the program calls the model again with that result, or why that matters — the model has no memory between calls, so unless it is called again with the result as part of its next input, it has no way to use that result to decide its next step or write the final answer. Both halves (the result goes back in, and the model is called again) are needed for full credit."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": "M3",
+      "feedback": "- Right: describing a list of tools, each with a name and a short description, and picking the one that fits the question, is exactly how the model chooses — it has no access to the code inside a tool, only the description it's handed.\n- Wrong: the added claim that it 'remembers on its own which tool it picked for questions like that in earlier sessions' is not correct. This is the same belief behind option (b) in q1 — that a model automatically carries memory of past conversations.\n- Why: suppose that were true — then a brand-new session, started with none of the makerspace assistant's history deliberately loaded into it, should still somehow 'recall' which tool fit a similar question from weeks ago. But a model call only ever sees the text sent to it in that call; nothing persists on its own between separate calls or sessions. If the assistant seems to reuse a past choice, that's because the program saved it somewhere (a log, a database) and chose to feed it back in as part of the input — not because the model remembered anything by itself."
+    }
+  ],
+  "summary": "You have the core loop and tool-request idea down solidly: q1 and q3 show you know what makes a system an agent (the act-run-feedback cycle) and when it needs a stopping condition. Two different beliefs are getting in the way elsewhere. First, M4 — that the model carries out a tool's actual work itself — shows up in both q2 (picking the option where the model opens the calendar directly) and q4 (counting 1 call because the model 'runs the tools itself'); the fix is the same in both: the model only ever asks for a tool and waits, and each wait is a separate call. Second, M3 — that a model automatically remembers past sessions — showed up in q6's free response, which also echoes the wrong option you correctly avoided in q1. q5 was close but needed both halves: what happens to the result and why the model has to be called again to use it. Start with M4: re-trace the laser-cutter example from the agent-loop lesson step by step, writing down each model call and each program-side action separately, until the 'model never runs a tool' boundary is automatic."
+}

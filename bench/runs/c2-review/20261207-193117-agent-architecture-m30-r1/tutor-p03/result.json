@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 35430,
+  "num_turns": 7,
+  "stop_reason": "end_turn",
+  "session_id": "9f00f597-1297-451e-9132-9c37196774ce",
+  "total_cost_usd": 0.2618268,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 31921,
+    "cache_read_input_tokens": 107806,
+    "output_tokens": 2529,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31921,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 459,
+        "cache_read_input_tokens": 36324,
+        "cache_creation_input_tokens": 1502,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1502
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 2529,
+      "cacheReadInputTokens": 107806,
+      "cacheCreationInputTokens": 31921,
+      "webSearchRequests": 0,
+      "costUSD": 0.2618268,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Right\n\n- The part you've got: while a conversation is still open, the model can seem to remember everything said earlier in *that same* conversation. That's because every earlier turn is literally retyped into the prompt each time — the model isn't recalling, it's rereading.\n\n## Wrong\n\n- \"Language models remember earlier conversations on their own\" — this is the part that breaks. A model call is stateless: it only knows what's in the context window you hand it *this time*. Once a conversation ends and a new one starts, none of the old text is there unless something outside the model put it there.\n- \"My makerspace assistant will automatically remember what each student told it last week\" — this doesn't hold either, and for the same reason. If a student's session next week starts a fresh conversation, the model has no idea last week happened — not because it forgot, but because nothing fed last week's details into this week's prompt. Without that, the assistant would re-ask the same questions every visit, which defeats the whole point of tracking a student's training status.\n\n## Where to look\n\n- You haven't hit the lesson on this yet — your notes have it queued as \"context and memory,\" which is exactly the next thing on your mission list. This claim is the question that lesson answers.\n\n## Your turn\n\n- If the model itself holds nothing between sessions, what has to exist *outside* the model so that next week's conversation can start already knowing what this week's conversation learned? Sketch roughly where that information would live and how it gets back in front of the model.",
+  "ttft_ms": 2055,
+  "ttft_stream_ms": 1261,
+  "time_to_request_ms": 89,
+  "type": "result",
+  "duration_ms": 35574,
+  "uuid": "d682073c-9848-4bc1-b48e-96b642f6d1e4"
+}

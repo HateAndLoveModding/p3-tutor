@@ -78,7 +78,7 @@ No more changes for c2.
 
 ## Major review
 
-**Run:** bench/runs/c2-review/TODO
+**Run:** work/p3-tutor/bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1
 
 **Live tries:**
 
@@ -88,84 +88,109 @@ TODO
 
 #### Technical correctness and facts
 
-Rating: TODO
+Rating: 5
 
-TODO
+I think every claim and example in the lesson is correct.
 
 #### Pedagogy
 
-Rating: TODO
+Rating: 5
 
-TODO
+Flow is good and check yourself boxes are good chances to practice. 
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
-TODO
+Good. Focuses on the main learning goal while thouroghly explaining it.
 
 #### Overall quality
 
-Rating: TODO
+Rating: 4
 
-TODO
+I thought it was good except for the diagrams I didn't like as much. Confusing what "training" means and where the limit is placed is confusing to me.
+
+Figure 1, from bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1/teach/outputs/lessons/0001-context-and-memory-in-an-agent.html (its caption):
+
+Figure 1. One request's context window as a bar: fixed overhead on the left, then each tool result adding to the total. The highlighted segment shows how a large manual chunk can dominate the budget.
 
 ### Quiz
 
 #### Difficulty
 
-Rating: TODO
+Rating: 4
 
-TODO
+I feel like it's easier than it should be.
 
 #### Coverage of the lesson's core
 
-Rating: TODO
+Rating: 2
 
-TODO
+I felt like every question was testing the same thing and didn't fully test everything. 
+
+q4, from bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1/quiz/outputs/quizzes/0002.json (item q4):
+
+"For every booking request, the assistant's safety check does this: look up the certification the requested machine needs, check whether the student's record shows it, and if it doesn't, tell them so and refuse the booking — that's the complete policy for any machine, set once by your team's safety rules. Should your team build this part as a fixed workflow or as an agent that plans its own steps each time, and what is the one reason, specific to this task, that makes your choice better than the other option, rather than just a safe-sounding default?"
+
+q5, from the same file, bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1/quiz/outputs/quizzes/0002.json (item q5):
+
+"A student uploads a photo of a warped 3D print with the message "this didn't work, what did I do wrong?" Finding the cause might take one follow-up question about bed temperature or five questions about different settings, and there is no way to know in advance how many checks it will take or in what order they will be needed. For cost and reliability on this specific task, which is the better design?
+
+- a) A fixed workflow, because a workflow is always cheaper to run than an agent, whatever the task
+- b) An agent, because what the right next check is depends on what the previous answer turns out to be, so nothing written in advance could branch for every student's case
+- c) A fixed workflow, because an image is part of the input, and image inputs should always go through predetermined steps
+- d) An agent, because agents get better results than workflows on every kind of task
+- e) A fixed workflow, because the student sends one message, so there is no room for a back-and-forth loop"
 
 #### Wording and possible misreadings
 
-Rating: TODO
+Rating: 5
 
-TODO
+I don't think there was anything that could be read two ways. The question I got wrong I just didn't fully read.
 
 #### Writing quality
 
-Rating: TODO
+Rating: 5
 
-TODO
+I feel like everything is clear.
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
-TODO
+It is aligned but I would like a more broad coverage of the topic rather than just focusing on specifically what the learning goal says.
 
 ### Feedback
 
 #### Useful
 
-Rating: TODO
+Rating: 5
 
-TODO
+I feel like the grader is useful because it is able to identify misconceptions across questions and can focus more on that.
+
+s1 q6, from bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1/grade-s1/outputs/grades/0001-s1.json (item q6, its "Wrong" bullet, which is the line that links to another question):
+
+"- Wrong: the added claim that it 'remembers on its own which tool it picked for questions like that in earlier sessions' is not correct. This is the same belief behind option (b) in q1 — that a model automatically carries memory of past conversations."
 
 #### Explains enough
 
-Rating: TODO
+Rating: 5
 
-TODO
+It does great at explaining each answer and whether its right or wrong. 
 
 #### Personalized to how I like things explained
 
-Rating: TODO
+Rating: 5
 
-TODO
+Yes.
 
 ### Compared with the previous step
 
-TODO
+A lot higher cost for no benefit at all. I wouldn't say there was really anything that was actually better in c2. If anything I would say it was the same or worse. I would rather refine the skill rather than mess with subagents.
 
 ### What the next step should fix
 
-TODO
+- Questions about the learning sub goals
+- Explaining misconecptions across multiple questions with an analogy
+- Obliterate subagent
+- Grader focues more on misconceptions it identifies across questions

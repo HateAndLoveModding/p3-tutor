@@ -1,0 +1,77 @@
+{
+  "is_error": false,
+  "duration_api_ms": 798846,
+  "num_turns": 51,
+  "stop_reason": "end_turn",
+  "session_id": "36ac052b-7a49-4763-a373-6a3192b299d2",
+  "total_cost_usd": 2.9514297499999995,
+  "usage": {
+    "input_tokens": 54,
+    "cache_creation_input_tokens": 123072,
+    "cache_read_input_tokens": 2484410,
+    "output_tokens": 46802,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 123072,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 683,
+        "cache_read_input_tokens": 127919,
+        "cache_creation_input_tokens": 776,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 776
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 68,
+      "outputTokens": 71023,
+      "cacheReadInputTokens": 2702390,
+      "cacheCreationInputTokens": 176577,
+      "webSearchRequests": 0,
+      "costUSD": 2.8153417499999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 70468,
+      "outputTokens": 3124,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 5,
+      "costUSD": 0.136088,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written the lesson. Here's a summary:\n\n**`lessons/0001-context-and-memory-in-an-agent.html`** — Objective O3, 30 minutes.\n\n- **1. The context window** — what counts toward it (system prompt, history, tool defs, output), tokens vs. words, why bigger isn't automatically better (context rot), and the cost tie-in to your sponsor's budget.\n- **2. What's kept between steps of the loop** — the model itself remembers nothing; continuity within a session is the program resending the whole growing transcript every call, traced through all four calls of the laser-cutter example.\n- **3. What's kept between sessions** — nothing survives a closed session unless the program writes a small, structured fact to durable storage and a later session reads it back in, worked through a student's training record from Monday to Thursday.\n- **4. Retrieval and notes as memory** — pulling one relevant chunk of a large fixed source (the manual) versus an agent's own progress notes on a long task, and when each applies.\n- **Main points**, then **Go further** (primary source: Anthropic's [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).\n\nIt went through one review pass: the reviewer caught a slightly misattributed token-size figure and a misquote (both fixed against the actual sources), a couple of worked examples that set up a \"decision point\" but never showed it happening (now shown), a duplicated Common Mix-Up across two sections (cut), and a cramped figure box (resized). Details are in `review-records/0001-lesson.md`.\n\nI also wrote a one-page **cheat sheet** (`cheatsheets/context-and-memory.html`) with the four-mechanism table and the \"which one do I need\" decision rule, and started `RESOURCES.md` with the three sources used.\n\nAsk me anything about it, or say `/quiz` when you want to check what stuck.",
+  "ttft_ms": 2765,
+  "ttft_stream_ms": 1657,
+  "time_to_request_ms": 151,
+  "type": "result",
+  "duration_ms": 787680,
+  "uuid": "b76a1820-bc86-4176-9821-c6c2d3ca9e45"
+}

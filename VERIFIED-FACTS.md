@@ -20,3 +20,11 @@ Each line: the date, the fact in my words, and the guide page that asks for it.
 - 2026-11-20: I read every output of the c1-skills full run, with the lesson opened in my browser. (guide/08-step1-skills.html, "The Run line and the outputs")
 - 2026-11-20: In my c1-skills live tries I started with a lesson request and saw Skill(teach), Skill(quiz), Skill(grade) and Skill(tutor) each load. (guide/08-step1-skills.html, "Your own sessions route requests through tutor/CLAUDE.md")
 - 2026-11-20: I took the c1-skills full run's quiz before I opened its key; I lost the answers I wrote then and rewrote them from memory in c1-skills-final-evaluation-full-run.md. (guide/08-step1-skills.html, "The Run line and the outputs")
+
+## 5 Step 2, c2-review
+
+- 2026-12-07: I read every output of the c2-review full run: the lesson in my browser, the quiz before its key, both grades, and the loop records. (guide/09-step2-review-loops.html, "The Run line and the outputs")
+
+## Left as is
+
+- 2026-12-07: I am leaving the c2-review live tries undone, because the README makes them optional. (guide/09-step2-review-loops.html, "Live tries, with fork mode off")
