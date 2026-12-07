@@ -1,0 +1,51 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflows vs. agents in the makerspace assistant",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O4",
+      "stem": "At your design review, a teammate says: \"Our student check-in script must be an agent, since it calls check_calendar and then check_training_record every time a student logs in.\" In one or two sentences, explain what is wrong with using \"it calls more than one tool\" as the test for being an agent, and state what the test should be instead."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "Two designs for the makerspace assistant's intake step. Design A: a fixed piece of code always runs check_calendar, then check_training_record, then replies with a fixed-format summary — the same three steps, in the same order, every single time, no matter what the student asked. Design B: the model reads the student's question first and decides for itself, case by case, whether to call check_calendar, check_training_record, search_manuals, more than one of them, or none at all, and in what order, based on what each result says. Which of these is best described as an agent, and why?",
+      "options": [
+        {"id": "a", "text": "Design A, because a fixed script is simpler to write and test, and simplicity is what separates a workflow from an agent."},
+        {"id": "b", "text": "Design B, because it calls more different tools than Design A, and using more tools is what makes a system an agent."},
+        {"id": "c", "text": "Design A, because it never hands any reasoning to a language model, and a workflow is any design that contains no LLM calls at all."},
+        {"id": "d", "text": "Design B, because at each point it is the model, not the program's code, that is in charge of what happens next; in Design A that choice was already made by whoever wrote the script, before any student ever asked a question."},
+        {"id": "e", "text": "Design A, because its steps and output never change between requests, and a workflow is defined as whichever design behaves more predictably overall."},
+        {"id": "f", "text": "Design B, because letting the model choose which tools to call will use more tokens per request, and higher cost is what defines an agent."}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O4",
+      "stem": "The equipment-booking feature has two parts. Part 1: whenever a booking request comes in, a fixed piece of code always runs check_calendar, then check_training_record, then confirm_slot, in that exact order, with no step ever skipped or reordered. Part 2: if confirm_slot reports a conflict, the model is handed the conflict details and decides, call by call and based on what each tool returns, whether to look for a different time, message the student to ask for alternatives, or escalate to a staff member — continuing to decide its own next step until the booking is resolved. In one or two sentences, name which part is the workflow and which part is the agent, and say what in the description tells you which is which."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "The manual question-answering step has to handle whatever a student actually asks: which safety steps apply to a specific machine, how two manuals disagree, whether a part substitution is allowed, and many other phrasings and combinations nobody wrote down in advance. One teammate proposes letting the model read the student's question, decide for itself which manual sections to pull up, and decide whether one lookup is enough or another is needed before answering, call by call, until it has enough to answer. A second teammate objects: \"An agent costs more model calls per question than a hardcoded script, so we should script this step the same way we scripted the return-confirmation step.\" In one or two sentences, say whether the first teammate's agent design is the right call here, and what is wrong with the second teammate's objection."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Every equipment-return confirmation follows the same three steps for every student: mark the equipment back in inventory, close out the booking record, and send a confirmation message — the steps and their order never change. A teammate wants to build this return step as an agent, arguing that handing the model the three tools and letting it decide, case by case, will let the confirmation message come out more naturally worded for each student. Given your team's small model budget, say whether this step should be a workflow or an agent, and give the reason that actually settles the question here, not the teammate's reason about wording."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "At last month's design review, your team built the FAQ step as a full agent: for every student question, the model is given five tools (search_manuals, check_calendar, check_training_record, list_machines, escalate_to_staff) and decides, call by call, which of them if any to use — even though in practice at least 95% of FAQ questions are answered correctly by a single search_manuals call with no other tool ever needed. Your sponsor is now asking why the model budget is running out faster than planned. In one or two sentences, explain what in this design is driving the extra cost, and what change would fix it without losing correctness on the hard 5% of questions."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 303540,
+  "num_turns": 21,
+  "stop_reason": "end_turn",
+  "session_id": "d309ffe2-d28a-4a21-9de8-df8b0395dd92",
+  "total_cost_usd": 1.0946985,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 64208,
+    "cache_read_input_tokens": 665035,
+    "output_tokens": 16305,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64208,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 393,
+        "cache_read_input_tokens": 68050,
+        "cache_creation_input_tokens": 1474,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1474
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 34,
+      "outputTokens": 29588,
+      "cacheReadInputTokens": 694945,
+      "cacheCreationInputTokens": 79420,
+      "webSearchRequests": 0,
+      "costUSD": 1.0946985,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Grading's done. Here's the summary for the learner:\n\n**Grades written to `grades/0001-s1.json`** — score: **2 correct, 2 partial, 2 wrong**.\n\n- **Correct:** q1 (what makes a system an agent), q3 (step limit as the safeguard for a stuck agent)\n- **Partial:** q5 (named that the result goes back to the model, but not why), q6 (tool-picking from descriptions was right, but added a false claim that the model remembers tool choices across sessions)\n- **Wrong:** q2 and q4 — both from the same belief: that the model itself runs or reads a tool directly, rather than just requesting it and waiting for the program to hand back a result\n\n**Summary:** The loop structure is solid. The thing to fix first is that model/program boundary behind q2 and q4 — go back to the laser-cutter scenario and trace it one call at a time, writing down exactly what the model receives and outputs at each step.\n\nI also noticed q6's extra claim about the model \"remembering\" past tool choices across sessions echoes the same wrong idea you correctly rejected in q1 (automatic memory of conversations) — worth watching for when memory comes up next in the mission.",
+  "ttft_ms": 1252,
+  "ttft_stream_ms": 1075,
+  "time_to_request_ms": 90,
+  "type": "result",
+  "duration_ms": 303858,
+  "uuid": "10987acb-696a-4d73-bdf1-9a67a55a1eae"
+}

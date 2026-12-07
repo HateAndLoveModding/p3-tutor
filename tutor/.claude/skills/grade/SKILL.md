@@ -102,12 +102,10 @@ The `summary` is a few direct sentences to the learner on the whole submission:
 - Each misconception the submission shows, once, with the items it caused and the one sentence that corrects it.
 - The one thing to work on first and a concrete next step: a section of the lesson to revisit, or a short exercise to do, such as tracing a case from the quiz step by step.
 
-## 5. Write the files
+## 5. Write the draft
 
-1. Write `grades/NNNN-sN.json` exactly as `FORMATS.md` shows: the quiz and submission ids, one entry per quiz item in the quiz's order with `id`, `verdict`, `misconception` and a non-empty `feedback`, and the `summary`.
-   Check the JSON is a single valid object, with `\n` inside strings rather than raw line breaks.
-2. Write a learning record in `learning-records/` when the grades are evidence: real understanding of something non-trivial, or a misconception to work on, in the format in `FORMATS.md`, with the quiz, submission and items as its evidence.
-3. Update `NOTES.md` with what the learner now knows and the misconceptions still open.
+Write the draft to `drafts/grades-NNNN-sN.json`, exactly as `FORMATS.md` shows for `grades/NNNN-sN.json`: the quiz and submission ids, one entry per quiz item in the quiz's order with `id`, `verdict`, `misconception` and a non-empty `feedback`, and the `summary`.
+Check the JSON is a single valid object, with `\n` inside strings rather than raw line breaks.
 
 ## 6. Check before you finish
 
@@ -117,6 +115,18 @@ The `summary` is a few direct sentences to the learner on the whole submission:
 4. No bullet asserts that something is wrong without its reason; each wrong answer is walked through, and each misconception is followed through as if it were true until it breaks.
 5. A misconception shared by several items is named as shared in each of them and in the summary.
 
-## 7. Finish
+## 7. Review with a fresh reader
 
-End in the chat with a short message: the grades file's path, the score in plain counts (such as "3 correct, 2 partial, 1 wrong"), the summary, and the one next step.
+Start the `grade-reviewer` subagent, with a task message naming `drafts/grades-NNNN-sN.json`, the quiz and the key, and wait for its report before you go on.
+
+- **Revise** the draft to answer every finding; where you disagree with one, leave it as it is and say why in the loop's record (below).
+- **One pass only**: revise once from this review and move on to step 8, with no second review of the revision.
+
+Write a record of the pass to `review-records/NNNN-sN-grade.md`: what the reviewer found, and what changed or why a finding was left unaddressed.
+
+## 8. Finish
+
+1. Write `grades/NNNN-sN.json` once, from the latest draft, exactly as `FORMATS.md` shows; never write a draft into `grades/`.
+2. Write a learning record in `learning-records/` when the grades are evidence: real understanding of something non-trivial, or a misconception to work on, in the format in `FORMATS.md`, with the quiz, submission and items as its evidence.
+3. Update `NOTES.md` with what the learner now knows and the misconceptions still open.
+4. End in the chat with a short message: the grades file's path, the score in plain counts (such as "3 correct, 2 partial, 1 wrong"), the summary, and the one next step.

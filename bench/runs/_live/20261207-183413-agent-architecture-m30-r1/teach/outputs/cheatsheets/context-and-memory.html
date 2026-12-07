@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --ok: #2f6b3a; --ok-soft: #e7f2e9;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e; --accent: #eaa77a; --accent-soft: #2c231d; --ok: #9fd3a8; --ok-soft: #1c2a1f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    p.sub { color: var(--muted); font-family: var(--sans); font-size: 0.9rem; margin: 0 0 1.5rem; }
+    dfn { font-style: normal; font-weight: 600; }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--accent-soft); border-radius: 4px; padding: 0.1em 0.3em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.75rem 0 1.5rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .rule { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; background: var(--ok-soft); margin: 1rem 0; }
+    .rule ol { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+    .rule li { margin-bottom: 0.4rem; }
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--muted); font-family: var(--sans); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Cheat sheet: context and memory</h1>
+  <p class="sub">For <a href="../lessons/0001-context-and-memory.html">Lesson 1: Context and memory</a> &middot; Objective O3</p>
+
+  <h2>Terms</h2>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><dfn>Token</dfn></td><td>A chunk of text, roughly a word or part of one; the unit a model reads and writes in.</td></tr>
+    <tr><td><dfn>Context window</dfn></td><td>The total tokens one request can hold: system prompt, tool defs, conversation, tool results, and output, all together.</td></tr>
+    <tr><td><dfn>Context rot</dfn></td><td>Accuracy and recall degrade as token count grows, even when the request still fits.</td></tr>
+    <tr><td><dfn>Stateless</dfn></td><td>The model keeps nothing between calls; each call's input is everything it will ever see for that call.</td></tr>
+    <tr><td><dfn>Retrieval</dfn></td><td>A tool-run search that returns only the matching passage of a larger source, for this one turn.</td></tr>
+    <tr><td><dfn>Note / memory</dfn></td><td>A record the program writes during one session and reads back at the start of a later one.</td></tr>
+  </table>
+
+  <h2>Where does a fact belong?</h2>
+  <div class="rule">
+    <ol>
+      <li>Needed only to answer this one question, and already written down somewhere searchable (a manual, past tickets)? &rarr; <strong>Retrieval.</strong> Fetch just the matching section as a tool result.</li>
+      <li>Needed again in a future session, and specific to one case (a date, a decision, a status)? &rarr; <strong>A note.</strong> Write it once; read it back at the start of the next session.</li>
+      <li>Needed on every single call, and small and stable (the assistant's role, its rules)? &rarr; <strong>The system prompt.</strong></li>
+      <li>None of the above, and nothing was done on purpose? &rarr; It's gone. Nothing crosses a session boundary by default.</li>
+    </ol>
+  </div>
+
+  <h2>Retrieval vs. notes</h2>
+  <table>
+    <tr><th></th><th>Retrieval</th><th>Notes / memory</th></tr>
+    <tr><td>Source</td><td>A large document that already exists (a manual)</td><td>A short fact the assistant itself produced</td></tr>
+    <tr><td>Written by</td><td>Someone else, ahead of time</td><td>The assistant's own program, during a session</td></tr>
+    <tr><td>Changes the model?</td><td>No &mdash; fetched fresh each time</td><td>No &mdash; only the application's stored text changes</td></tr>
+    <tr><td>Typical size</td><td>One matching section of a larger whole</td><td>A few lines: a date, a decision, a status</td></tr>
+  </table>
+
+  <h2>Before sending a request, check</h2>
+  <div class="rule">
+    <ol>
+      <li>What's already in the window: system prompt + tool defs + conversation so far.</li>
+      <li>Whether the next piece (a tool result, a retrieved passage) is worth adding in full, not just whether it fits.</li>
+      <li>Whether anything from this session needs to survive past it &mdash; if so, write a note before the session ends.</li>
+    </ol>
+  </div>
+
+  <footer>From <code>lessons/0001-context-and-memory.html</code>. Sources: see <a href="../RESOURCES.md">RESOURCES.md</a>.</footer>
+</main>
+</body>
+</html>

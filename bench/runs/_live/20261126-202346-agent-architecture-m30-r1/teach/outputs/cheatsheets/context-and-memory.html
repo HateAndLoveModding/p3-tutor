@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory in an agent</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e; --accent: #eaa77a; --accent-soft: #2c231d; --code-bg: #23211e; }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    h2 { font-size: 1.1rem; margin: 1.8rem 0 0.5rem; font-family: var(--sans); color: var(--accent); }
+    p.sub { font-family: var(--sans); color: var(--muted); font-size: 0.9rem; margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.75rem 0 1.25rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
+    ul { padding-left: 1.2rem; }
+    .box { background: var(--accent-soft); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Context and memory in an agent</h1>
+  <p class="sub">Quick reference for <a href="../lessons/0001-context-and-memory-in-an-agent.html">Lesson 1</a>, objective O3.</p>
+
+  <h2>What counts toward the context window</h2>
+  <ul>
+    <li>System prompt</li>
+    <li>Every message so far (user and assistant)</li>
+    <li>Every tool result returned so far</li>
+    <li>The tool definitions themselves</li>
+    <li>The model's output for this call</li>
+  </ul>
+  <p>Not counted: the model's training data. A call's context window is <em>only</em> what is sent to and generated in that one request.</p>
+
+  <h2>What persists, and where</h2>
+  <table>
+    <tr><th>Scope</th><th>Persists by default?</th><th>How to extend it</th></tr>
+    <tr><td>Within one session (across steps)</td><td>Yes — full history resent every call</td><td>Nothing needed; trim with compaction if it gets too large</td></tr>
+    <tr><td>Across separate sessions</td><td>No — new session starts empty</td><td>Write to storage (memory) before the session ends; read it back at the start of the next one</td></tr>
+  </table>
+
+  <h2>Retrieval vs. memory: which one do I need?</h2>
+  <table>
+    <tr><th>Question</th><th>Use</th></tr>
+    <tr><td>Is this a large, mostly fixed resource someone else wrote (manuals, docs)?</td><td>Retrieval — chunk it, embed it, search it by meaning, return the top matches</td></tr>
+    <tr><td>Is this a fact the agent itself produced or learned, that must survive past this session?</td><td>Memory — write a note to storage, read it back with a tool call next time</td></tr>
+    <tr><td>Is this only needed for the rest of the current conversation?</td><td>Neither — it is already in context and will be resent automatically</td></tr>
+  </table>
+
+  <div class="box">
+    <strong>Both still cost tokens.</strong> A retrieved chunk or a memory note enters the context window exactly like any other tool result. Context rot applies to it too: keep what you retrieve and what you store small and relevant, not exhaustive.
+  </div>
+
+  <h2>A working memory pattern</h2>
+  <ul>
+    <li>Start of session: check memory first, before doing anything else.</li>
+    <li>During the session: write new facts to memory as they settle, not only at the end.</li>
+    <li>Keep one note per subject (one student, one project) so a later read pulls in only what is needed.</li>
+  </ul>
+
+  <p class="sub">Sources: <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a>; <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform Docs, Context windows</a>; <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Claude Platform Docs, Memory tool</a>; <a href="https://www.pinecone.io/learn/retrieval-augmented-generation/">Pinecone, RAG</a>.</p>
+</main>
+</body>
+</html>

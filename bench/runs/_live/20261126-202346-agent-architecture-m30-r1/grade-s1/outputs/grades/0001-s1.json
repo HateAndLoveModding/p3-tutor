@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (d) An agent is the loop itself: the model picks an action, the program carries it out, and the result feeds back in, repeating until a stop condition is met. That cycle, not model size or prompt length, is what makes something an agent.\n- (a) is wrong because a longer, more detailed prompt only changes what one model call is told to do; it adds no pick-act-observe cycle. This is M1: treating a more detailed prompt as what turns a system into an agent.\n- (b) is wrong because automatic memory of every past conversation isn't guaranteed, and plenty of agents run the loop with no memory at all. This is M3, the belief that automatic cross-session memory is the defining trait of an agent - it reappears in your own answer to q6, where you added a very similar claim.\n- (c) is wrong because a bigger context window just lets one call hold more text; it doesn't give the system a way to act, see a result, and decide what to do next. Context size and the agent loop are separate ideas."
+    },
+    {
+      "id": "q2",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- Right: (c) is correct. The model's output when it decides to call a tool is a structured request naming check_calendar with the machine and date as arguments - a request, not a result.\n- You chose (a): \"the calendar entries, which it read by opening the booking system on its own.\" Walk through what actually happens: the model's only channel out is text - it cannot reach outside itself and open a booking system. Suppose it really could act directly on the world like that: then there'd be no reason for check_calendar to exist as a separate tool at all, and the program would have no way to know what the model did, since text is all it ever produces. What actually happens is the model names the tool and its arguments, and the program is the one that goes and reads the calendar. This is M4 - the model acts directly instead of asking the program to act for it - and it's the same belief behind your q4 answer.\n- (b) is wrong because it reverses who decides: the stem already says \"the model decides to use it,\" so the model's own output triggers the call, not the program noticing a booking-related topic and calling the tool on its own.\n- (d) is wrong for the same root reason as (a): the model never has or runs the Python code inside check_calendar, it only names the tool it wants run. This is the same M4 misconception, showing up again alongside (a) and in q4."
+    },
+    {
+      "id": "q3",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (b) is correct. The agent is stuck repeating the same edit against the same failing test, so more steps add no new information; the safeguard is a condition, like a step limit, that ends the loop and hands the problem back to a person.\n- (a) is wrong because all 40 steps already fit in context - the problem isn't that the model can't see enough, it's that it keeps choosing the same action despite seeing all of it. A bigger window doesn't change that choice.\n- (c) is wrong, and this is the misconception M6: believing an agent will eventually self-correct if left running. Suppose that were true - then you'd expect step 41 to try something different from step 40. But the model is responding to the same failing feedback it has already responded to 39 times before with the same edit; nothing in its input has changed, so there's no new signal to make it diverge. Left alone, it has no reason to ever stop repeating.\n- (d) is wrong because telling the model to \"try much harder\" is just more instruction text, not new information. It's as likely to produce the same edit again, since the actual input driving its choice (the failing test, the code) hasn't changed."
+    },
+    {
+      "id": "q4",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- Wrong: you answered 1, reasoning that \"the model gets the question once, then it runs the 3 tools itself and answers.\" The right count is 4.\n- Why: each model call ends with either one tool request or the final answer, never both and never more than one tool call per turn. The three tool requests (check_calendar, search_manuals, check_training_record) are three separate calls, and the final answer is a fourth: 3 + 1 = 4.\n- Your count of 1 comes from the same belief behind your q2 answer: that the model runs the tools itself inside a single call, rather than asking the program to run each one and report back before the next step. This is M4. Suppose that were true: the model would need the actual code for check_calendar, search_manuals and check_training_record available to execute, and the whole point of the program running tools and feeding results back would disappear - but those tools exist precisely because the model can't run them, only request them, one at a time, waiting for each result before it can ask for the next."
+    },
+    {
+      "id": "q5",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: you have the core mechanic - the program sends the tool's result back to the model.\n- Missing: the why, and that this happens by calling the model again with the result included as part of its next input.\n- Why: full credit needs both the what and the why. Your answer stops at \"sends it back,\" which could be read as the result just being handed over and left somewhere, rather than the model being called again so it can actually use the result to decide its next step or write the final answer. Think of the difference between sliding a note under a door and handing someone a note and waiting for them to read it and respond - the loop needs the second: the model has to be invoked again with the result in front of it before anything moves forward."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": "M3",
+      "feedback": "- Right: you correctly said the model gets sent a list of tools, each with a name and a description of what it does, and picks the one that fits the request - that's exactly how the model knows which tool to call, from the description it's given, not from seeing the tool's code.\n- Wrong: the added claim that \"it also remembers on its own which tool it picked for questions like that in earlier sessions\" isn't how this works.\n- Why: a model has no automatic memory between separate sessions - each call only sees what's actually included in its input that time (the tool descriptions, the conversation so far). Suppose it were true that the model remembered past tool choices on its own: then two separate makerspace-assistant sessions run on different days, with no code anywhere saving or loading anything, would somehow agree on which tool to use without any shared state connecting them - but nothing carries information between runs unless the program explicitly saves and reloads it. This is M3, the same misconception you correctly rejected as option (b) in q1 - it's worth noticing it still shows up here when you're reasoning freely instead of picking from options."
+    }
+  ],
+  "summary": "You've got the loop itself down (q1, q3): you can name the stopping-condition safeguard and reject the 'bigger model' and 'longer prompt' distractors without hesitation. Two misconceptions are behind the rest. M4 - thinking the model runs tools or acts on the world itself, rather than asking the program to do it - cost you q2 and q4; in both you described the model executing the action directly inside one call. M3 - automatic memory across sessions - you correctly ruled out in q1 but then reintroduced as an extra claim in q6, which shows it's not fully settled even though you can spot it as a wrong option. q5 was partial just for missing the 'why' (the program calls the model again with the result so it can act on it), not a misconception. Next step: re-trace the laser-cutter or manual-lookup example step by step, writing next to each step whether the model or the program did it - that will pin down M4 directly, since it's the idea driving both of your wrong answers."
+}

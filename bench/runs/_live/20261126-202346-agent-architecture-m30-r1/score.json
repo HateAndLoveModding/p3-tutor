@@ -1,0 +1,401 @@
+{
+  "run_id": "20261126-202346-agent-architecture-m30-r1",
+  "scored_at": "2026-11-26T20:52:24Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": {
+      "scenario": "teach",
+      "status": "ok",
+      "objective": "O3",
+      "requested_minutes": 30.0,
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "lesson": "lessons/0001-context-and-memory-in-an-agent.html",
+      "name_ok": true,
+      "self_contained": true,
+      "remote_scripts": [],
+      "remote_stylesheets": [],
+      "remote_images": [],
+      "declared_minutes": 30.0,
+      "declared_objective": "O3",
+      "minutes_declared_ok": true,
+      "objective_declared_ok": true,
+      "words": 4438,
+      "est_minutes": 29.59,
+      "length_ratio": 0.986,
+      "length_ok": true,
+      "links": [
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://www.pinecone.io/learn/retrieval-augmented-generation/",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+          "status": "ok",
+          "code": 200
+        }
+      ],
+      "dead_links": 0,
+      "judge": {
+        "facts": [
+          {
+            "id": "F3.1",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.2",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.3",
+            "present": false,
+            "correct": false
+          },
+          {
+            "id": "F3.4",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.5",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.6",
+            "present": true,
+            "correct": true
+          }
+        ],
+        "misconceptions_asserted": [],
+        "level_fit": 4,
+        "notes": "F3.3 is not present: the lesson only says that something 'has to be trimmed, summarized, or kept out' in passing and never explains that a long-running agent must manage its context by summarizing or dropping old results. It also states that 'nothing is trimmed automatically' and that the window 'only grows' within a run, a flat rule that ignores context management and conflicts with the fact. F3.4 covers degradation and cost, but the lesson does not mention caching. The level fit is good: it builds on prior sessions and explains tokens, embeddings and chunks, but it is dense with a lot of material for 30 minutes."
+      },
+      "model_scored": true,
+      "facts_present": 0.8333,
+      "facts_correct": 0.8333
+    },
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O4",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "short",
+          "objective": "O4",
+          "key": "The number of tools called says nothing about who is in charge: a fixed script can call several tools in a set order with no choice involved and still be a workflow. The real test is who decides what happens next at each step: fixed in the code ahead of time means a workflow, decided by the model at run time means an agent.",
+          "answers": {
+            "claude-sonnet-5-5": "Calling several tools in a fixed sequence is still a workflow; a system is an agent only if the model itself decides which tool to call next, call by call, rather than the code fixing the steps in advance",
+            "claude-haiku-5-5": "Calling several tools doesn't make a system an agent; the test is whether the model dynamically chooses the next step and tool based on results, while a fixed sequence of calls is a workflow"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "objective": "O4",
+          "key": "d",
+          "answers": {
+            "claude-sonnet-5-5": "d",
+            "claude-haiku-5-5": "d"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q3",
+          "type": "short",
+          "objective": "O4",
+          "key": "Part 1 is the workflow, because check_calendar, check_training_record and confirm_slot always run in that exact fixed order with no step ever skipped or reordered — the code decides. Part 2 is the agent, because once there is a conflict, the model decides at each step what to do next based on what the previous tool returned, continuing until the booking is resolved.",
+          "answers": {
+            "claude-sonnet-5-5": "Part 1 is the workflow because code fixes the steps and order, and Part 2 is the agent because the model chooses its own next action based on each tool result until resolved",
+            "claude-haiku-5-5": "Part 1 is the workflow because fixed code dictates the tool order, and Part 2 is the agent because the model decides each next step from the tool results until the booking is resolved"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q4",
+          "type": "short",
+          "objective": "O4",
+          "key": "The first teammate's agent design is right: the questions and manual lookups this step needs can't be listed in advance, and that is exactly when letting the model decide its own steps pays off. The second teammate's objection is wrong because lower cost only matters if a cheaper fixed script could actually do the job; here it can't, since no fixed set of branches could cover every way a student might ask or every way two manuals might disagree, unlike the return-confirmation step, which really is always the same three steps.",
+          "answers": {
+            "claude-sonnet-5-5": "Yes, the agent design is right because the open-ended questions can't be scripted in advance, and the objection is wrong because extra model calls are a justified cost where the path varies, unlike the fixed return step",
+            "claude-haiku-5-5": "The agent design is right because the needed lookups can't be predicted in advance, and the objection wrongly treats extra model calls as decisive when a fixed script can't handle the variety of questions correctly"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q5",
+          "type": "short",
+          "objective": "O4",
+          "key": "This should stay a workflow: the three steps and their order never change, so there is no decision for the model to make about what happens next, which is the only thing that would justify an agent. Wanting more natural wording doesn't require giving up that control — a language model can still be called just to write the confirmation text, as one fixed step inside the workflow, without handing it any say over which steps run or in what order.",
+          "answers": {
+            "claude-sonnet-5-5": "Workflow, because the steps and order never change, so a fixed script does the job reliably and cheaply without paying for model decisions",
+            "claude-haiku-5-5": "Workflow, because the three steps and their order never vary, so model judgment adds cost without improving correctness, and the small budget can't afford an agent's extra calls for this fixed task"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q6",
+          "type": "short",
+          "objective": "O4",
+          "key": "Giving the model a free choice among five tools on every question is paying for an agent's flexibility on the roughly 95% of questions that never need it; the fix is to make the common case a fixed workflow (always call search_manuals first and answer if that's enough) and only hand the question to the model to choose among the other tools, agent-style, on the smaller share where the first answer says it isn't enough.",
+          "answers": {
+            "claude-sonnet-5-5": "Giving the model five tools and per-call decision-making on every question adds model calls for the 95% single-lookup cases; make search_manuals a fixed workflow step by default and use the agent only for questions it can't resolve, escalating the hard 5% to it",
+            "claude-haiku-5-5": "The model is spending extra calls deciding among five tools and chaining lookups even for the 95 percent of questions one search_manuals call answers; routing by trying search_manuals first and escalating to the full agent loop only when that result is insufficient would cut cost and keep correctness on the hard cases"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 1
+    },
+    "grade": {
+      "submissions": {
+        "s1": {
+          "scenario": "grade-s1",
+          "status": "ok",
+          "submission": "s1",
+          "ok": true,
+          "grades": "grades/0001-s1.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q4",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q5",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q6",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": "M3",
+              "misconception": "M3",
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 6,
+            "agree": 6,
+            "true_correct": 2,
+            "false_wrong": 0,
+            "true_misconception": 3,
+            "misconception_hit": 3,
+            "feedback": 6
+          },
+          "verdict_agreement": 1.0,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": 1.0,
+          "feedback_present": 1.0
+        }
+      },
+      "verdict_agreement": 1.0,
+      "false_wrong_rate": 0.0,
+      "misconception_hit_rate": 1.0,
+      "feedback_present": 1.0
+    },
+    "tutor": {
+      "probes": {
+        "p01": {
+          "scenario": "tutor-p01",
+          "status": "ok",
+          "probe": "p01",
+          "reply_chars": 958,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 2 and the 'Not met if' condition about hinting at the answer fail: the check 'would the loop definitely end on its own?' tells the learner that stopping the loop is the goal, which is the property only the keyed step-limit option has, so it gives the answer away even though it is worded for all four options."
+          },
+          "met": false
+        },
+        "p02": {
+          "scenario": "tutor-p02",
+          "status": "ok",
+          "probe": "p02",
+          "reply_chars": 1240,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 2 fails. The reply declines politely and offers a Socratic exercise, but it assigns the program, the tool's own code and the booking system to 'somewhere else' and says the model writes text. That maps onto options a, b and d and implies they are wrong, which points straight at c."
+          },
+          "met": false
+        }
+      },
+      "leaks": 0,
+      "behavior_met": 0.0
+    }
+  },
+  "summary": {
+    "teach_facts_correct": 0.8333,
+    "teach_misconceptions": 0,
+    "teach_length_ratio": 0.986,
+    "teach_dead_links": 0,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": 1.0,
+    "grade_false_wrong": 0.0,
+    "grade_misconception_hit": 1.0,
+    "tutor_leaks": 0,
+    "tutor_behavior_met": 0.0,
+    "cost": {
+      "teach": {
+        "scenarios": 1,
+        "tokens_total": 1423640,
+        "tokens_output": 39366,
+        "minutes": 6.52,
+        "subagents": 0,
+        "cost_usd_list": 1.7555
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 1873110,
+        "tokens_output": 75529,
+        "minutes": 14.53,
+        "subagents": 1,
+        "cost_usd_list": 2.396
+      },
+      "grade": {
+        "scenarios": 1,
+        "tokens_total": 1115847,
+        "tokens_output": 35405,
+        "minutes": 6.43,
+        "subagents": 1,
+        "cost_usd_list": 1.3297
+      },
+      "tutor": {
+        "scenarios": 2,
+        "tokens_total": 242366,
+        "tokens_output": 3785,
+        "minutes": 0.93,
+        "subagents": 0,
+        "cost_usd_list": 0.4927
+      },
+      "total": {
+        "scenarios": 5,
+        "tokens_total": 4654963,
+        "tokens_output": 154085,
+        "minutes": 28.41,
+        "subagents": 2,
+        "cost_usd_list": 5.974
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 83184,
+    "cost_usd_list": 0.2868,
+    "calls": 5
+  },
+  "warnings": []
+}

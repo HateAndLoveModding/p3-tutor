@@ -27,6 +27,15 @@ An example of a finished entry:
 - Review: TODO
 - Kept in final: TODO
 
+### grade-reviewer
+
+- Kind: subagent
+- Step added: c2-review
+- Purpose: TODO
+- With and without: reviews/c2-review.md, Round 2 (without) and Round 3 (with)
+- Review: TODO
+- Kept in final: TODO
+
 ### quiz
 
 - Kind: skill
@@ -72,4 +81,13 @@ Last time you traced a request through the agent loop. Before we add memory, pul
 Recall
 A student asks, "Is the laser cutter free tomorrow at 3 pm?" The assistant has a calendar tool. Without looking back: who actually runs the tool, the model or the program around it? And after it runs, what happens to the result?
 Check your answer"
+- Kept in final: TODO
+
+### lesson-reviewer
+
+- Kind: subagent
+- Step added: c2-review
+- Purpose: TODO
+- With and without: reviews/c2-review.md, Round 3 (without) and Round 4 (with)
+- Review: TODO
 - Kept in final: TODO

@@ -1,0 +1,51 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflows vs. agents: who owns the control flow",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your team sketches two designs for the manual-lookup feature, and both call the tool search_manuals and both pass the results to the model to write the final answer. Design A: the code always calls search_manuals exactly once with the student's question, then always hands the result to the model to write an answer, for every question. Design B: the model reads the student's question, decides whether a search is needed at all, and if so, decides how many times to call search_manuals and when it has enough to answer. Which design is the fixed workflow and which is the agent, and what is the one difference between them that makes that so?"
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your assistant's equipment checkout step lets the model look at what the student wants to borrow, then decide, case by case, whether check_training_record is needed at all (skipping it for machines that require no training) and in which order to run the checks that remain. A teammate says, \"This is an agent, since the model is the one choosing which checks to run and in what order.\" In one or two sentences, is the teammate right or wrong, and why?"
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your sponsor's budget is small. The booking confirmation step (check_availability, then check_training_record, then ask for confirmation) runs in that exact order for every single booking request, with no exceptions. A teammate wants to turn this step into an agent, so the model can decide the order and whether to skip a check. Should this step stay a fixed workflow or become an agent? Give your decision and the one main reason."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A student can ask your assistant about any of the makerspace's 40 machine manuals, and which manual and which pages answer a given question differ unpredictably from one question to the next: some questions need one search, others need several searches across different manuals before there is enough to answer. Should the manual-lookup step be a fixed workflow or an agent? Give your decision and the one main reason."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "A teammate wants to turn the three-step equipment return process (scan_return_tag, then update_inventory, then ask the student to confirm the condition noted, always in that order for every return) into an agent, arguing that \"agents are more capable, so the system will handle edge cases better.\" Given that these three steps and their order never change from one return to the next, what is the best reason to keep this step as a fixed workflow instead?",
+      "options": [
+        {"id": "a", "text": "The steps and their order never vary across returns, so letting a model decide them adds cost and a chance of a wrong order, with no gain in flexibility"},
+        {"id": "b", "text": "The three tools would need to be rewritten to work differently inside an agent, since the same tool definitions cannot be reused once a model is the one deciding when to call them"},
+        {"id": "c", "text": "An agent requires training a custom model first, which the team has not budgeted for"},
+        {"id": "d", "text": "The model would need a much larger context window to hold all three steps at once, which raises the cost per request"},
+        {"id": "e", "text": "A fixed workflow's steps can be checked one at a time, while an agent's reasoning can never be traced or inspected once it starts deciding on its own"},
+        {"id": "f", "text": "Because the step ends by asking the student to confirm, only a fixed workflow can pause for a person's response; an agent cannot stop and wait for someone to answer"}
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A teammate hardcodes the manual-lookup step as a fixed workflow: for every question, the code runs search_manuals exactly twice with two pre-written queries, then hands both results to the model to write an answer. Some student questions are fully answered after the first manual is found, while others span several manuals and need more rounds of searching before there is enough to answer. In one or two sentences, is a fixed workflow a good fit for this step? Say why or why not, and name what would fit better if it is not."
+    }
+  ]
+}

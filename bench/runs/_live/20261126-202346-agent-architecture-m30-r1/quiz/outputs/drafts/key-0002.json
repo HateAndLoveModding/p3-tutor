@@ -1,0 +1,56 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "The number of tools called says nothing about who is in charge: a fixed script can call several tools in a set order with no choice involved and still be a workflow. The real test is who decides what happens next at each step: fixed in the code ahead of time means a workflow, decided by the model at run time means an agent.",
+      "accepted": [
+        "Tool count doesn't matter; what matters is whether the code or the model decides the next step. If check_calendar and check_training_record always run in the same fixed order, it's a workflow, not an agent.",
+        "Calling two tools instead of one doesn't make it an agent. The test is control: does fixed code decide the sequence, or does the model decide it at run time?"
+      ],
+      "rationale": "Full credit needs both parts: that tool count is not the test, and what the actual test is (who/what decides the next step, fixed-in-advance vs. decided-at-run-time). An answer that only says 'that's wrong' without naming the real test, or only restates that the script is fixed without saying why that matters, is partial. A common wrong answer agrees with the teammate, reasoning that two tools (or 'more complexity') means it must be an agent; that shows the misconception that tool use or tool count, rather than who controls the sequence, is what defines an agent (M5). Another common wrong answer is to say it depends on whether a language model is involved anywhere in the script; a check-in script that always calls the same two tools in the same order is a workflow even if a model later writes the greeting, because the order and choice of steps were never up to the model (M7)."
+    },
+    {
+      "id": "q2",
+      "answer": "d",
+      "rationale": "Design B is the agent because at each point the model itself, not the script, is in charge of what happens next, based on what the previous result said; Design A is a workflow because its three steps and their order were already decided by whoever wrote the code, before any student asked anything. Each wrong option either picks the wrong design, or picks a design for the wrong reason. (a) picks Design A for being simpler to build, which shows the misconception that implementation simplicity is the test rather than who controls the steps (M2); a workflow can be elaborate and an agent can be simple. (b) correctly points at Design B but for the wrong reason, treating the number of distinct tools called as what makes something an agent (M5); a design that always called the same five tools in the same fixed order would still be a workflow. (c) picks Design A on the claim that a workflow never involves a language model at all (M7); a workflow can absolutely include an LLM call at a step, as long as that step and its place in the sequence are fixed in advance. (e) picks Design A for behaving predictably, treating end-to-end predictability as the definition rather than a typical consequence of fixed control flow (M8); some workflows branch on conditions and are not perfectly predictable, and some agents end up doing the same thing every time without being any less an agent. (f) correctly points at Design B but for the wrong reason, treating higher token cost as what defines an agent (M9); cost is a common consequence of letting a model decide, not the test itself.",
+      "distractors": {"a": "M2", "b": "M5", "c": "M7", "e": "M8", "f": "M9"}
+    },
+    {
+      "id": "q3",
+      "answer": "Part 1 is the workflow, because check_calendar, check_training_record and confirm_slot always run in that exact fixed order with no step ever skipped or reordered — the code decides. Part 2 is the agent, because once there is a conflict, the model decides at each step what to do next based on what the previous tool returned, continuing until the booking is resolved.",
+      "accepted": [
+        "Part 1 is the workflow (fixed order, never changes); Part 2 is the agent (the model chooses its own next step from the tool results, in a loop, until it's done).",
+        "Part 1: workflow, since the three steps are hardcoded in a set order. Part 2: agent, since the model is the one deciding what happens next once a conflict shows up."
+      ],
+      "rationale": "Full credit names both labels correctly and points to the deciding detail for each: Part 1's steps are fixed in advance with no step ever skipped or reordered (so the code is in control), and Part 2 has the model choosing its own next action, call by call, from what comes back (so the model is in control) until the task ends. Getting both labels right with no reason given, or getting the reason right for only one part, is partial. A common wrong answer calls Part 1 the agent and Part 2 the workflow, the labels reversed; another says the whole feature is just 'a workflow' because it is one overall booking procedure with a single goal, which overlooks that Part 2 is exactly the part where the model, not the code, is choosing the next step (M10). A system does not have to be entirely one or the other: a fixed part and a model-directed part can sit side by side in the same feature."
+    },
+    {
+      "id": "q4",
+      "answer": "The first teammate's agent design is right: the questions and manual lookups this step needs can't be listed in advance, and that is exactly when letting the model decide its own steps pays off. The second teammate's objection is wrong because lower cost only matters if a cheaper fixed script could actually do the job; here it can't, since no fixed set of branches could cover every way a student might ask or every way two manuals might disagree, unlike the return-confirmation step, which really is always the same three steps.",
+      "accepted": [
+        "Agent is correct for this step, since the range of questions and lookups can't be predicted ahead of time. The second teammate is wrong to let cost alone decide, because a hardcoded script here would just give wrong or incomplete answers to save money.",
+        "Yes, agent is the right call: this task is open-ended. The objection fails because it only looks at cost and ignores that a fixed script couldn't actually handle the variety of questions."
+      ],
+      "rationale": "Full credit endorses the agent design for this step and explains why the cost objection fails even though it is factually true that agents cost more: cost is only a reason to prefer a workflow when a fixed path could succeed at the task, and here one can't, because the needed manual lookups and question types are not known in advance. Agreeing the agent is right without saying why the objection fails, or vice versa, is partial. The common wrong answer agrees with the second teammate, that lower cost should settle it regardless of whether the fixed script would actually work (M12); another common wrong answer says this step could still be scripted if the team just wrote enough branches for every question type, which overlooks that the space of things a student might ask or two manuals might disagree about cannot be fully enumerated in code the way the three return-confirmation steps can (M13)."
+    },
+    {
+      "id": "q5",
+      "answer": "This should stay a workflow: the three steps and their order never change, so there is no decision for the model to make about what happens next, which is the only thing that would justify an agent. Wanting more natural wording doesn't require giving up that control — a language model can still be called just to write the confirmation text, as one fixed step inside the workflow, without handing it any say over which steps run or in what order.",
+      "accepted": [
+        "Workflow, since the steps and order never vary; there's nothing for an agent's run-time choice to improve here. If you want better wording, use a model for that one fixed step, not by making the whole thing an agent.",
+        "Keep it a workflow. Nicer wording doesn't need run-time choice over the steps, so you can get it from a model call inside the fixed sequence instead of paying for an agent."
+      ],
+      "rationale": "Full credit names the workflow choice, ties it to the steps never varying (so there's no run-time decision to hand to a model), and addresses the teammate's wording argument directly: a model can supply nicer phrasing from inside a fixed step without being given any choice over the sequence itself, so wanting better wording doesn't actually argue for an agent. Naming 'workflow' without rebutting the wording argument, or rebutting it without naming the workflow choice, is partial. A common wrong answer agrees that wanting natural-sounding output means a model needs control over the steps, which shows the misconception that any desire to use a language model's output quality requires ceding step-by-step control to it, rather than just calling it once inside an otherwise fixed sequence (M7). Another common wrong answer recommends the agent anyway 'to be safe' for flexibility never described as needed, ignoring that the steps are stated to never change (M11)."
+    },
+    {
+      "id": "q6",
+      "answer": "Giving the model a free choice among five tools on every question is paying for an agent's flexibility on the roughly 95% of questions that never need it; the fix is to make the common case a fixed workflow (always call search_manuals first and answer if that's enough) and only hand the question to the model to choose among the other tools, agent-style, on the smaller share where the first answer says it isn't enough.",
+      "accepted": [
+        "The extra cost comes from running the full agent loop even on the 95% of questions one fixed search_manuals call would answer. Route: try the fixed search_manuals step first, and only drop into agent tool-choice for the cases that need more.",
+        "Most questions are paying for tool-choice reasoning they never use. Fix it by hardcoding the first search_manuals call and only letting the model pick among tools when that doesn't resolve the question."
+      ],
+      "rationale": "Full credit names the cause (the agent's tool-choice step runs, and is paid for, on nearly every question even though it changes nothing for the 95% that only ever need search_manuals) and a fix that keeps the hard 5% working (a fixed first step for the common case, falling back to the existing agent only when that first step is not enough). A common partial answer is 'use a cheaper or smaller model,' which can lower the cost per call but leaves every question still paying for an unneeded round of tool-choice; another partial answer is 'give the model fewer tools,' which trims the choice but does not stop the common case from running an agent loop at all. Both keep an agent where a workflow would do, so they only shrink the waste instead of removing it."
+    }
+  ]
+}

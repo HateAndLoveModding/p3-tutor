@@ -1,0 +1,80 @@
+{
+  "is_error": false,
+  "duration_api_ms": 818497,
+  "num_turns": 5,
+  "stop_reason": "end_turn",
+  "session_id": "809c671f-90fe-4e0c-b3b0-0b70deecc481",
+  "total_cost_usd": 2.226779850000001,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 25275,
+    "cache_read_input_tokens": 455657,
+    "output_tokens": 22046,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 25275,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 412,
+        "cache_read_input_tokens": 101754,
+        "cache_creation_input_tokens": 147,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 147
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 60,
+      "outputTokens": 70357,
+      "cacheReadInputTokens": 1653857,
+      "cacheCreationInputTokens": 120183,
+      "webSearchRequests": 0,
+      "costUSD": 2.220137850000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 5447,
+      "outputTokens": 239,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0066419999999999995,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification"
+  },
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The quiz is written: `quizzes/0002.json`, with its key at `keys/0002.json`.\n\n**Quiz 0002 — Workflows vs. agents: who owns the control flow** (objective O4), 6 items. This checks the objective itself since O4 hasn't been taught yet — no lesson exists for it, and Riley's prior exposure is just the agent loop (learning record 0002).\n\nLearning goals covered:\n- **Tell workflows and agents apart by who owns the control flow** (q1, q2) — classifying two parallel designs, and evaluating a claim about an existing design.\n- **Decide when a fixed workflow vs. an agent fits a task** (q3, q4) — one case that should stay a workflow, one that needs an agent.\n- **Diagnose a design that misuses the choice** (q5, q6) — spotting flawed reasoning for switching to an agent, and spotting a workflow that's too rigid for a task that actually varies.\n\nA draft went through a quiz-reviewer pass first; it caught a couple of stems that gave away their own answers, two items reusing the same scenario, and an mcq with distractors a learner could rule out without the topic — all fixed before finalizing. Details are in `review-records/0002-quiz.md`.",
+  "ttft_ms": 191044,
+  "ttft_stream_ms": 1178,
+  "time_to_request_ms": 24,
+  "type": "result",
+  "duration_ms": 258564,
+  "uuid": "22fccfa1-1f7b-4c07-9b10-aa942088370e"
+}

@@ -28,31 +28,53 @@ I want the subagent to check and make sure the skill criteria was followed and e
 
 ### Round 2
 
-**Run:** TODO
+**Run:** /work/p3-tutor/bench/runs/_live/20261126-131617-agent-architecture-m30-r1
 
 **My thoughts:**
 
-TODO
+I was very disappointed with the updated quiz. I just felt like all the questions were the same and all tested the same thing. I did like that it tried to fix the issue with all the questions were wrong asking the student to correct the issue. To me though I thought that maybe even then the answer was obvious. I don't know if that is just because I am familiar with the topic or Claude gives the answer away in the question.
+
+I want to add a grader reviewer subagent. 
+
+Ensure that all statements or claims and option answers are clearly stated as right or wrong. Ensure that the answer properly addresses the misconception that student had by explaining what is right and wrong and giving an example of what actually happens to help drive home the point.
 
 **What changed:**
 
-- Kind: TODO
-- Files: TODO
-- Why: TODO
+- Kind: new subagent
+- Files: tutor/.claude/agents/grade-reviewer.md, tutor/.claude/skills/grade/SKILL.md
+- Why: These thoughts ask for a reviewer that checks every claim and option is clearly marked right or wrong and that a named misconception is actually explained, not just asserted, with an example of what really happens; grade-reviewer's checklist covers both, plus whether a shared misconception is tied across items and whether the feedback fits PREFERENCES.md, and the grade skill now drafts into drafts/, sends the draft to grade-reviewer, revises once from that review (one pass, following what Round 1's quiz-reviewer loop showed about the 15-minute cap), and writes the final grades file.
 
 ### Round 3
 
-**Run:** TODO
+**Run:** work/p3-tutor/bench/runs/_live/20261126-202346-agent-architecture-m30-r1
 
 **My thoughts:**
 
-TODO
+I did not notice anything in the grader with the subagent that I didn't like but I also didn't notice anything that I really did like. I felt like it was mostly same same. 
+
+Add a teach reviewer subagent. It should check for correctness and clarity and quality.
 
 **What changed:**
 
-- Kind: TODO
-- Files: TODO
-- Why: TODO
+- Kind: new subagent
+- Files: tutor/.claude/agents/lesson-reviewer.md, tutor/.claude/skills/teach/SKILL.md
+- Why: These thoughts ask for a teach reviewer that checks correctness, clarity and quality; lesson-reviewer reports under four separate headings (technical correctness and facts, checked against web sources with a URL for each correction; pedagogy and clarity; alignment with the learning goal; overall quality), with checks drawn from what the c1-skills lesson review valued (complete prior-knowledge lists, step-by-step real-world worked examples, true main points, Check Yourself boxes), and the teach skill now drafts into drafts/, sends the draft to lesson-reviewer, revises once, and writes the final lesson.
+
+### Round 4
+
+**Run:** work/p3-tutor/bench/runs/_live/20261207-183413-agent-architecture-m30-r1
+
+**My thoughts:**
+
+I didn't really notice anything. I felt like it was about the same and didn't really add any major value.
+
+No more changes for c2.
+
+**What changed:**
+
+- Kind: other
+- Files: none; the tutor is unchanged
+- Why: These thoughts found the lesson about the same with lesson-reviewer and ask for no more changes in c2, so this round changes nothing and the tutor stays as Round 3 left it, ready for the c2-review snapshot.
 
 ## Major review
 

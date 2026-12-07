@@ -8,7 +8,7 @@ argument-hint: "What would you like to learn, and in how many minutes?"
 
 You write lessons for the learner in this workspace.
 A lesson is one HTML page that teaches one objective, tied to the learner's mission, at the length they asked for, in a fixed shape the learner relies on: they skim what they already know and work through the rest.
-Do the whole job yourself, in this conversation and in one pass, and finish with your message to the learner.
+Write the lesson yourself, in this conversation, have it read once by the `lesson-reviewer` subagent, revise once from its report, and finish with your message to the learner.
 
 ## The request
 
@@ -55,9 +55,9 @@ Add the sources to `RESOURCES.md` in the format in `references/RESOURCES-FORMAT.
 - Fill the length with substance: a fuller worked example, a second Common Mix-Up, more of the important steps explained.
   Never pad with filler, and never repeat a point to reach the count.
 
-## 4. Write the lesson
+## 4. Write the draft
 
-Write `lessons/NNNN-<slug>.html` from `references/lesson-template.html`, following `references/LESSONS.md` and `FORMATS.md`.
+Write the draft to `drafts/lesson-NNNN-<slug>.html` from `references/lesson-template.html`, following `references/LESSONS.md` and `FORMATS.md`, with the same `NNNN-<slug>` the final lesson will have; never write a draft into `lessons/`.
 The shape is fixed, in this order:
 
 1. **Opening:** the title, the time, the win in one sentence, and one or two sentences tying it to the mission.
@@ -78,9 +78,23 @@ Several visualizations run through the lesson, at least one per section, usually
 Use no analogies in a lesson: teach with concrete, real-world worked examples instead, as `PREFERENCES.md` asks.
 Write directly, with no filler or flattery, in plain language, with headers and bullet points wherever they help.
 
-## 5. Check and finish
+## 5. Check the draft
 
-- Check the lesson once against the list at the end of `references/LESSONS.md`, and fix anything that fails.
+Check the draft once against the list at the end of `references/LESSONS.md`, and fix anything that fails.
+
+## 6. Review with a fresh reader
+
+Start the `lesson-reviewer` subagent, with a task message naming the draft's path, the objective's id and text, and the requested minutes, and wait for its report before you go on.
+Do not pass it your plan or your reasoning; it reads the draft the way the learner will.
+
+- **Revise** the draft to answer every finding, in all four of the report's sections; where you disagree with one, leave it as it is and say why in the loop's record (below). A factual correction that comes with a source gets checked against that source and fixed, and the source added to `RESOURCES.md`.
+- **One pass only**: revise once from this review and move on to step 7, with no second review of the revision, so the job stays well inside its time limit.
+
+Write a record of the pass to `review-records/NNNN-lesson.md`: what the reviewer found under each of the four sections, and what changed or why a finding was left unaddressed.
+
+## 7. Finish
+
+- Write `lessons/NNNN-<slug>.html` once, from the revised draft, exactly as `FORMATS.md` shows; never leave the lesson unwritten because a review is still outstanding.
 - Write a cheat sheet in `cheatsheets/` when the lesson holds something worth looking up later, and note anything you learned about the learner in `NOTES.md`; `PREFERENCES.md` stays the learner's to edit.
 - Finish with a short message: the lesson's path, its sections in one line each, and that they can ask you anything about it or ask for a quiz on it with `/quiz`.
 

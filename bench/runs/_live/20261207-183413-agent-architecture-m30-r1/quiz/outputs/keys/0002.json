@@ -1,0 +1,56 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "Design A is the fixed workflow and Design B is the agent. The one difference is who decides the next step: in Design A the code fixes, in advance, that search_manuals runs exactly once for every question, while in Design B the model itself decides, as it goes, whether to search, how many times, and when it has enough to answer.",
+      "accepted": [
+        "A is the workflow, B is the agent, because in A the code always makes the same fixed call no matter the question, while in B the model is the one deciding whether and how many times to search.",
+        "A is a workflow and B is an agent: A's sequence of steps is written into the code ahead of time, B's sequence is chosen by the model at run time based on what it sees."
+      ],
+      "rationale": "Both designs call a tool and both use a model to write the answer, so what separates them is not whether a tool or a model is involved but who owns the control flow: in A the code decides the step (and that there is only one) before any question arrives, while in B the model decides at run time, question by question. A common wrong answer calls Design A the agent because it 'uses a tool' or 'uses the model,' missing that both designs do that; that confusion between tool-calling and being an agent is M7. An answer that only says which is which, with no reason tied to who decides the next step, is partial."
+    },
+    {
+      "id": "q2",
+      "answer": "The teammate is right: the model, not fixed code, is deciding the sequence of steps at run time (whether to skip a check and what order to run the rest), and that run-time, model-owned control over the sequence is exactly what makes a system an agent, regardless of how many or which tools it uses.",
+      "accepted": [
+        "Right, because the model is choosing the order and which checks happen each time, based on what it sees; owning that sequencing decision is what makes it an agent, not the number of tools involved.",
+        "Correct: control over the sequence has moved from the code to the model, which decides case by case whether to run check_training_record and in what order, and that is the hallmark of an agent."
+      ],
+      "rationale": "What makes this an agent is that the sequence of steps is no longer fixed in the code but decided by the model each time, based on what it encounters; the fact that it is 'the same tools as before' is irrelevant, since the tools being available does not say who decides when to call them. A common wrong answer says this is still a workflow because the same familiar tools are being called, mistaking unchanged tool access for unchanged control and so failing to recognize the shift in who owns the sequence; that error is M17. An answer that says 'right' but gives a reason unrelated to who decides the sequence (such as 'because it uses a model' or 'because it's smarter'), or gives no reason, is partial."
+    },
+    {
+      "id": "q3",
+      "answer": "Stay a fixed workflow. Since the three checks run in the same order for every request with no exceptions, a model would never actually choose a different order, so paying for a model call to decide something that never varies only adds cost and a small risk of a wrong choice, for no benefit.",
+      "accepted": [
+        "Keep it a workflow: the sequence never changes, so there is nothing for an agent's flexibility to buy you, only the extra cost (and occasional wrong order) of asking a model to decide it each time.",
+        "Fixed workflow, because the order of checks is identical for every booking, so a cheaper, predictable fixed sequence already does the job that an agent would do less predictably and at higher cost."
+      ],
+      "rationale": "Workflows suit tasks whose steps are known and do not vary, which is exactly this case; given a tight budget, the fixed order should stay in code rather than being re-decided by a model on every request. A common wrong answer says to make it an agent because 'agents are more capable' or 'more flexible,' without noticing that this task has no variation for that flexibility to help with; that bias toward always picking the more capable-sounding option is M13. An answer that picks the workflow correctly but gives no reason, or a reason not tied to the fixed order or the budget, is partial."
+    },
+    {
+      "id": "q4",
+      "answer": "An agent. Which manual and how many searches are needed differ unpredictably from one question to the next, so the right sequence of steps cannot be written into the code in advance; the model has to decide, as it goes, where to look and when it has enough to answer.",
+      "accepted": [
+        "Agent, because the number and target of the searches needed change per question in a way that cannot be fixed ahead of time, so something has to decide this at run time based on what comes back from each search.",
+        "This should be an agent: a fixed sequence of searches would either search too little for hard questions or waste calls on easy ones, since the right amount varies by question."
+      ],
+      "rationale": "Agents suit tasks where the number and nature of the needed steps depend on the specific input, which is the case here since manuals and page counts vary unpredictably by question. A common wrong answer keeps this a fixed workflow 'to control cost' or 'to keep it simple,' without noticing that a fixed number of searches will be wrong for many questions (too few for some, wasteful for others); preferring the workflow regardless of whether the task's steps actually vary is M14. An answer that picks agent correctly but gives no reason, or a reason that does not mention the unpredictability of the searches needed, is partial."
+    },
+    {
+      "id": "q5",
+      "answer": "a",
+      "rationale": "Since the three steps and their order are identical for every return, there is no variation for a model's judgment to add value to; letting the model decide instead only adds a model call's cost and a chance it picks a different, wrong order, which is why the fixed workflow is the better choice. Option b assumes a tool's definition must change depending on whether code or a model is calling it, when the same tool (its name, purpose and parameters) works either way; the difference is who decides to call it and when, not how the tool itself is built, which is M8. Option c assumes an agent needs a custom model trained or fine-tuned first, when an agent can be built by giving an already-capable model a set of tools and a loop; that is M9. Option d assumes the architectures differ by how much context a single call needs to hold, when the real difference is who decides the next step, not context window size; conflating the two is M10. Option e assumes an agent's tool calls and decisions are invisible once it starts, when each step an agent takes (what it called and what came back) can be logged and checked just like a workflow's steps; that is M15. Option f assumes only a fixed workflow can include a step that waits for a person's input, when an agent can just as easily have 'ask the student to confirm' as one of the actions it takes; believing an agent must be fully autonomous with no pause for a person is M16.",
+      "distractors": {"b": "M8", "c": "M9", "d": "M10", "e": "M15", "f": "M16"}
+    },
+    {
+      "id": "q6",
+      "answer": "No, a fixed workflow is not a good fit: the right number of searches needed varies by question and cannot be fixed in advance, so a fixed count of two either wastes a search on simple questions or leaves hard ones under-researched. An agent that lets the model decide, per question, whether to search again and when it has enough would fit better.",
+      "accepted": [
+        "Not a good fit: treating a need that varies per question as if it were fixed means two searches is sometimes too many and sometimes too few. This step should be an agent, so the model can keep searching until it has enough and stop early when it does not need to.",
+        "No, because hardcoding the search count ignores that different questions need different amounts of looking up; letting the model decide when to search and when to stop (an agent) would adapt to each question instead of over- or under-searching."
+      ],
+      "rationale": "This is the same mismatch as forcing a variable, per-input task into a fixed sequence: the number of steps actually needed depends on the question, so the code cannot fix it correctly for every case, and the fix is to let the model decide at run time, which is what an agent does. A common wrong answer says the design is fine, or proposes simply raising the fixed count (such as always searching three or four times), instead of moving the decision to the model; staying inside a fixed-workflow mindset for a task whose steps vary by input is M14. An answer that says 'no' but does not name the unpredictability of how many searches are needed, or does not recommend a model-driven decision, is partial."
+    }
+  ]
+}
