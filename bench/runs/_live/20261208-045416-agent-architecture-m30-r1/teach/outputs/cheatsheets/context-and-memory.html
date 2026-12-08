@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --warn: #8c2f39; --warn-soft: #f9eaec;
+      --ok: #2f6b3a; --ok-soft: #e7f2e9; --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e;
+        --accent: #eaa77a; --accent-soft: #2c231d; --warn: #f0a3ac; --warn-soft: #2f1f22;
+        --ok: #9fd3a8; --ok-soft: #1c2a1f; --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    .kicker { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.75rem 0 1.25rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    ul { padding-left: 1.2rem; }
+    li { margin-bottom: 0.3rem; }
+    code { font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em;
+           background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.3em; }
+    .box { border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1.25rem 0; }
+    .ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+    .warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cheat sheet &middot; from Lesson 1</div>
+  <h1>Context and memory: where does this fact go?</h1>
+
+  <h2>The three places a fact can live</h2>
+  <table>
+    <tr><th>Fact's shape</th><th>Where it goes</th><th>Why</th></tr>
+    <tr><td>Needed again later in the <em>same</em> running conversation</td><td>Nothing to do &mdash; it's already in the context</td><td>The program resends the whole transcript on every call within one session, automatically.</td></tr>
+    <tr><td>A small, already-known fact that must survive to a <em>new, later session</em></td><td>A note / memory file</td><td>Write it once when it's learned; read the whole small file back at the start of the next session. No search needed.</td></tr>
+    <tr><td>One relevant passage inside a document set too large to fit in context</td><td>Retrieval (chunk + embed + compare + top matches)</td><td>Only the few matching chunks go into the prompt, so cost and context rot stay low no matter how large the library is.</td></tr>
+  </table>
+
+  <h2>Quick token math</h2>
+  <ul>
+    <li>Tokens &asymp; words &times; 1.5 (English) &mdash; a 20,000-word manual is about 30,000 tokens.</li>
+    <li>Every token sent and every token returned is billed, on every call, separately priced.</li>
+    <li>Bigger context &ne; better answer: accuracy and recall degrade as a call's token count grows ("context rot"). Send only what the question needs.</li>
+  </ul>
+
+  <h2>The one question that decides it</h2>
+  <div class="box ok">
+    <strong>"Will this still be here if the session ends?"</strong> If no, and the fact is small and already known &mdash; write a note. If no, and the fact lives inside a large document &mdash; use retrieval. If yes (still the same session) &mdash; do nothing; it's already in context.
+  </div>
+
+  <h2>Two mix-ups worth remembering</h2>
+  <div class="box warn">
+    <strong>"Separate calls" &ne; "forgets step to step."</strong> Each agent-loop step is a separate model call, but the program resends the whole transcript so far every time &mdash; that's within one session only.
+  </div>
+  <div class="box warn">
+    <strong>A huge context window doesn't replace retrieval or notes.</strong> Fitting the whole manual library in the window still costs tokens every call and still risks context rot on a one-line question.
+  </div>
+
+  <p><a href="../lessons/0001-context-and-memory.html">Full lesson: Context and memory</a></p>
+</main>
+</body>
+</html>

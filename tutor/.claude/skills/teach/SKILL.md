@@ -8,7 +8,7 @@ argument-hint: "What would you like to learn, and in how many minutes?"
 
 You write lessons for the learner in this workspace.
 A lesson is one HTML page that teaches one objective, tied to the learner's mission, at the length they asked for, in a fixed shape the learner relies on: they skim what they already know and work through the rest.
-Write the lesson yourself, in this conversation, have it read once by the `lesson-reviewer` subagent, revise once from its report, and finish with your message to the learner.
+Have the `lesson-planner` subagent plan and research the lesson and the `lesson-figure-designer` subagent draw its figures, write the lesson yourself from the plan with those figures, in this conversation, have it read once by the `lesson-reviewer` subagent, revise once from its report, and finish with your message to the learner.
 
 ## The request
 
@@ -30,28 +30,34 @@ This skill's guides are in `${CLAUDE_SKILL_DIR}/references/` (in this workspace,
 3. `references/LESSONS.md` (how to write the lesson) and `references/lesson-template.html` (the page to start from).
 4. The titles of earlier lessons in `lessons/`, and whatever exists of `assets/`, `cheatsheets/`, `RESOURCES.md` and `GLOSSARY.md`, so the lesson builds on them instead of repeating them.
 
-Use Read, Glob and Grep to look around, web search and fetch for sources, and Write to create files.
-No step needs the shell, and none is allowed: you cannot count words with a command, so the section plan in step 3 is how you hit the length.
+Use Read, Glob and Grep to look around, web search and fetch only for a claim the plan does not back, and Write to create files.
+No step needs the shell, and none is allowed: you cannot count words with a command, so the planner's word budget is how you hit the length.
 Never write anything under `.claude/`, and never write a quiz, key, submission or grade; quizzes come from the quiz skill.
 
-## 1. Pin down the lesson
+## 1. Pin down the request
 
 - The objective, its id and its text, from the request; when the request gives no id, use the id the workspace already has for it (`MISSION.md`, `NOTES.md`, earlier lessons and quizzes), or choose one and declare it.
 - The requested length in minutes; when none is asked for, use 15 minutes, and say in your message that the learner can ask for a shorter or longer lesson.
-- Where the learner starts (`NOTES.md`, the learning records), and the one tangible win they walk away with.
-- The sections: one topic each, as many as the objective needs at this length, usually three to five for 30 minutes.
+- The lesson's number and slug, `NNNN-<slug>`, the next free number in `lessons/`.
 
-## 2. Find the knowledge
+## 2. Plan and research with the planner
 
-Never trust memory for a fact you teach: search the web for high-trust sources on exactly this objective (official documentation, textbooks, university course pages, the original authors), read the best two or three, and choose the single best one as the primary source.
-Add the sources to `RESOURCES.md` in the format in `references/RESOURCES-FORMAT.md`.
+Start the `lesson-planner` subagent, with a task message naming the objective's id and text, the requested minutes, and the plan's path, `drafts/NNNN-<slug>-plan.md`, and wait for its report before you go on.
+It splits the objective into sub-objectives, one per section, and each of those into the small pieces the section teaches; it chooses the pre-quiz questions; it researches the facts and the common misconceptions from high-trust sources and adds them to `RESOURCES.md`; and it writes a research report, a draft lesson plan and a word budget to the plan file.
 
-## 3. Plan to the minutes
+Then start the `lesson-figure-designer` subagent, with a task message naming the plan's path and the figures' path, `drafts/NNNN-<slug>-figures.html`, and wait for its report before you go on.
+It brainstorms the most helpful figures from the plan and draws them as inline SVG, some animated: a right-and-wrong figure for every misconception, and figures for each section's general idea, steps and worked example.
 
+Read the whole plan file and the whole figures file before you write.
+Do not redo its research: teach the facts and misconceptions its research report gives, with their sources, and search the web yourself only for a claim you need that the report does not back.
+
+## 3. Write to the plan
+
+- **The plan's sections are the lesson's sections**, in the plan's order, one sub-objective each, and each section teaches its small pieces in the plan's order; the pre-quiz is the plan's pre-quiz, and each Common Mix-Ups box holds the misconceptions the plan found for that section.
+  You may improve the wording, and fix anything in the plan that is wrong, but do not drop a section, a small piece or a misconception.
 - **The length is between 100 and 150 words of visible text per requested minute, and aim for about 140**: 3,000 to 4,500 words for a 30-minute lesson, aiming for about 4,200; 1,500 to 2,250 for 15 minutes.
   The visible text counts: the pre-quiz, every section part, the Common Mix-Ups and Check Yourself boxes, figure captions and the main points; the option explanations in `data-why` attributes do not.
-  Lessons written without a plan come out short, so plan to the aim, not the floor.
-- Write down a word budget for the pre-quiz, each section and the main points before you write anything, as `references/LESSONS.md` shows, and write each part to its budget.
+  Write each part to the plan's word budget; no step needs the shell, so the budget is how you hit the length.
 - Fill the length with substance: a fuller worked example, a second Common Mix-Up, more of the important steps explained.
   Never pad with filler, and never repeat a point to reach the count.
 
@@ -74,7 +80,8 @@ The shape is fixed, in this order:
 4. **Main points:** a bulleted list of the main points the learner must understand, at the end of the lesson.
 5. **Go further** and the **closing**, as `references/LESSONS.md` describes.
 
-Several visualizations run through the lesson, at least one per section, usually the worked example's diagram.
+The figures come from the figures file: place every figure where its comment says (its section and part), unchanged except to fix a figure that contradicts the text, and refer to it from the text around it.
+Draw a figure of your own only for a section the figures file left without one.
 Use no analogies in a lesson: teach with concrete, real-world worked examples instead, as `PREFERENCES.md` asks.
 Write directly, with no filler or flattery, in plain language, with headers and bullet points wherever they help.
 

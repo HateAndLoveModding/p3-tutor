@@ -11,25 +11,41 @@ Keep every heading as it is, because `p3 check` reads them, and add a round by c
 
 ### Round 1
 
-**Run:** TODO
+**Run:** work/p3-tutor/bench/runs/c2-review/20261207-193117-agent-architecture-m30-r1
 
 **My thoughts:**
 
-TODO
+Add a planner and researcher subagent for the teach skill. It should split the given learning objective into multiple learning objectives. Each of those learning objectives should then be a section in the lesson file. The learning objectives should be split again into very small pieces that the section then goes over. It should also identify what questions should be asked in the pre-quiz. It should also do the research and identification of the common misconceptions. It should save a comprehensive report of the researched findings and a draft lesson plan to a file.
 
 **What changed:**
 
-- Kind: TODO
-- Files: TODO
-- Why: TODO
+- Kind: new subagent
+- Files: tutor/.claude/agents/lesson-planner.md, tutor/.claude/skills/teach/SKILL.md
+- Why: A lesson-planner subagent now splits the objective into sub-objectives (one per section) and each into small pieces, picks the pre-quiz questions, researches the facts and common misconceptions, and saves the research report and draft lesson plan to drafts/NNNN-<slug>-plan.md, and the teach skill writes the lesson from that plan, as these thoughts ask.
 
 ### Round 2
 
-**Run:** TODO
+**Run:** work/p3-tutor/bench/runs/_live/20261208-045416-agent-architecture-m30-r1/teach/outputs/lessons/0001-context-and-memory.html
 
 **My thoughts:**
 
-TODO
+I didn't notice any drastic differences in the content. I thought the content was good. I liked the diagrams much better though. They explain things better if you ask me. Overall, the lesson seemed slightly different but I can't place what that something different is and it doesn't feel any better or worse per se. It just feels different but the same in the end.
+
+Add a graphic designer subagent for the teach skill. It should also brainstorm what the most helpful diagrams would be. They should help the visual learners by showing them the right and wrong of the common misconceptions. Diagrams are not limited to the misconceptions. They should be used a good amount in the general idea as well anywhere where they might be helpful. Animations may also be helpful.
+
+**What changed:**
+
+- Kind: new subagent
+- Files: tutor/.claude/agents/lesson-figure-designer.md, tutor/.claude/skills/teach/SKILL.md
+- Why: A lesson-figure-designer subagent now brainstorms the most helpful diagrams from the plan and draws them as inline SVG, with a right-and-wrong figure for every misconception, figures for each general idea, steps and worked example, and animations where motion explains, and the teach skill places them in the lesson, as these thoughts ask.
+
+### Round 3
+
+**Run:** work/p3-tutor/bench/runs/_live/20261208-054059-agent-architecture-m30-r1/teach/outputs/lessons/0001-context-and-memory.html
+
+**My thoughts:**
+
+Again, I thought the content was still good. I thought the diagrams were even better though. It is very clear what is right and what is wrong. It added two circles that are animated and move to show the flow. I don't really think they added anything significant. The diagrams themselves though I felt like were just better overall. They complement the reading and I would say they help me quite a bit. The only major thing that I am still noticing, is the text in the diagrams still sometimes overlaps. It might actually be good to have a review subagent look at that specifically. For example, some of the figure 2 text continues on into oblivion. And in figure 3, the text on the wrong approach is on top of the token boxes and hard to read.
 
 **What changed:**
 

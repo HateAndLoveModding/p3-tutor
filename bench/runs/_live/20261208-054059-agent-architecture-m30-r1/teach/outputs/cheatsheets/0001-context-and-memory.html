@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --ok: #2f6b3a; --ok-soft: #e7f2e9;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e;
+               --accent: #eaa77a; --accent-soft: #2c231d; --ok: #9fd3a8; --ok-soft: #1c2a1f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    h2 { font-size: 1.1rem; margin: 1.8rem 0 0.4rem; font-family: var(--sans); color: var(--accent); }
+    .sub { font-family: var(--sans); color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.2rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    ul { padding-left: 1.2rem; }
+    li { margin-bottom: 0.3rem; }
+    .rule { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; margin: 0.8rem 0; background: var(--accent-soft); }
+    .rule strong { color: var(--accent); }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; background: var(--ok-soft); padding: 0.1em 0.3em; border-radius: 3px; }
+    footer { margin-top: 2rem; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Context and memory: the decision cheat sheet</h1>
+  <p class="sub">From lesson <a href="../lessons/0001-context-and-memory.html">0001-context-and-memory</a> (objective O3)</p>
+
+  <h2>What counts toward one call's context window</h2>
+  <ul>
+    <li>System prompt</li>
+    <li>Tool definitions</li>
+    <li>Every message and tool result so far (including images and documents)</li>
+    <li>The model's own output this turn</li>
+  </ul>
+  <p>All billed per token. A token &asymp; &frac34; of a word or 4 characters &mdash; not 1 word.</p>
+
+  <h2>What survives, by default</h2>
+  <table>
+    <tr><th>Boundary</th><th>What's kept, by default</th></tr>
+    <tr><td>Within one agent run (across steps)</td><td>Everything — the program resends the whole growing conversation each call.</td></tr>
+    <tr><td>Across a new session</td><td>Nothing — blank context, unless the program explicitly saved and reloads something.</td></tr>
+  </table>
+
+  <h2>Three ways to get a fact into context that isn't already there</h2>
+  <table>
+    <tr><th>Need</th><th>Tool</th><th>Watch out for</th></tr>
+    <tr><td>A fact from a long document, on demand</td><td>Retrieval (chunk &rarr; embed &rarr; search &rarr; insert)</td><td>Best-effort match, not guaranteed correct; wording mismatches can misrank.</td></tr>
+    <tr><td>A fact from a past session</td><td>A saved note/record, read back in at session start</td><td>Lossy — only what was written down comes back.</td></tr>
+    <tr><td>A fact from earlier this run</td><td>Nothing extra — already resent automatically</td><td>Still counts against the token budget as the run grows.</td></tr>
+  </table>
+
+  <div class="rule">
+    <strong>Default rule:</strong> don't paste a whole document or transcript into context "just in case." Curate: retrieve only the matching passage, and save only the few facts the next session will actually need. More tokens cost more and can reduce accuracy (context rot).
+  </div>
+
+  <h2>Quick self-check before shipping a design</h2>
+  <ul>
+    <li>What is in <em>this</em> call's input, exactly? (system prompt + tool defs + full resent conversation + output)</li>
+    <li>Does anything need to survive to a new session? If yes — is it being written to storage, and read back in at the start?</li>
+    <li>Is a long document being searched (retrieval) rather than pasted in whole?</li>
+    <li>If a note is being kept, what detail does it drop — and is that detail ever needed later?</li>
+  </ul>
+
+  <footer>Cheat sheet for objective O3. See the lesson for worked examples and the common mix-ups behind each row.</footer>
+</main>
+</body>
+</html>

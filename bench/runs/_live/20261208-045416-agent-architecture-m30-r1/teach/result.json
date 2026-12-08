@@ -1,0 +1,77 @@
+{
+  "is_error": false,
+  "duration_api_ms": 1243172,
+  "num_turns": 35,
+  "stop_reason": "end_turn",
+  "session_id": "ac865175-a3ed-45cb-b342-8b06dc1ab441",
+  "total_cost_usd": 4.65543035,
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 173528,
+    "cache_read_input_tokens": 1522815,
+    "output_tokens": 62920,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 173528,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 417,
+        "cache_read_input_tokens": 159050,
+        "cache_creation_input_tokens": 1023,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1023
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 80,
+      "outputTokens": 116895,
+      "cacheReadInputTokens": 2644312,
+      "cacheCreationInputTokens": 396457,
+      "webSearchRequests": 0,
+      "costUSD": 4.424110350000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 134485,
+      "outputTokens": 5367,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 7,
+      "costUSD": 0.23132000000000003,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The lesson is done. Here's the summary.\n\n**`lessons/0001-context-and-memory.html`** — 30 minutes, objective O3.\n\n1. **The context window** — what a token is, what counts toward the window, per-token cost, and \"context rot\" (bigger isn't always better).\n2. **Kept between steps vs. between sessions** — why the model seems to remember within one conversation (the program resends the transcript), and why nothing survives into a new session unless it's deliberately saved and reloaded.\n3. **Retrieval and notes as memory** — chunking/embeddings to pull the right passage out of a big document set, versus writing small persistent notes for facts you already know, and why neither is replaced by a bigger window.\n\nEach section has a pre-quiz question, a worked example from your makerspace assistant, a diagram, two Common Mix-Ups, and a Check Yourself question. One of the mix-ups uses your own quiz 0001 answer (the \"model remembers across sessions on its own\" line) as the concrete case it corrects. There's also a one-page cheat sheet at `cheatsheets/context-and-memory.html` for the context-vs-notes-vs-retrieval decision rule.\n\nAsk me anything about it, or ask for a quiz on it with `/quiz`.",
+  "ttft_ms": 2609,
+  "ttft_stream_ms": 1502,
+  "time_to_request_ms": 86,
+  "type": "result",
+  "duration_ms": 1213217,
+  "uuid": "36c7fab2-1002-4ba2-8d37-89ca12eeb027"
+}

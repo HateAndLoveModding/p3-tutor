@@ -1,0 +1,85 @@
+{
+  "is_error": false,
+  "duration_api_ms": 1625751,
+  "num_turns": 53,
+  "stop_reason": "end_turn",
+  "session_id": "4ada87d2-cfa2-4b5f-8055-db74dac49caf",
+  "total_cost_usd": 6.592553049999998,
+  "usage": {
+    "input_tokens": 76,
+    "cache_creation_input_tokens": 159822,
+    "cache_read_input_tokens": 4873232,
+    "output_tokens": 61891,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 159822,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 695,
+        "cache_read_input_tokens": 163942,
+        "cache_creation_input_tokens": 775,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 775
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 126,
+      "outputTokens": 158331,
+      "cacheReadInputTokens": 5952821,
+      "cacheCreationInputTokens": 500955,
+      "webSearchRequests": 0,
+      "costUSD": 6.399370049999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 109878,
+      "outputTokens": 4661,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 6,
+      "costUSD": 0.193183,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01CFKMcRJZrBSxaTWaxSQP4k",
+      "tool_input": {
+        "command": "python3 -c \"\nimport re\nwith open('lessons/0001-context-and-memory.html') as f:\n    html = f.read()\nprint('p3-minutes:', re.search(r'p3-minutes\\\" content=\\\"(\\d+)\\\"', html).group(1))\nprint('p3-objective:', re.search(r'p3-objective\\\" content=\\\"(\\w+)\\\"', html).group(1))\nno_script = re.sub(r'<script.*?</script>', '', html, flags=re.S)\nno_style = re.sub(r'<style.*?</style>', '', no_script, flags=re.S)\ntext = re.sub(r'<[^>]+>', ' ', no_style)\nwords = text.split()\nprint('visible words approx:', len(words))\nprint('estimated minutes:', len(words)/150)\nprint('h2 count:', len(re.findall(r'<h2', html)))\nprint('figure count:', len(re.findall(r'<figure', html)))\nprint('data-check count:', len(re.findall(r'data-check', html)))\n\"\n"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Both are siblings at the workspace root, so `../lessons/0001-context-and-memory.html` from `cheatsheets/0001-context-and-memory.html` resolves correctly. Everything is in place.\n\n---\n\n**Lesson written:** `lessons/0001-context-and-memory.html` (objective O3, 30 minutes)\n\nSections:\n1. **The context window and tokens** — what a token is, what counts toward the budget, why cost scales with tokens, and why more context isn't automatically better (context rot).\n2. **What is kept: within a run versus between sessions** — why later agent steps see earlier tool results (the program resends everything), and why nothing survives a session boundary unless something explicitly saves and reloads it.\n3. **Retrieval** — chunk, embed, search, insert: how an assistant finds the right passage in a long manual instead of pasting the whole thing in, and why that search is a best effort, not a guarantee.\n4. **Notes and summaries as memory** — the write-now, read-later pattern that gives an assistant memory across sessions weeks apart, and the lossy trade-off of compressing into a note.\n\nEach section has its learning goals, prior-knowledge links, worked examples from the makerspace mission (laser-cutter booking, Ultimaker filament question, student training records), two sourced Common Mix-Ups, a Check Yourself question, and figures.\n\nA fresh-reader review caught a misquote, an overstated citation, and an imprecise \"two orders of magnitude\" claim — all fixed — and flagged length/redundancy in the right-vs-wrong figures, which I addressed by tightening all eight captions to point at what to notice rather than restate the adjacent text, while keeping every misconception and figure the plan required. Full record in `review-records/0001-lesson.md`.\n\nAlso wrote a one-page cheat sheet (`cheatsheets/0001-context-and-memory.html`) with the context-window budget, the kept-vs-not table, and a quick decision rule for retrieval vs. notes.\n\nAsk me anything about the lesson, or ask for a quiz on it with `/quiz`.",
+  "ttft_ms": 2590,
+  "ttft_stream_ms": 1444,
+  "time_to_request_ms": 87,
+  "type": "result",
+  "duration_ms": 1600504,
+  "uuid": "28b6961d-a122-4f03-aa19-babb724dd909"
+}
