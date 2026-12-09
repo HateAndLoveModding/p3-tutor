@@ -1,0 +1,77 @@
+{
+  "id": "0001",
+  "objective": "O1",
+  "title": "Beta reduction and currying",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O1",
+      "stem": "What does (λx. (λx. x) 4) 9 reduce to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "λx. 4"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "objective": "O1",
+      "stem": "Reduce (λx. λy. x - y) 10 3 to a number.",
+      "unit": "none"
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "objective": "O1",
+      "stem": "Reduce (λf. λn. f (f n)) (λx. x * 2) 3 to a number.",
+      "unit": "none"
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O1",
+      "stem": "Reduce (λx. λy. y x) a b to normal form, where a and b are free variables."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O1",
+      "stem": "What does (λx. λy. x) 7 reduce to, given only that one argument?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "λy. 7"
+        },
+        {
+          "id": "c",
+          "text": "λy. y"
+        },
+        {
+          "id": "d",
+          "text": "λx. λy. 7"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O1",
+      "stem": "Does (λx. x x) (λx. x x) have a normal form? Say why or why not."
+    }
+  ]
+}

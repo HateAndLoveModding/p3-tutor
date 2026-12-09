@@ -1,0 +1,53 @@
+{
+  "id": "0001",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "Substituting 9 for the outer x changes nothing in (λx. x) 4, because the x there is bound by the inner λx, which shadows the outer one. That leaves (λx. x) 4, which reduces to 4. An answer of 9 shows M2, taking the inner x to be the outer one.",
+      "distractors": {
+        "a": "M2"
+      }
+    },
+    {
+      "id": "q2",
+      "answer": 7,
+      "tolerance": 0.5,
+      "rationale": "Apply the arguments one at a time, left to right: (λx. λy. x - y) 10 gives λy. 10 - y, and applying that to 3 gives 10 - 3 = 7. An answer of -7 substitutes the arguments in the wrong order."
+    },
+    {
+      "id": "q3",
+      "answer": 12,
+      "tolerance": 0.5,
+      "rationale": "f becomes λx. x * 2 and n becomes 3, so the body is f (f 3). The inner f 3 is 6, and f 6 is 12. An answer of 6 applies f only once."
+    },
+    {
+      "id": "q4",
+      "answer": "b a",
+      "accepted": [
+        "(b a)",
+        "b(a)",
+        "b applied to a"
+      ],
+      "rationale": "x becomes a, giving λy. y a, then y becomes b, giving b a. Both a and b are free, so no further reduction is possible. An answer of a b substitutes in the wrong order."
+    },
+    {
+      "id": "q5",
+      "answer": "b",
+      "rationale": "A curried function given one argument returns a function waiting for the next: x becomes 7 in λy. x, giving λy. 7. Answering 7 drops the remaining λy. Answering λx. λy. 7 substitutes but keeps the λx, which shows M4.",
+      "distractors": {
+        "d": "M4"
+      }
+    },
+    {
+      "id": "q6",
+      "answer": "No: one beta reduction turns it back into exactly the same expression, so reduction never ends.",
+      "accepted": [
+        "No, it reduces to itself forever",
+        "No, it loops forever",
+        "No, reducing it gives the same expression again"
+      ],
+      "rationale": "Substituting λx. x x for x in x x gives (λx. x x) (λx. x x) again, so every step produces the starting expression and no normal form is ever reached. A right answer says no and gives that reason."
+    }
+  ]
+}

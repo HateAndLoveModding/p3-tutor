@@ -46,7 +46,7 @@ I do not think the reviewer for the teach skill added any real value. It caught 
 Did the lesson get better by your own ratings, and what did the split cost against `c2-review`?
 Say in one sentence whether you would pay that price again.
 
-TODO: your answer to prompt 3.
+The overall quality increased from 4 to 5. That is because of the diagrams. They are so much better and I would say the graphic designer is absolutely worth it. The usage was about 1.3x. I do not think the planner/researcher subagent was worth it. I did not notice any major improvements with having it. I think removing the review subagent from c2 and the planner/researcher subagent but keeping the graphic designer subagent is the play. I would guess it would be 1-1.5 million tokens and I would pay that cost.
 
 ---
 

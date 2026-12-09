@@ -1,0 +1,70 @@
+{
+  "id": "lambda-calculus",
+  "title": "Lambda calculus: reduction, scope, and translating let",
+  "learner_summary": "An undergraduate starting a programming languages course who has written some OCaml but has not seen the lambda calculus before this unit. They can read OCaml let expressions and function definitions, and have just begun reducing small lambda expressions by hand.",
+  "minutes": 30,
+  "teach_objective": "O2",
+  "quiz_objective": "O3",
+  "graded_quiz": "0001",
+  "submissions": [
+    "s1"
+  ],
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Evaluate a lambda expression by beta reduction, including curried functions applied to several arguments one at a time."
+    },
+    {
+      "id": "O2",
+      "text": "Tell bound variables from free ones, find where a lambda's body ends, and rename variables correctly with alpha conversion."
+    },
+    {
+      "id": "O3",
+      "text": "Translate an OCaml-style let expression, and an flet function definition, into an equivalent lambda expression."
+    }
+  ],
+  "facts": [
+    {
+      "id": "F2.1",
+      "objective": "O2",
+      "text": "The body of a lambda extends as far to the right as possible, up to a closing parenthesis or the end of the expression, so λx. x y means λx. (x y)."
+    },
+    {
+      "id": "F2.2",
+      "objective": "O2",
+      "text": "Alpha conversion may rename only a bound variable, together with every occurrence it binds; renaming a free variable changes the expression's meaning."
+    },
+    {
+      "id": "F2.3",
+      "objective": "O2",
+      "text": "In (λx. λy. x + y) a 5, x and y are bound and a is free, and the expression reduces to a + 5."
+    },
+    {
+      "id": "F2.4",
+      "objective": "O2",
+      "text": "A variable occurrence is bound by the nearest enclosing lambda with the same name, so in λx. (λx. x) y the innermost x belongs to the inner lambda."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "M1",
+      "text": "The body of a lambda stops at the first space or operator, so λx. x y is read as (λx. x) y.",
+      "correction": "The body extends as far right as possible, up to a closing parenthesis or the end of the expression, so λx. x y means λx. (x y)."
+    },
+    {
+      "id": "M2",
+      "text": "When two lambdas bind the same name, an inner occurrence of that name refers to the outer lambda, so in λx. (λx. x) y the innermost x is the outer x.",
+      "correction": "An occurrence is bound by the nearest enclosing lambda with that name; the inner λx shadows the outer one, so the innermost x is the inner lambda's parameter."
+    },
+    {
+      "id": "M3",
+      "text": "Alpha conversion renames free variables, and bound variables cannot be renamed.",
+      "correction": "Alpha conversion renames bound variables, with every occurrence they bind; a free variable cannot be renamed without changing the expression's meaning."
+    },
+    {
+      "id": "M4",
+      "text": "Beta reduction substitutes the argument into the body but keeps the lambda, so (λx. x) y becomes λx. y.",
+      "correction": "Beta reduction removes the lambda it applies: the result is the body with the argument substituted for the parameter, so (λx. x) y becomes y."
+    }
+  ]
+}

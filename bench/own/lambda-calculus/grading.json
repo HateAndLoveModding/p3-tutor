@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submissions": {
+    "s1": [
+      {
+        "id": "q1",
+        "verdict": "wrong",
+        "misconception": "M2",
+        "why": "The expression nests a lambda with the same variable name inside another. Ronald assumed the x in the body of the inner lambda is bound to the outer x, which is wrong: it belongs to the inner λx, so the answer is 4, not 9."
+      },
+      {
+        "id": "q2",
+        "verdict": "correct",
+        "misconception": null,
+        "why": "Ronald's answer, 7, is the same as the key's answer."
+      },
+      {
+        "id": "q3",
+        "verdict": "wrong",
+        "misconception": null,
+        "why": "The answer is 12, not 6. The error does not match any listed misconception; Ronald made a mistake and did not fully understand what the expression does."
+      },
+      {
+        "id": "q4",
+        "verdict": "correct",
+        "misconception": null,
+        "why": "Ronald's answer is the right answer, b a, just worded strangely: \"b applied to a\" is the same expression."
+      },
+      {
+        "id": "q5",
+        "verdict": "wrong",
+        "misconception": "M4",
+        "why": "Ronald substituted 7 for x in the body but did not get rid of the λx afterwards, giving λx. λy. 7 instead of λy. 7."
+      },
+      {
+        "id": "q6",
+        "verdict": "partial",
+        "misconception": null,
+        "why": "Ronald's answer of no is right, but his reason is wrong: the expression has no normal form because one beta reduction gives back the same expression, so reduction never ends, not because there is no number at the end. His reason shows none of the listed misconceptions."
+      }
+    ]
+  }
+}

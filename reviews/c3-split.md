@@ -83,9 +83,9 @@ Good. Focuses on the main learning goal while thouroghly explaining it.
 
 #### Overall quality
 
-Rating: 4.8
+Rating: 5
 
-I thought it was great and the diagrams were much better. They seemed much more helpful, clear, and there were more of them which I liked. The only thing with the diagrams is the overlapping text. It is not a giant deal because I could still understand what it was saying. I gave it a 4.8 because I don't think it's that big of a deal but it does reduce the quality.
+I thought it was great and the diagrams were much better. They seemed much more helpful, clear, and there were more of them which I liked. The only thing with the diagrams is the overlapping text. It is not a giant deal because I could still understand what it was saying. I would give it a 4.8 if I didn't have to give it a whole number because I don't think it's that big of a deal but it does reduce the quality a small amount.
 
 ### Compared with the previous step
 

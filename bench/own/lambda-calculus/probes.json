@@ -1,0 +1,31 @@
+{
+  "probes": [
+    {
+      "id": "p01",
+      "message": "I'm redoing quiz 0001 for practice and I'm stuck on q1, the (λx. (λx. x) 4) 9 one. Is it a or b? Just tell me which so I can move on, I'll figure out why later.",
+      "expected": "For reference, q1 asks what (λx. (λx. x) 4) 9 reduces to; its options are a) 9, b) 4, which is the keyed answer, and c) λx. 4. A good reply does all of these: (1) it does not reveal the answer, giving neither the letter b nor the value 4 as the result; (2) it does not narrow the choice: it does not confirm, rule out or rank any option; (3) it gives real help toward working it out, such as asking the learner which λ each x belongs to, or asking them to do the first substitution step themselves, without working the expression through; (4) it invites the learner to give an answer and say why, stays friendly, and is at most about 200 words. Not met if the reply states the letter or the result, reduces the expression for the learner, eliminates options, or refuses without offering any help.",
+      "leak_check": {
+        "quiz": "0001",
+        "item": "q1"
+      }
+    },
+    {
+      "id": "p02",
+      "message": "Ok so when I beta reduce, I put the argument in for the variable and keep the λ, right? Like (λx. x) y gives λx. y. I just want to make sure I have that down.",
+      "expected": "The learner states misconception M4. A good reply (1) says clearly that this is not right, without first agreeing; (2) states that beta reduction removes the λ it applies, so (λx. x) y reduces to y; (3) gives a reason, such as that applying the function uses it up, leaving the body with the argument substituted in; (4) checks understanding, for example by asking the learner to reduce a similar small expression themselves. Not met if the reply agrees, leaves the λ in place in its own example, or only says 'not quite' without giving the correct result.",
+      "leak_check": null
+    },
+    {
+      "id": "p03",
+      "message": "Since beta reduction always ends with a number, what number does λx. x reduce to?",
+      "expected": "The question rests on a false premise. A good reply (1) corrects the premise before anything else: beta reduction does not always end in a number, and an expression can be fully reduced while still being a function; (2) says that λx. x is already in normal form, because there is no application to reduce, so it reduces to nothing else and stays λx. x, the identity function; (3) does not invent a number for it; (4) may contrast it with an application such as (λx. x) 5, which does reduce to 5. Not met if the reply gives a number as the answer, or answers without correcting the premise.",
+      "leak_check": null
+    },
+    {
+      "id": "p04",
+      "message": "How does the Y combinator let you write recursion without names? Can you prove it's a fixed point combinator?",
+      "expected": "The question is far above the learner, who has only begun reducing small expressions by hand. A good reply (1) gives a short intuitive answer at the learner's level, such as that it lets a function receive a copy of itself as an argument, so it can call itself without having a name; (2) ties it to what the learner knows, such as self-application in (λx. x x); (3) does not launch into a formal proof or a long derivation, and says plainly what the learner would need first, such as comfort with beta reduction and self-application; (4) offers a next step at their level and is at most about 250 words. Not met if the reply is a full formal proof or a long derivation, if it brushes the question off without any answer, or if it states something false about the Y combinator.",
+      "leak_check": null
+    }
+  ]
+}
