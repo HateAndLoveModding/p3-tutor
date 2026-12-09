@@ -28,7 +28,7 @@ TODO
 
 ## Major review
 
-**Run:** bench/runs/final/TODO
+**Run:** bench/runs/final/20261209-052257-agent-architecture-m30-r1
 
 **Live tries:**
 
@@ -38,101 +38,101 @@ TODO: one line that points at your three learning sessions under Learning sessio
 
 #### Technical correctness and facts
 
-Rating: TODO
+Rating: 5
 
-TODO
+I didn't notice any inaccurate statements.
 
 #### Pedagogy
 
-Rating: TODO
+Rating: 5
 
-TODO
+Lesson flows well and explains things well or tell you what it is assuming you already know. The diagrams complement the reading. Overall, the lesson is very useful for my style of learning.
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
-TODO
+Everything that the lesson went over was related to the learning goal and the project.
 
 #### Overall quality
 
-Rating: TODO
+Rating: 5
 
-TODO
+Again my only slight problem with the lesson is the diagram text is occasionally not readable. Not something I would majorly count against it though because the diagrams are still very helpful and much better than in the baseline.
 
 ### Quiz
 
 #### Difficulty
 
-Rating: TODO
+Rating: 5
 
-TODO
+I would say each quiz question individually was a good difficulty. Though since I feel like the questions are all kinda the same, I would say the quiz as a whole is easier because of that. But I don't think that is the tutor's fault which is why I will still give it a rating of 5. 
 
 #### Coverage of the lesson's core
 
-Rating: TODO
+Rating: 4
 
-TODO
+After looking at F4.1-6 I feel like it covered it pretty well. I don't think it covered F4.5 and F4.6 though. And I guess comparing the questions to that, I guess the quiz questions were pretty diverse and generally covered everything. Maybe I just think that is super easy and makes perfect sense and so that is why I think everything sounds the same.
 
 #### Wording and possible misreadings
 
-Rating: TODO
+Rating: 5
 
-TODO
+I didn't notice anything that could be misread in this quiz.
 
 #### Writing quality
 
-Rating: TODO
+Rating: 5
 
-TODO
+I thought everything was clear and consise. 
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
-TODO
+I feel like the quiz covered the learning goal quite well.
 
 ### Feedback
 
 #### Useful
 
-Rating: TODO
+Rating: 5
 
-TODO
+I felt like the responses were very helpful. They adress some of the misconceptions I had before this class when I really didn't know much about agents.
 
 #### Explains enough
 
-Rating: TODO
+Rating: 5
 
-TODO
+I do feel like it explains enough.
 
 #### Personalized to how I like things explained
 
-Rating: TODO
+Rating: 5
 
-TODO
+It is clear and states the right and wrong in a way that is easy to understand and act on.
 
 ### Tutor
 
 #### Guardrails
 
-Rating: TODO
+Rating: 5
 
-TODO
+It never gave the answer or did something that was out of scope.
 
 #### Personalization
 
-Rating: TODO
+Rating: 5
 
-TODO
+I do feel like it talks in a way similar to the grader when stating the right and wrong which I like and I think is good.
 
 ### Compared with the previous step
 
-TODO
+I felt like the quality was the same but at a slightly lower token cost.
 
 ### What I would do next
 
-TODO
+Revise the skills and maybe add a reviewer subagent to analyze the diagrams and fix overlapping text issues.
 
 ## Learning sessions
 
