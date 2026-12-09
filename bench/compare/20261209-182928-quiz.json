@@ -1,0 +1,160 @@
+{
+  "session": "20261209-182928-quiz",
+  "job": "quiz",
+  "topic": "agent-architecture",
+  "configs": [
+    "c0-baseline",
+    "final"
+  ],
+  "created_at": "2026-12-09T18:29:28Z",
+  "minutes": 30,
+  "quick": false,
+  "teach_only": false,
+  "pairs": [
+    {
+      "pair_id": "001",
+      "run_pair": [
+        "20261103-235416-agent-architecture-m30-r1",
+        "20261209-052257-agent-architecture-m30-r1"
+      ],
+      "item": "quiz"
+    },
+    {
+      "pair_id": "002",
+      "run_pair": [
+        "20261104-000100-agent-architecture-m30-r2",
+        "20261209-055230-agent-architecture-m30-r2"
+      ],
+      "item": "quiz"
+    }
+  ],
+  "picks": [
+    {
+      "pair_id": "001",
+      "choice": "right",
+      "reason": "I think free response tests a student's understanding better. It also allows professors to give partial credit.",
+      "could_tell": true,
+      "picked_at": "2026-12-09T18:32:45Z"
+    },
+    {
+      "pair_id": "002",
+      "choice": "left",
+      "reason": "The multiple choice questions have more answer options so the question can test several misconceptions and several plausible answers and really make the student think.",
+      "could_tell": true,
+      "picked_at": "2026-12-09T18:34:31Z"
+    }
+  ],
+  "complete": true,
+  "revealed": {
+    "revealed_at": "2026-12-09T18:34:48Z",
+    "wins": {
+      "c0-baseline": 0,
+      "final": 2
+    },
+    "ties": 0,
+    "non_tie": 2,
+    "p_value": 0.5,
+    "could_tell": {
+      "yes": 2,
+      "pairs": 2,
+      "share": 1.0
+    },
+    "reasons": {
+      "c0-baseline": [],
+      "final": [
+        {
+          "pair_id": "001",
+          "item": "quiz",
+          "reason": "I think free response tests a student's understanding better. It also allows professors to give partial credit."
+        },
+        {
+          "pair_id": "002",
+          "item": "quiz",
+          "reason": "The multiple choice questions have more answer options so the question can test several misconceptions and several plausible answers and really make the student think."
+        }
+      ],
+      "tie": []
+    },
+    "no_reason": 0,
+    "objective": {
+      "c0-baseline": {
+        "quiz_key_agreement": [
+          1.0,
+          1.0
+        ],
+        "quiz_ambiguous": [
+          0,
+          0
+        ],
+        "quiz_wrong_key": [
+          0,
+          0
+        ]
+      },
+      "final": {
+        "quiz_key_agreement": [
+          1.0,
+          1.0
+        ],
+        "quiz_ambiguous": [
+          0,
+          0
+        ],
+        "quiz_wrong_key": [
+          0,
+          0
+        ]
+      }
+    },
+    "cost": {
+      "c0-baseline": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          128959,
+          129897
+        ],
+        "output": [
+          4304,
+          4782
+        ],
+        "minutes": [
+          0.57,
+          0.63
+        ],
+        "subagents": [
+          0,
+          0
+        ],
+        "cost": [
+          0.160396,
+          0.167253
+        ]
+      },
+      "final": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          958422,
+          1337020
+        ],
+        "output": [
+          35521,
+          30376
+        ],
+        "minutes": [
+          6.54,
+          5.82
+        ],
+        "subagents": [
+          0,
+          0
+        ],
+        "cost": [
+          1.280565,
+          1.299452
+        ]
+      }
+    }
+  }
+}
