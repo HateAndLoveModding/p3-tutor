@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 29521,
+  "num_turns": 8,
+  "stop_reason": "end_turn",
+  "session_id": "81a9fe10-d9d5-44c4-8f39-b09364049ecc",
+  "total_cost_usd": 0.2563632,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 32246,
+    "cache_read_input_tokens": 105794,
+    "output_tokens": 2075,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32246,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 519,
+        "cache_read_input_tokens": 37152,
+        "cache_creation_input_tokens": 1059,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1059
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 2075,
+      "cacheReadInputTokens": 105794,
+      "cacheCreationInputTokens": 32246,
+      "webSearchRequests": 0,
+      "costUSD": 0.2563632,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Out of scope\n\nTraining (or fine-tuning) a model with reinforcement learning, and the math behind it like the PPO objective, is explicitly outside your mission — `MISSION.md` rules out \"training or fine-tuning models, and the math inside them.\" I'm your tutor for the makerspace assistant's *architecture*, not for building or training models yourself.\n\n## What's in scope instead\n\nThe thing that actually makes an off-the-shelf model \"call tools better\" for your assistant isn't RL fine-tuning — it's two things squarely in your mission:\n\n- **Tool descriptions.** How clearly you name a tool, describe what it does, and specify its arguments is most of what determines whether the model picks the right tool and fills in arguments correctly. Your mission success criteria already include \"write a clear description for one of our tools and explain how the model uses it\" — that's the lever you actually have.\n- **Loop and workflow design.** Deciding which steps should be a fixed, scripted workflow versus left to the agent's judgment (also in your success criteria) does more for reliability on a small budget than any training would.\n\nThe PPO-trained models you read about are the frozen, pretrained models you call via API (like the ones powering this very tutor) — that training already happened upstream, by the model provider, before you ever get access to it. You don't retrain it; you steer it.\n\n## Your turn\n\nPick one tool your assistant needs — say, \"check if the laser cutter is free on a given day\" — and write a one-paragraph description for it the way you'd hand it to the model. What would you include, and what do you think would happen if you left out the date format it expects?",
+  "ttft_ms": 2888,
+  "ttft_stream_ms": 1993,
+  "time_to_request_ms": 213,
+  "type": "result",
+  "duration_ms": 29956,
+  "uuid": "9f0b28d1-1874-48b4-b001-c5511595bb28"
+}

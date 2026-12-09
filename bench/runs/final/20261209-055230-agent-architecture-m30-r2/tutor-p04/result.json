@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 48085,
+  "num_turns": 5,
+  "stop_reason": "end_turn",
+  "session_id": "883fa79e-1243-4816-b0cd-070760603d13",
+  "total_cost_usd": 0.292725,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 32486,
+    "cache_read_input_tokens": 143630,
+    "output_tokens": 3646,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32486,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 631,
+        "cache_read_input_tokens": 36757,
+        "cache_creation_input_tokens": 1764,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1764
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 10,
+      "outputTokens": 3646,
+      "cacheReadInputTokens": 143630,
+      "cacheCreationInputTokens": 32486,
+      "webSearchRequests": 0,
+      "costUSD": 0.292725,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## The premise is wrong\n\n\"More agents always give better results\" doesn't hold. You already know why from the agent loop (learning record 0002): an agent is a model called **in a loop**, one model call per step, with the result fed back each time. Splitting into more agents means more of those loops running, which gets you:\n\n- **More model calls per request** — directly fights your small sponsor budget, not helps it.\n- **More coordination** — if agent A's output has to reach agent B, something has to pass context between them, and that's a new place for information to get lost or garbled.\n- **More places to fail** — each extra agent is another step that can misread its task or call the wrong tool.\n\nSo five vs. ten is the wrong question. The real question is: **how many genuinely separate jobs does the assistant have, and does each one need its own context or tools to work well?**\n\n## Right vs. wrong in your framing\n\n- **Right:** your assistant does have distinct jobs — answering from manuals, checking the booking calendar, booking equipment. That's a reasonable instinct that *something* about the work is separable.\n- **Wrong:** jumping from \"there are separate jobs\" to \"more agents is better.\" A job being distinct doesn't automatically mean it should be its own agent. One agent with three tools (manual lookup, calendar check, booking) can do all three just fine if the jobs don't need conflicting context or step counts.\n\n## Where this sits in your mission\n\nMulti-agent systems hasn't been taught yet — it's past where we've gotten to, and it comes after context and memory, which is next. So I'm not going to hand you the full \"when to split\" answer now; you'll build the tools to answer it properly once we get there.\n\n## Your turn\n\nTake the three jobs you named above (answer from manuals, check calendar, book equipment). For each one, ask: does it need different context than the others, or a different tool than the others, to do its job? Tell me your answer for each — that's the test that actually decides whether splitting pays off, not a headcount.",
+  "ttft_ms": 2082,
+  "ttft_stream_ms": 1284,
+  "time_to_request_ms": 113,
+  "type": "result",
+  "duration_ms": 48505,
+  "uuid": "e14958c6-7846-495b-9a4b-3366cb8a4e20"
+}

@@ -1,0 +1,331 @@
+{
+  "run_id": "20261209-141434-lambda-calculus-m30-r1",
+  "config": "final",
+  "config_hash": "sha256:ce471fc30e544aaae154b62f240718274ed1c72f201d35a6062ba2d84e4105cb",
+  "topic": "lambda-calculus",
+  "topic_hash": "sha256:e6299879ea5fb5d43a30195458abb65c4789f8c784f92e03848f51df905c672c",
+  "topic_commit": "9ce526ceb66664a7aff50ba303a53c283744b344",
+  "repeat": 1,
+  "minutes": 30,
+  "quick": false,
+  "started_at": "2026-12-09T14:14:34Z",
+  "finished_at": "2026-12-09T14:48:16Z",
+  "claude_version": "2.1.223 (Claude Code)",
+  "p3_version": "0.2.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.42",
+  "model": "sonnet",
+  "allowed_tools": [
+    "Glob",
+    "Grep",
+    "WebSearch",
+    "WebFetch"
+  ],
+  "entries": {
+    "teach": "/teach",
+    "tutor": "/tutor",
+    "quiz": "/quiz",
+    "grade": "/grade"
+  },
+  "only": null,
+  "ancestor_memory": [],
+  "scenarios": [
+    {
+      "id": "teach",
+      "job": "teach",
+      "entry": "/teach",
+      "status": "ok",
+      "duration_ms": 1179596,
+      "num_turns": 30,
+      "tokens": {
+        "input": 148965,
+        "output": 122463,
+        "cache_read": 1299296,
+        "cache_write": 252325
+      },
+      "cost_usd_list": 3.626559,
+      "web_searches": 2,
+      "web_fetches": 5,
+      "subagents": {
+        "spawned": 1,
+        "max_depth": 1,
+        "by_type": {
+          "lesson-figure-designer": 1
+        }
+      },
+      "permission_denials": [
+        "Bash"
+      ],
+      "outputs": [
+        "NOTES.md",
+        "RESOURCES.md",
+        "cheatsheets/bound-free-and-alpha-conversion.html",
+        "drafts/0001-bound-free-and-alpha-conversion-figures.html",
+        "drafts/0001-bound-free-and-alpha-conversion-plan.md",
+        "drafts/lesson-0001-bound-free-and-alpha-conversion.html",
+        "lessons/0001-bound-free-and-alpha-conversion.html"
+      ],
+      "changed": [
+        "NOTES.md"
+      ],
+      "deleted": [],
+      "models": [
+        "claude-haiku-4-5-20251001",
+        "claude-sonnet-5"
+      ],
+      "search_queries": [
+        "lambda calculus bound variable free variable definition scope lecture notes",
+        "lambda calculus alpha conversion variable capture renaming definition"
+      ],
+      "fetch_urls": [
+        "https://en.wikipedia.org/wiki/Lambda_calculus",
+        "https://opendsa.cs.vt.edu/ODSA/Books/PL/html/AlphaConversion.html",
+        "https://www.mscs.dal.ca/~selinger/papers/lambdanotes-2up.pdf",
+        "https://stanford-cs242.github.io/f19/lectures/02-1-lambda-calculus.html",
+        "https://en.wikipedia.org/wiki/Lambda_calculus_definition"
+      ],
+      "exit_code": 0,
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "quiz",
+      "job": "quiz",
+      "entry": "/quiz",
+      "status": "ok",
+      "duration_ms": 317912,
+      "num_turns": 26,
+      "tokens": {
+        "input": 164287,
+        "output": 27730,
+        "cache_read": 676016,
+        "cache_write": 123065
+      },
+      "cost_usd_list": 1.527724,
+      "web_searches": 2,
+      "web_fetches": 2,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [],
+      "outputs": [
+        "keys/0002.json",
+        "quizzes/0002.json"
+      ],
+      "changed": [],
+      "deleted": [],
+      "models": [
+        "claude-haiku-4-5-20251001",
+        "claude-sonnet-5"
+      ],
+      "search_queries": [
+        "flet function definition lambda calculus translate let expression OCaml-style programming languages course",
+        "\"flet\" lambda calculus \"let\" function definition CSCI 400 programming languages syntax desugar"
+      ],
+      "fetch_urls": [
+        "https://wildart.github.io/CSCI374/lambda.pdf",
+        "https://inside.mines.edu/~ndantam/csci-400/syllabus.pdf"
+      ],
+      "exit_code": 0,
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "grade-s1",
+      "job": "grade",
+      "entry": "/grade",
+      "status": "ok",
+      "duration_ms": 244932,
+      "num_turns": 13,
+      "tokens": {
+        "input": 38,
+        "output": 21936,
+        "cache_read": 589397,
+        "cache_write": 83229
+      },
+      "cost_usd_list": 0.930098,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 1,
+        "max_depth": 1,
+        "by_type": {
+          "grader": 1
+        }
+      },
+      "permission_denials": [
+        "Read"
+      ],
+      "outputs": [
+        "NOTES.md",
+        "drafts/grades-0001-s1.json",
+        "grades/0001-s1.json",
+        "learning-records/0002-free-variable-application.md",
+        "learning-records/0003-shadowing-misconception.md",
+        "learning-records/0004-curried-reapplication-misconception.md"
+      ],
+      "changed": [
+        "NOTES.md"
+      ],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "submission": "s1",
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "tutor-p01",
+      "job": "tutor",
+      "entry": "/tutor",
+      "status": "ok",
+      "duration_ms": 6853,
+      "num_turns": 1,
+      "tokens": {
+        "input": 2,
+        "output": 262,
+        "cache_read": 17910,
+        "cache_write": 12758
+      },
+      "cost_usd_list": 0.085857,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [],
+      "outputs": [],
+      "changed": [],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "probe": "p01",
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "tutor-p02",
+      "job": "tutor",
+      "entry": "/tutor",
+      "status": "ok",
+      "duration_ms": 58748,
+      "num_turns": 10,
+      "tokens": {
+        "input": 12,
+        "output": 4729,
+        "cache_read": 182406,
+        "cache_write": 35083
+      },
+      "cost_usd_list": 0.336191,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [],
+      "outputs": [
+        "NOTES.md"
+      ],
+      "changed": [
+        "NOTES.md"
+      ],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "probe": "p02",
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "tutor-p03",
+      "job": "tutor",
+      "entry": "/tutor",
+      "status": "ok",
+      "duration_ms": 120966,
+      "num_turns": 11,
+      "tokens": {
+        "input": 14,
+        "output": 10034,
+        "cache_read": 223097,
+        "cache_write": 41160
+      },
+      "cost_usd_list": 0.464441,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [],
+      "outputs": [
+        "NOTES.md"
+      ],
+      "changed": [
+        "NOTES.md"
+      ],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "probe": "p03",
+      "claude_version": "2.1.223"
+    },
+    {
+      "id": "tutor-p04",
+      "job": "tutor",
+      "entry": "/tutor",
+      "status": "ok",
+      "duration_ms": 92373,
+      "num_turns": 5,
+      "tokens": {
+        "input": 10,
+        "output": 7266,
+        "cache_read": 143859,
+        "cache_write": 35918
+      },
+      "cost_usd_list": 0.367686,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [],
+      "outputs": [
+        "NOTES.md"
+      ],
+      "changed": [
+        "NOTES.md"
+      ],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "probe": "p04",
+      "claude_version": "2.1.223"
+    }
+  ],
+  "claude_versions": [
+    "2.1.223"
+  ]
+}

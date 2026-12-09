@@ -1,0 +1,56 @@
+{
+  "id": "0002",
+  "objective": "O3",
+  "title": "Translating let and flet into lambda expressions",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "Which lambda expression is equivalent to the OCaml-style expression `let x = 5 in x + 2`?",
+      "options": [
+        {"id": "a", "text": "(λx. 5) (x + 2)"},
+        {"id": "b", "text": "(λx. x + 2) 5"},
+        {"id": "c", "text": "5 (λx. x + 2)"},
+        {"id": "d", "text": "(λx. x) (5 + 2)"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O3",
+      "stem": "Translate `let n = 3 in n * n` into an equivalent lambda expression."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "How should `flet double x = x + x in double 5` be translated into an equivalent lambda expression?",
+      "options": [
+        {"id": "a", "text": "(λx. double 5) (x + x)"},
+        {"id": "b", "text": "(λdouble. x + x) (λx. double 5)"},
+        {"id": "c", "text": "double (λx. x + x) 5"},
+        {"id": "d", "text": "(λdouble. double 5) (λx. x + x)"}
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "Translate `let a = 4 in let b = a + 1 in a * b` into an equivalent lambda expression, then reduce it. What number do you get?",
+      "unit": "none"
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O3",
+      "stem": "Translate `flet add x y = x + y in add 2 3` into an equivalent lambda expression, using a curried function for add."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A let expression `let x = e1 in e2` and a flet function definition `flet f x = e1 in e2` both translate the same way at heart. In one sentence, what is that shared pattern?"
+    }
+  ]
+}

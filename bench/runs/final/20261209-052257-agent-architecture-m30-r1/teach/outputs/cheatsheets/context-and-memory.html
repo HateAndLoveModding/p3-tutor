@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --warn: #8c2f39; --warn-soft: #f9eaec;
+      --ok: #2f6b3a; --ok-soft: #e7f2e9; --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e;
+        --accent: #eaa77a; --accent-soft: #2c231d; --warn: #f0a3ac; --warn-soft: #2f1f22;
+        --ok: #9fd3a8; --ok-soft: #1c2a1f; --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    .kicker { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.25rem; }
+    .box { border-radius: 6px; padding: 0.85rem 1.1rem; margin: 1rem 0; font-family: var(--sans); font-size: 0.92rem; }
+    .ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+    .warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    ul, ol { padding-left: 1.3rem; }
+    li { margin: 0.3rem 0; }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.3em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.75rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    a { color: var(--accent); }
+    footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cheat sheet &middot; from Lesson 1</div>
+  <h1>Context and memory, at a glance</h1>
+
+  <h2>What counts toward a request's tokens</h2>
+  <ul>
+    <li>The system prompt &mdash; sent on every call</li>
+    <li>Every tool definition &mdash; sent on every call, used or not</li>
+    <li>Every message and every tool result so far in this run</li>
+    <li>The model's own output</li>
+  </ul>
+  <div class="box warn">Tokens &ne; words. A short message can jump from 14 to 400+ tokens just by adding one tool definition. A bigger window is not automatically better: accuracy degrades as tokens climb (context rot), so curate what goes in.</div>
+
+  <h2>Within one run vs. between sessions</h2>
+  <table>
+    <tr><th>Within one run</th><th>Between sessions</th></tr>
+    <tr><td>Each call is stateless. The full transcript so far is resent as input every call &mdash; that's why cost rises with each step.</td><td>A new session starts with an <strong>empty</strong> context window. Nothing carries over unless it was explicitly saved and reloaded.</td></tr>
+  </table>
+
+  <h2>The memory pattern (notes between sessions)</h2>
+  <ol>
+    <li><strong>Read</strong> the relevant memory file(s) first, before doing anything else.</li>
+    <li><strong>Write</strong> to memory as facts change during the session, not only at the end.</li>
+    <li><strong>Update</strong> a short, current note before the session ends.</li>
+  </ol>
+  <div class="box ok">Good memory = short, organized facts (<code>Student #142: certified laser cutter, 2026-12-01</code>), not a raw transcript. The model itself is never changed &mdash; memory is a file the program reads back in as plain text.</div>
+
+  <h2>Retrieval checklist (searching a long manual)</h2>
+  <ol>
+    <li>Split the document into chunks <strong>ahead of time</strong>, before any question arrives.</li>
+    <li>On a question, <strong>search</strong> for the matching chunk(s) &mdash; this runs outside the model.</li>
+    <li>Hand back <strong>only the matching chunk</strong> as a tool result, not the whole document.</li>
+    <li><strong>Repeat</strong> the search for each new sub-question; one search doesn't have to cover everything.</li>
+  </ol>
+
+  <h2>Quick decision rule</h2>
+  <div class="box ok">
+    <p><strong>Would pasting this in whole blow the budget or add noise?</strong> &rarr; Retrieve just the relevant piece instead.</p>
+    <p><strong>Does this need to survive past the current session?</strong> &rarr; Write it to a memory file, and read that file back at the start of the next session.</p>
+  </div>
+
+  <footer>From <a href="../lessons/0001-context-and-memory.html">Lesson 1: Context and memory</a>. Ask for a quiz on this lesson with <code>/quiz</code>.</footer>
+</main>
+</body>
+</html>

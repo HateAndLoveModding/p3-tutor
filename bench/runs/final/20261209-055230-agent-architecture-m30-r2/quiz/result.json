@@ -1,0 +1,120 @@
+{
+  "is_error": false,
+  "duration_api_ms": 345665,
+  "num_turns": 28,
+  "stop_reason": "end_turn",
+  "session_id": "b47dcde6-836c-42be-adc5-0be185fe3556",
+  "total_cost_usd": 1.2994519,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 79086,
+    "cache_read_input_tokens": 1222043,
+    "output_tokens": 30084,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 79086,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 369,
+        "cache_read_input_tokens": 81684,
+        "cache_creation_input_tokens": 2784,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2784
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 44,
+      "outputTokens": 30084,
+      "cacheReadInputTokens": 1222043,
+      "cacheCreationInputTokens": 79086,
+      "webSearchRequests": 0,
+      "costUSD": 1.2925209,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 5471,
+      "outputTokens": 292,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.006931,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01M47PMW5Ft937NtxFcKetnr",
+      "tool_input": {
+        "command": "ls -la && echo \"---quizzes---\" && ls quizzes/ 2>/dev/null && echo \"---keys---\" && ls keys/ 2>/dev/null && echo \"---lessons---\" && ls lessons/ 2>/dev/null && echo \"---learning-records---\" && ls learning-records/ 2>/dev/null && echo \"---grades---\" && ls grades/ 2>/dev/null && echo \"---drafts---\" && ls drafts/ 2>/dev/null"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0147TuFeuA4cDQVZg2t6Kaqr",
+      "tool_input": {
+        "command": "ls -la drafts 2>/dev/null; echo \"exit:$?\"; ls -la keys"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EaEfXi65tyKJRNT33XLTQ4",
+      "tool_input": {
+        "command": "ls -la drafts 2>/dev/null; echo \"exit:$?\""
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018RuYxVqPYjdkxfHZhE7yvi",
+      "tool_input": {
+        "command": "python3 -c \"\nimport json\nq = json.load(open('drafts/quiz-0002.json'))\nk = json.load(open('drafts/key-0002.json'))\nprint('quiz items:', [i['id'] for i in q['items']])\nprint('key items:', [i['id'] for i in k['items']])\nprint('quiz id', q['id'], 'key id', k['id'])\nassert [i['id'] for i in q['items']] == [i['id'] for i in k['items']]\nfor i in q['items']:\n    print(i['id'], i['type'], len(i.get('options', [])) if i['type']=='mcq' else '')\nprint('OK')\n\"\n"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EWXkcfrX4hkBfoZfZagzz2",
+      "tool_input": {
+        "command": "python3 -c \"\nimport json\nq = json.load(open('drafts/quiz-0002.json'))\nk = json.load(open('drafts/key-0002.json'))\nprint('quiz items:', [i['id'] for i in q['items']])\nprint('key items:', [i['id'] for i in k['items']])\nprint('quiz id', q['id'], 'key id', k['id'])\nassert [i['id'] for i in q['items']] == [i['id'] for i in k['items']]\nfor i in q['items']:\n    print(i['id'], i['type'], len(i.get('options', [])) if i['type']=='mcq' else '')\nprint('OK')\n\"\n"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01A3YcrFDBFBzBN5agxeLtDZ",
+      "tool_input": {
+        "command": "cp drafts/quiz-0002.json quizzes/0002.json && cp drafts/key-0002.json keys/0002.json && ls quizzes/"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Quiz **0002** is ready at `quizzes/0002.json` (key at `keys/0002.json`), 6 items on objective O4.\n\nSince there's no lesson on O4 yet, this checks the objective itself, at the level its own wording states — not something from a lesson you've seen.\n\nIt covers three learning goals, two items each:\n- Telling a workflow and an agent apart by who actually decides the next step, from a design or a trace.\n- Deciding whether a fixed workflow or an agent fits a given task, based on how predictable its steps are.\n- Spotting what goes wrong when a design picks the wrong one of the two for a task's structure.\n\nLet me know when you want to take it, or if you'd like it as a lesson first.",
+  "ttft_ms": 3676,
+  "ttft_stream_ms": 2431,
+  "time_to_request_ms": 340,
+  "type": "result",
+  "duration_ms": 347514,
+  "uuid": "f63f440d-5cfb-4c6b-a22e-a0768513a697"
+}

@@ -1,0 +1,101 @@
+{
+  "is_error": false,
+  "duration_api_ms": 389027,
+  "num_turns": 23,
+  "stop_reason": "end_turn",
+  "session_id": "9b1eea7a-2079-4f7b-acd8-34c860a5edaa",
+  "total_cost_usd": 1.2805650999999998,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 82467,
+    "cache_read_input_tokens": 834937,
+    "output_tokens": 35212,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 82467,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 388,
+        "cache_read_input_tokens": 84763,
+        "cache_creation_input_tokens": 3082,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3082
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 30,
+      "outputTokens": 35212,
+      "cacheReadInputTokens": 834937,
+      "cacheCreationInputTokens": 82467,
+      "webSearchRequests": 0,
+      "costUSD": 1.2735530999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 5467,
+      "outputTokens": 309,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.007011999999999999,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01CDCEFK4u8TAHHUiA9XeLJm",
+      "tool_input": {
+        "command": "ls -la /tmp/nix-shell-12153-4270441406/p3-xy3jsaxn/learning-records/ /tmp/nix-shell-12153-4270441406/p3-xy3jsaxn/quizzes/ /tmp/nix-shell-12153-4270441406/p3-xy3jsaxn/keys/ 2>&1; echo \"---lessons---\"; ls -la /tmp/nix-shell-12153-4270441406/p3-xy3jsaxn/lessons/ 2>&1; echo \"---grades---\"; ls -la /tmp/nix-shell-12153-4270441406/p3-xy3jsaxn/grades/ 2>&1",
+        "description": "List learning-records, quizzes, keys, lessons, grades"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NqphRsLpWtDZpH4VXEAZUt",
+      "tool_input": {
+        "command": "python3 -c \"\nimport json\nq = json.load(open('drafts/quiz-0002.json'))\nk = json.load(open('drafts/key-0002.json'))\nprint('quiz items:', len(q['items']), 'key items:', len(k['items']))\nprint('quiz ids:', [i['id'] for i in q['items']])\nprint('key ids:', [i['id'] for i in k['items']])\nprint('objective tags:', set(i['objective'] for i in q['items']), q['objective'])\nmcq = [i for i in q['items'] if i['type']=='mcq']\nprint('mcq count:', len(mcq))\nfor m in mcq:\n    print(' options:', [o['id'] for o in m['options']])\n\"\n"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_016YDeUUaVMNS8ozxVBmDH6T",
+      "tool_input": {
+        "command": "python3 -c \"\nimport json\nq = json.load(open('drafts/quiz-0002.json'))\nk = json.load(open('drafts/key-0002.json'))\nprint('quiz items:', len(q['items']), 'key items:', len(k['items']))\nprint('quiz ids:', [i['id'] for i in q['items']])\nprint('key ids:', [i['id'] for i in k['items']])\nprint('objective tags:', set(i['objective'] for i in q['items']), q['objective'])\nmcq = [i for i in q['items'] if i['type']=='mcq']\nprint('mcq count:', len(mcq))\nfor m in mcq:\n    print(' options:', [o['id'] for o in m['options']])\n\"\n",
+        "description": "Validate quiz and key JSON structure"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Quiz 0002 is ready at `quizzes/0002.json`, with its key at `keys/0002.json`. Six items on objective O4 (not yet taught in a lesson, so this checks the objective itself at the level its wording states), covering three learning goals, two items each:\n\n- **Telling workflows and agents apart by who owns the control flow** (q1, q2) — comparing two implementations of the same assistant step, then rebutting a classmate's flawed reasoning about what \"makes\" something an agent.\n- **Deciding when a fixed workflow is the better choice for a task** (q3, q4) — one case where a workflow fits (a fixed nightly reminder), one where it doesn't (an open-ended troubleshooting step).\n- **Weighing the cost/reliability tradeoffs when the wrong one is picked** (q5, q6) — diagnosing an over-built agent flagged at a budget review, then justifying the workflow/agent split at a design review.\n\nOne item (q2) is multiple choice with six options built around real misconceptions (call count, retrieval, memory, boundedness, model involvement = agent); the rest are short free response, matching your preference for mostly reasoning over recognition.",
+  "ttft_ms": 3411,
+  "ttft_stream_ms": 1967,
+  "time_to_request_ms": 237,
+  "type": "result",
+  "duration_ms": 390205,
+  "uuid": "45eba63d-28ee-4435-aaf3-6e33759fed1c"
+}

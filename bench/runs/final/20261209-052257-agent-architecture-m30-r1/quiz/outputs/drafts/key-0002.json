@@ -1,0 +1,58 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "Version B is the agent, because the model itself decides at run time which tool to call next; in Version A the developer fixed that order in the code.",
+      "accepted": [
+        "Version B, since the model chooses the next step itself rather than following a hardcoded order",
+        "B is the agent — the model decides what happens next, not the code",
+        "Version B; it's an agent because control over the next step sits with the model, not with code the developer wrote in advance"
+      ],
+      "rationale": "Version B is the agent: at each turn the model looks at the situation and decides which tool, if any, to call next, so the model owns the control flow. Version A also calls tools and calls the model, but the order was fixed by the developer ahead of time in the code, so the code owns the control flow regardless of how many tools it uses or how many model calls it makes. A common wrong answer picks Version A as the agent, or says both are agents, reasoning that calling two tools in sequence is itself agent-like behavior — this is M7, mistaking tool use or call count for who decides the order. A partial answer correctly picks Version B but gives 'it uses tools' or 'it calls the model more than once' as the reason instead of naming who decides the next step; Version A also uses tools and makes multiple model calls, so that reason does not actually distinguish the two versions."
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "Option c is correct: a fixed sequence the developer wrote into the code ahead of time is a workflow no matter how many times it calls the model, because the code still owns what happens next. What makes a system an agent is that the model itself decides, at run time, which step, if any, comes next. Option a (M7) mistakes the number of model calls for who is deciding; a workflow can call the model many times and still follow a path fixed in advance. Option b (M8) wrongly adds retrieval as a requirement for being an agent; an agent can act purely through tools that write or check things, with no document search involved, and a workflow can retrieve documents too. Option d (M9) mistakes a bounded, predictable number of steps for the defining trait of a workflow; many real agents are also run with a step limit without that making them a workflow. Option e (M10) wrongly adds cross-session memory as a requirement for being an agent; a system can be an agent within a single session if the model directs its own steps during that one run. Option f (M11) overstates the claim that any model call removes developer control; a workflow can call a model for a sub-task, such as writing the wording of a message, while the code still decides when that call happens and what happens next.",
+      "distractors": {"a": "M7", "b": "M8", "d": "M9", "e": "M10", "f": "M11"}
+    },
+    {
+      "id": "q3",
+      "answer": "A fixed workflow, because the steps and their order never change no matter which student or booking is involved — the task is fully predictable and can be decomposed into the same fixed subtasks every time.",
+      "accepted": [
+        "Workflow — the task is fixed and predictable, same steps every time",
+        "Fixed workflow, since the sequence never varies and doesn't need the model to decide anything",
+        "Workflow; the task decomposes cleanly into fixed steps with no need for run-time decisions"
+      ],
+      "rationale": "This should be a fixed workflow: the steps (pull bookings, fill template, send) and their order never vary, so the task is fully predictable and cleanly decomposable into the same fixed subtasks every time — there is nothing for a model to decide at run time, so paying for that flexibility buys nothing. A common wrong answer says 'agent, because it's automated' or 'because a model fills in the template' (M13): automation and model use are not what decide the question — a workflow can call a model too, for example to write the email text, as long as the code still fixes what happens and in what order. A partial answer gets 'workflow' right but gives a reason unrelated to predictability, such as 'because it's cheaper,' without saying why it is cheaper here."
+    },
+    {
+      "id": "q4",
+      "answer": "This step can't be decomposed into one fixed sequence because which manual sections to check, how many, and whether a follow-up question is needed all vary per troubleshooting question and can't be listed in a fixed order ahead of time; the step should instead be an agent, letting the model decide at run time which sections to check (and whether to ask a follow-up) based on what it has found so far.",
+      "accepted": [
+        "Wrong because the needed steps and their order vary per question and can't be fixed in advance; make it an agent so the model decides which sections to check and when to ask a follow-up",
+        "The number and order of lookups isn't predictable, so a fixed workflow will check the wrong sections; let the model direct its own steps instead"
+      ],
+      "rationale": "The flaw is that troubleshooting questions don't share one fixed path: which manual sections are relevant, how many to check, and whether a follow-up question is needed to narrow things down all vary by question, so a workflow that always runs the same four steps in the same order will often check sections that don't apply and skip ones that do. This is exactly the kind of open-ended task — where the needed steps can't be predicted or decomposed in advance — where an agent is the better choice: let the model decide, at each point, which section to check next, or whether to ask the student something first, based on what it has found so far. A common wrong answer says the fix is to just add more fixed steps for more cases, such as a fifth and sixth guide to always check (M14): this still assumes a small fixed set of cases can cover an open-ended problem, and will keep missing combinations the list didn't anticipate. A partial answer correctly says 'let the model decide what to check' without identifying why the fixed path fails — that the right steps and their order can't be predicted or decomposed ahead of time for every possible troubleshooting question."
+    },
+    {
+      "id": "q5",
+      "answer": "Replace the agent with a fixed workflow for this step, since read-booking, fill-template, send is always the same sequence; a workflow produces the same wording every time and costs less than letting the model decide the steps.",
+      "accepted": [
+        "Make it a workflow — the task never varies, so a fixed sequence is cheaper and gives consistent emails",
+        "Switch to a fixed workflow; the steps are always the same so there's no need to pay for the model deciding the path, and it fixes the wording inconsistency too"
+      ],
+      "rationale": "The step should become a fixed workflow: reading the booking, filling the template and sending it is the same three steps every time, so there is no decision for the model to make at run time. Fixing the order in code removes the per-booking cost of the model deciding its own path and also removes the wording drift, since the email text is no longer regenerated by the model each time. A common wrong answer says to keep the agent but use a cheaper or faster model: that can lower cost somewhat but does not address why the task is paying for agent flexibility it never uses, and may not fix the wording inconsistency, since the model would still draft the text itself — this counts as partial credit. An answer that only says 'the wording should be fixed' without recommending a fixed workflow misses the cost half of the problem."
+    },
+    {
+      "id": "q6",
+      "answer": "Agentic flexibility costs more, in latency, cost per request, and the risk of compounding errors across steps, so it should be spent only on steps that are genuinely open-ended; well-defined, predictable steps are cheaper and more reliable as fixed workflows.",
+      "accepted": [
+        "Agents trade cost and reliability for flexibility, so reserve them for steps that really need run-time decisions; predictable steps are cheaper and more consistent as workflows",
+        "Because agents cost more and can compound errors, while workflows are cheaper and more predictable for tasks that don't need the model to decide the path"
+      ],
+      "rationale": "The strongest reason is the cost and reliability tradeoff: giving the model freedom to decide its own steps costs more per request and opens the door to compounding errors across steps, so that freedom is worth paying for only where the task is genuinely open-ended and the steps can't be known ahead of time. For the makerspace assistant's well-defined steps, a fixed workflow gets the same result more cheaply and more consistently, which matters directly for a small sponsor budget. A common wrong answer says agents are simply less reliable or more error-prone than workflows in general (M15): this overgeneralizes a tradeoff into a blanket ranking, and misses that agents are the better choice for the assistant's genuinely open-ended steps, such as interpreting a free-form troubleshooting question. A partial answer names 'cost' or 'reliability' alone without connecting it to the predictable, well-defined nature of the specific steps being kept as workflows."
+    }
+  ]
+}

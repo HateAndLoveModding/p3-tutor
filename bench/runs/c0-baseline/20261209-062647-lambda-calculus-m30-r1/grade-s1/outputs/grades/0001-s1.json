@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "wrong",
+      "misconception": "M2",
+      "feedback": "You answered 9, but that treats the inner λx as if it shares the outer x. Once you're inside (λx. x), that x is its own, fresh parameter — the outer substitution (x → 9) has nothing to replace there. So (λx. x) 4 is left untouched by the outer step, and it reduces on its own to 4."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right, 7. You fed the arguments in order — x → 10, then y → 3 — giving 10 - 3 = 7. That's the pattern for every curried function: one argument at a time, left to right."
+    },
+    {
+      "id": "q3",
+      "verdict": "wrong",
+      "misconception": null,
+      "feedback": "You got 6, which is f applied just once (3 * 2). But the body is f (f n) — f wraps around itself, so it's applied twice. The inner f 3 gives 6, then the outer f 6 gives 12. When you see f (f n), always do the inside f first, then run the result through f again."
+    },
+    {
+      "id": "q4",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right — b a. Your substitution order is exactly on target: x takes the first argument (a), y takes the second (b), so y x becomes b a. Since a and b are free, that's as reduced as it gets."
+    },
+    {
+      "id": "q5",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "You answered λx. λy. 7, but once x is applied to 7, that outer λx is used up — it doesn't linger in the result. Substituting x → 7 into λy. x gives λy. 7: a function still waiting on y, with no outer binder left. The right answer is λy. 7."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "You said no, which is right, but the reason needs fixing: it's not that there's no number to land on. One beta reduction of (λx. x x) (λx. x x) gives back that exact same expression, so it just reduces to itself forever — nothing ever progresses toward a form with no more reductions left. A normal form just means 'no beta-redex left,' not 'ends in a number.'"
+    }
+  ],
+  "summary": "You're solid on substitution order for curried functions and on handling free variables (q2, q3's method, q4). What's tripping you up is scope: in q1 and q5 you mixed up which λ a variable belongs to — once a binder is used up or shadowed, it doesn't come back or reach further than its own body. That's exactly what the next lesson on bound and free variables will fix. Also double-check how many times a function is applied (q3), and remember that 'normal form' means no reductions are left, not that the answer must be a number (q6)."
+}

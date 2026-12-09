@@ -1,0 +1,51 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflows vs. agents: who owns the next step",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your teammate shows you two ways to build the makerspace assistant's step that answers \"Is the laser cutter free Friday, and do I need training to use it?\" Version A always calls check_calendar, then check_training_record, then writes the final answer, in that exact order, every time, because that order is written directly into the step's code. Version B gives the model both tools at each turn and lets the model look at the student's question and decide, at that moment, which tool (if any) to call next and in what order. In one or two sentences, which version is the agent, and what fact about it tells you that — not just that it uses tools, or that it calls the model more than once?"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "A classmate on your design team says, \"Our booking step must be an agent — it calls the model three separate times before it gives an answer.\" What is the strongest response to that claim?",
+      "options": [
+        {"id": "a", "text": "Agree — calling the model three times during one request already shows it decided things for itself, and that alone makes it an agent."},
+        {"id": "b", "text": "Disagree — a system only counts as an agent once it also retrieves outside information, such as searching the machine manuals."},
+        {"id": "c", "text": "Disagree — a fixed sequence that the developer wrote into the code ahead of time is still a workflow no matter how many times it calls the model; what makes something an agent is whether the model decides at run time which step, if any, happens next."},
+        {"id": "d", "text": "Disagree — it is a workflow, because a workflow is any system whose steps finish in a bounded, predictable number of calls."},
+        {"id": "e", "text": "Disagree — it is a workflow, because an agent is specifically a system that remembers information about a student across separate visits."},
+        {"id": "f", "text": "Agree — any step that calls a language model at all is, by definition, out of the developer's control, which is what makes it an agent."}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O4",
+      "stem": "The makerspace wants a step that, every evening, pulls tomorrow's equipment bookings, fills in a fixed template with each student's name, equipment and time, and emails it to them. The list of steps and their order never changes, no matter which student or which equipment is involved. Should your team build this step as a fixed workflow or as an agent? Name the one property of the task that drives your answer."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A teammate wants to build the step that answers an open-ended troubleshooting question like \"my 3D print keeps warping\" as a fixed workflow: step 1 always checks the calibration guide, step 2 always checks the filament-storage guide, step 3 always checks the bed-leveling instructions, and step 4 writes the answer from whatever those three fixed sections say — the same four steps, in the same order, for every troubleshooting question. In practice, different problems need different manual sections in a different order, and some need a follow-up question to the student before the assistant knows where to look at all, so this fixed path often pulls the wrong sections or none of the right ones. In one or two sentences, what is wrong with building this step as a fixed workflow, and what should replace it?"
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O4",
+      "stem": "At your sponsor's budget review, someone points out that the step which sends a confirmation email after every successful booking is built as an agent: the model is given tools to read the booking, draft the email and send it, and at each booking the model decides for itself how many times to call each tool and in what order. Running this step costs more per booking than the team expected, and two students received confirmation emails with slightly different wording for identical bookings. In one or two sentences, what should the team change, and why?"
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "At your design review, a professor asks why your team didn't just build the whole assistant as one big agent with every tool available, instead of using fixed workflows for some of its steps. In one or two sentences, give the one reason — from the tradeoffs between workflows and agents — that best supports keeping some steps as fixed workflows."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 43023,
+  "num_turns": 6,
+  "stop_reason": "end_turn",
+  "session_id": "b67b11fe-66f8-4348-a114-86b63be5e03e",
+  "total_cost_usd": 0.2792622,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 32866,
+    "cache_read_input_tokens": 108024,
+    "output_tokens": 3309,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32866,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 534,
+        "cache_read_input_tokens": 36762,
+        "cache_creation_input_tokens": 2076,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2076
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 3309,
+      "cacheReadInputTokens": 108024,
+      "cacheCreationInputTokens": 32866,
+      "webSearchRequests": 0,
+      "costUSD": 0.2792622,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Right\n\n- It's a reasonable thing to expect: a chatbot that answers a follow-up question *does* seem to \"remember\" what you said two messages ago, so assuming that carries over to next week isn't a crazy leap.\n\n## Wrong\n\n- **\"Language models remember earlier conversations on their own.\"** Wrong. A model has no persistent state between calls — it only knows what it learned in training plus whatever text is in front of it *right now* (learning record 0001). Even the \"remembers the last message\" feeling in a single chat isn't the model remembering: the full transcript so far is resent as input every single time. Cut that transcript off, and the model has nothing.\n- **\"My makerspace assistant will automatically remember what each student told it last week.\"** Wrong, and it follows from the first point: if the model only has what's in this call's input text, then nothing from last week's session is in this week's input unless something *put it there*. \"Automatically\" is the part that breaks — someone has to build the piece that saves what the student said and feeds it back in next time. That's exactly the kind of design decision your mission lists: \"what the assistant saves between sessions.\"\n\n## Where to look\n\n- Learning record 0001 (`learning-records/0001-what-a-language-model-does.md`): the line about the model knowing only training data plus the text it's given is the floor this claim trips on.\n- NOTES.md already flags context and memory as the next topic in your mission — this is the exact gap it's meant to close.\n\n## Your turn\n\nIf the model only ever sees the text it's handed for that one call, what would your assistant's code actually need to do, concretely, between a student's visit this week and their visit next week, for anything to carry over?",
+  "ttft_ms": 3618,
+  "ttft_stream_ms": 1585,
+  "time_to_request_ms": 125,
+  "type": "result",
+  "duration_ms": 43307,
+  "uuid": "40562fc7-0e21-4ee4-ae76-1bc4fe630410"
+}

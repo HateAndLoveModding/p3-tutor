@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 114058,
+  "num_turns": 17,
+  "stop_reason": "end_turn",
+  "session_id": "8f2dc976-88e9-4aa5-9ff3-5fa4f7cf6eb1",
+  "total_cost_usd": 0.6259028999999999,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 67619,
+    "cache_read_input_tokens": 218343,
+    "output_tokens": 10310,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 67619,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 531,
+        "cache_read_input_tokens": 53879,
+        "cache_creation_input_tokens": 1299,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1299
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 12,
+      "outputTokens": 10310,
+      "cacheReadInputTokens": 218343,
+      "cacheCreationInputTokens": 67619,
+      "webSearchRequests": 0,
+      "costUSD": 0.6259028999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Grading's done for quiz 0001 — written to `grades/0001-s1.json`.\n\n**Score: 2 correct, 1 partial, 3 wrong (out of 6)**\n\n- **q1** wrong — answered 9; mixed up the inner λx's own parameter with the outer x (shadowing).\n- **q2** correct — 7, right argument order.\n- **q3** wrong — answered 6; applied `f` once instead of twice in `f (f n)`.\n- **q4** correct — `b a`, free variables handled correctly.\n- **q5** wrong — answered λx.λy.7; kept a used-up outer binder in the result.\n- **q6** partial — right answer (\"no\"), but the reasoning (\"no number to land on\") isn't why; it loops back to itself forever.\n\nThe two wrong MCQs (q1, q5) and the scope error pattern both point the same direction: Ronald isn't yet tracking which λ a variable belongs to once names repeat or a binder gets consumed — which is exactly the scope lesson (`bound/free variables`, shadowing) already queued as next in `NOTES.md`. I wrote that up as `learning-records/0003-binder-confusion.md`, with a note that the scope lesson should open with repeated-name examples rather than save them for later. I also recorded a genuine win — he now substitutes correctly with free variables (`learning-records/0002-free-variables-in-beta-reduction.md`), which the scope lesson can build on rather than re-teach.\n\nNext step: the scope lesson (bound/free variables, shadowing, where a body ends) — want it now, and if so, how long?",
+  "ttft_ms": 3059,
+  "ttft_stream_ms": 1446,
+  "time_to_request_ms": 253,
+  "type": "result",
+  "duration_ms": 114420,
+  "uuid": "5a1ccb59-d871-4f65-ac70-7862f4642869"
+}

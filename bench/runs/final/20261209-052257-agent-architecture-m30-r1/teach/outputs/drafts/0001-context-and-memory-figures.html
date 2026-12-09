@@ -1,0 +1,512 @@
+<!-- Figure 1 | Section 1, Worked example | diagram: token budget comparison | why: shows the three ways of answering a manual question as token "height" against a budget line, which a bar chart communicates faster than numbers in prose -->
+<figure>
+  <svg viewBox="0 0 640 320" role="img" aria-labelledby="f1-title">
+    <title id="f1-title">Three ways to answer a manual question, compared against a context budget line</title>
+    <defs>
+      <marker id="f1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif">
+      <!-- axis -->
+      <line x1="40" y1="260" x2="620" y2="260" stroke="var(--rule)" stroke-width="1.5"/>
+      <!-- budget line -->
+      <line x1="40" y1="120" x2="620" y2="120" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7,6" marker-end="url(#f1-arrow)"/>
+      <text x="48" y="110" font-size="18" fill="var(--accent)">Budget: what the assistant can use well</text>
+
+      <!-- Bar A: system prompt + tools only -->
+      <rect x="90" y="235" width="110" height="25" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="145" y="230" font-size="18" fill="currentColor" text-anchor="middle">baseline</text>
+      <text x="145" y="285" font-size="18" fill="currentColor" text-anchor="middle">System prompt</text>
+      <text x="145" y="306" font-size="18" fill="currentColor" text-anchor="middle">+ tools only</text>
+
+      <!-- Bar B: system prompt + tools + one relevant paragraph -->
+      <rect x="265" y="170" width="110" height="90" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="320" y="160" font-size="18" fill="var(--ok)" text-anchor="middle">under budget</text>
+      <text x="320" y="285" font-size="18" fill="currentColor" text-anchor="middle">+ one relevant</text>
+      <text x="320" y="306" font-size="18" fill="currentColor" text-anchor="middle">paragraph</text>
+
+      <!-- Bar C: whole manual, overflowing -->
+      <rect x="440" y="50" width="110" height="210" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <path d="M475,50 L495,22 L515,50 Z" fill="var(--warn)"/>
+      <text x="495" y="14" font-size="18" fill="var(--warn)" text-anchor="middle">keeps growing</text>
+      <text x="495" y="285" font-size="18" fill="currentColor" text-anchor="middle">Whole 80-page</text>
+      <text x="495" y="306" font-size="18" fill="currentColor" text-anchor="middle">manual, every call</text>
+    </g>
+  </svg>
+  <figcaption>Figure 1. The same question costs very different amounts depending on what gets pasted in. Only the middle option (system prompt, tools, and the one relevant paragraph) stays comfortably under the budget line; pasting the whole manual blows past it before the model has said a word.</figcaption>
+</figure>
+
+<!-- Figure 2 | Section 1, Common Mix-Ups: "tokens are basically words" | right and wrong | why: contrasts the naive word-count guess with the cited token counts (14 -> 403) to make the sub-word, non-linear nature of tokens visible -->
+<figure>
+  <svg viewBox="0 0 640 360" role="img" aria-labelledby="f2-title">
+    <title id="f2-title">Wrong belief that tokens track words, next to the actual token counts from adding one tool definition</title>
+    <defs>
+      <marker id="f2-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f2-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <line x1="320" y1="15" x2="320" y2="345" stroke="var(--rule)" stroke-width="1.5"/>
+    <g font-family="system-ui, sans-serif" text-anchor="middle">
+      <!-- Left: wrong -->
+      <text x="160" y="32" font-size="19" fill="var(--warn)">Wrong: tokens &#8776; words</text>
+      <rect x="50" y="60" width="220" height="55" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="83" font-size="18" fill="currentColor">"Hello, Claude" +</text>
+      <text x="160" y="104" font-size="18" fill="currentColor">short system prompt</text>
+      <line x1="160" y1="115" x2="160" y2="175" stroke="var(--warn)" stroke-width="2" marker-end="url(#f2-arrow-warn)"/>
+      <text x="200" y="150" font-size="18" fill="var(--warn)">+ a tool?</text>
+      <rect x="50" y="180" width="220" height="55" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="203" font-size="18" fill="currentColor">+ one tool definition</text>
+      <text x="160" y="224" font-size="18" fill="var(--warn)">guess: a few words more</text>
+
+      <!-- Right: right -->
+      <text x="480" y="32" font-size="19" fill="var(--ok)">Right: sub-word chunks</text>
+      <rect x="370" y="60" width="220" height="55" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="480" y="83" font-size="18" fill="currentColor">"Hello, Claude" +</text>
+      <text x="480" y="104" font-size="18" fill="var(--ok)">14 tokens</text>
+      <line x1="480" y1="115" x2="480" y2="175" stroke="var(--ok)" stroke-width="2" marker-end="url(#f2-arrow-ok)"/>
+      <text x="520" y="150" font-size="18" fill="var(--ok)">+ one tool def</text>
+      <rect x="370" y="180" width="220" height="55" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="480" y="203" font-size="18" fill="currentColor">same message, now with</text>
+      <text x="480" y="224" font-size="19" fill="var(--ok)">403 tokens</text>
+    </g>
+    <g font-family="system-ui, sans-serif" text-anchor="middle">
+      <text x="320" y="275" font-size="18" fill="currentColor">Tokens are sub-word chunks, not one-per-word, and the count can jump</text>
+      <text x="320" y="298" font-size="18" fill="currentColor">far faster than the word count. The same pattern scales up: an 80-page</text>
+      <text x="320" y="321" font-size="18" fill="currentColor">manual is tens of thousands of tokens, not about 80 "page" units.</text>
+    </g>
+  </svg>
+  <figcaption>Figure 2. The misconception is treating tokens as a word count. Look at the jump from 14 to 403 tokens on the right: one small tool definition more than multiplies the cost, which a word-counting guess (left) would never predict.</figcaption>
+</figure>
+
+<!-- Figure 3 | Section 1, Common Mix-Ups: "a bigger context window is strictly better" | right and wrong | why: a belief-vs-reality curve makes "context rot" (accuracy falling as tokens climb) visible as a shape, not a sentence -->
+<figure>
+  <svg viewBox="0 0 640 320" role="img" aria-labelledby="f3-title">
+    <title id="f3-title">Belief that more tokens always help, next to the actual rise-then-fall curve of context rot</title>
+    <line x1="320" y1="15" x2="320" y2="305" stroke="var(--rule)" stroke-width="1.5"/>
+    <g font-family="system-ui, sans-serif">
+      <!-- Left: wrong -->
+      <text x="160" y="32" font-size="19" fill="var(--warn)" text-anchor="middle">Belief: more tokens, always better</text>
+      <line x1="60" y1="240" x2="260" y2="240" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="60" y1="240" x2="60" y2="60" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M65,230 L255,70" fill="none" stroke="var(--warn)" stroke-width="3"/>
+      <text x="160" y="265" font-size="18" fill="var(--muted)" text-anchor="middle">tokens used &#8594;</text>
+      <text x="25" y="150" font-size="18" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 25 150)">answer quality</text>
+
+      <!-- Right: right -->
+      <text x="480" y="32" font-size="19" fill="var(--ok)" text-anchor="middle">Reality: context rot</text>
+      <line x1="380" y1="240" x2="580" y2="240" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="380" y1="240" x2="380" y2="60" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M385,230 C410,110 430,80 460,78" fill="none" stroke="var(--ok)" stroke-width="3"/>
+      <path d="M460,78 C500,80 540,130 575,185" fill="none" stroke="var(--warn)" stroke-width="3"/>
+      <circle cx="460" cy="78" r="5" fill="var(--accent)"/>
+      <text x="460" y="58" font-size="18" fill="currentColor" text-anchor="middle">peak</text>
+      <text x="480" y="265" font-size="18" fill="var(--muted)" text-anchor="middle">tokens used &#8594;</text>
+      <text x="345" y="150" font-size="18" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 345 150)">answer quality</text>
+      <text x="480" y="295" font-size="18" fill="var(--warn)" text-anchor="middle">attention spread thinner past the peak</text>
+    </g>
+  </svg>
+  <figcaption>Figure 3. The difference to look at is the shape after the peak: the belief (left) is a straight line up; the reality (right) rises, then the curve turns down as more tokens compete for the same attention &mdash; this is context rot.</figcaption>
+</figure>
+
+<!-- Figure 4 | Section 2, Worked example | diagram: a model call's input growing turn over turn, vs. a reset new session | why: the mechanism (resending everything so far) is a growing-stack process that a static list of bullet points cannot show as clearly as a picture that visibly grows -->
+<figure>
+  <svg viewBox="0 0 640 420" role="img" aria-labelledby="f4-title">
+    <title id="f4-title">Three calls in one run, each input containing everything before it, next to a new session that starts empty</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .f4-new1 { animation: f4-pulse 6s ease-in-out infinite; }
+        .f4-new2 { animation: f4-pulse 6s ease-in-out infinite; animation-delay: 2s; }
+        .f4-new3 { animation: f4-pulse 6s ease-in-out infinite; animation-delay: 4s; }
+      }
+      @keyframes f4-pulse { 0%, 80%, 100% { opacity: 1; } 15% { opacity: 0.4; } }
+    </style>
+    <defs>
+      <marker id="f4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif" font-size="18">
+      <!-- legend -->
+      <rect x="400" y="14" width="20" height="16" fill="var(--accent)"/>
+      <text x="426" y="27" fill="currentColor">new this call</text>
+      <rect x="400" y="34" width="20" height="16" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+      <text x="426" y="47" fill="currentColor">carried from before</text>
+
+      <!-- Call 1 -->
+      <text x="20" y="62" fill="currentColor">Call 1 input (check calendar)</text>
+      <g class="f4-new1">
+        <rect x="20" y="70" width="34" height="34" fill="var(--accent)"/>
+        <rect x="58" y="70" width="34" height="34" fill="var(--accent)"/>
+        <rect x="96" y="70" width="34" height="34" fill="var(--accent)"/>
+      </g>
+      <text x="20" y="120" fill="currentColor">system+tools, user: "book Friday 3pm"</text>
+
+      <line x1="30" y1="135" x2="30" y2="170" stroke="currentColor" stroke-width="1.5" marker-end="url(#f4-arrow)"/>
+      <text x="45" y="155" fill="var(--muted)">same run</text>
+
+      <!-- Call 2 -->
+      <text x="20" y="195" fill="currentColor">Call 2 input (check training record)</text>
+      <g>
+        <rect x="20" y="203" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="58" y="203" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="96" y="203" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <g class="f4-new2">
+          <rect x="134" y="203" width="34" height="34" fill="var(--accent)"/>
+          <rect x="172" y="203" width="34" height="34" fill="var(--accent)"/>
+        </g>
+      </g>
+      <text x="20" y="253" fill="currentColor">+ calendar tool call &amp; its result</text>
+
+      <line x1="30" y1="268" x2="30" y2="303" stroke="currentColor" stroke-width="1.5" marker-end="url(#f4-arrow)"/>
+      <text x="45" y="288" fill="var(--muted)">same run</text>
+
+      <!-- Call 3 -->
+      <text x="20" y="328" fill="currentColor">Call 3 input (confirm booking)</text>
+      <g>
+        <rect x="20" y="336" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="58" y="336" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="96" y="336" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="134" y="336" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <rect x="172" y="336" width="34" height="34" fill="var(--rule)" stroke="currentColor" stroke-width="1"/>
+        <g class="f4-new3">
+          <rect x="210" y="336" width="34" height="34" fill="var(--accent)"/>
+          <rect x="248" y="336" width="34" height="34" fill="var(--accent)"/>
+        </g>
+      </g>
+      <text x="20" y="386" fill="currentColor">+ training-record tool call &amp; its result</text>
+    </g>
+    <!-- New session, disconnected -->
+    <g font-family="system-ui, sans-serif" font-size="18">
+      <line x1="320" y1="90" x2="440" y2="90" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4,5"/>
+      <path d="M430,83 L447,90 L430,97" fill="none" stroke="var(--warn)" stroke-width="2"/>
+      <text x="380" y="75" fill="var(--warn)" text-anchor="middle">new run, two weeks later</text>
+      <rect x="450" y="60" width="170" height="60" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="535" y="84" fill="var(--warn)" text-anchor="middle">New session:</text>
+      <text x="535" y="105" fill="var(--warn)" text-anchor="middle">input starts empty</text>
+    </g>
+  </svg>
+  <figcaption>Figure 4. Each call's input (accent blocks) adds the newest piece on top of everything carried over (grey blocks) from every earlier call in the same run &mdash; by Call 3, the input contains all of Calls 1 and 2. A new session two weeks later is not a fourth call: it starts with none of these blocks.</figcaption>
+</figure>
+
+<!-- Figure 5 | Section 2, Common Mix-Ups: "the model remembers like a person" | right and wrong | why: contrasts an internal-memory loop with the actual resent-transcript mechanism, the one detail that explains the cost increase too -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f5-title">
+    <title id="f5-title">A model keeping memory in its head versus a stateless model fed the resent transcript</title>
+    <defs>
+      <marker id="f5-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f5-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <line x1="320" y1="15" x2="320" y2="245" stroke="var(--rule)" stroke-width="1.5"/>
+    <g font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+      <!-- Wrong -->
+      <text x="160" y="32" fill="var(--warn)">Wrong: keeps memory in its head</text>
+      <rect x="95" y="90" width="130" height="60" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="125" fill="currentColor">Model</text>
+      <path d="M115,85 C115,55 205,55 205,85" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#f5-arrow-warn)"/>
+      <text x="160" y="50" fill="var(--warn)">"just knows" steps 1-2</text>
+      <text x="160" y="195" fill="currentColor">Call 3 feels like it</text>
+      <text x="160" y="216" fill="currentColor">remembers calls 1-2</text>
+
+      <!-- Right -->
+      <text x="480" y="32" fill="var(--ok)">Right: stateless, transcript resent</text>
+      <rect x="345" y="30" width="90" height="40" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="390" y="55" fill="currentColor" font-size="16">transcript</text>
+      <line x1="435" y1="50" x2="445" y2="50" stroke="var(--ok)" stroke-width="2" marker-end="url(#f5-arrow-ok)"/>
+      <rect x="445" y="90" width="90" height="60" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="490" y="125" fill="currentColor">Model</text>
+      <line x1="490" y1="150" x2="490" y2="190" stroke="var(--ok)" stroke-width="2" marker-end="url(#f5-arrow-ok)"/>
+      <text x="490" y="215" fill="currentColor">output appended,</text>
+      <text x="490" y="236" fill="currentColor">whole thing resent next call</text>
+    </g>
+  </svg>
+  <figcaption>Figure 5. The misconception is an internal loop inside the model (left). What actually happens (right) is that call 3's input literally contains calls 1 and 2 in full, resent as plain text &mdash; which is also why cost climbs with each step.</figcaption>
+</figure>
+
+<!-- Figure 6 | Section 2, Common Mix-Ups: "the assistant remembers last week automatically" | right and wrong | why: shows the one difference, a broken connection between sessions, that explains why nothing survives without an explicit save -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f6-title">
+    <title id="f6-title">An assumed automatic carry-over between sessions versus a new session that starts empty</title>
+    <defs>
+      <marker id="f6-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+      <!-- Wrong -->
+      <text x="160" y="28" fill="var(--warn)">Wrong: carries over automatically</text>
+      <rect x="40" y="60" width="150" height="55" rx="6" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="115" y="92" fill="currentColor">Session: last week</text>
+      <line x1="195" y1="87" x2="245" y2="87" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4,5" marker-end="url(#f6-arrow-warn)"/>
+      <text x="220" y="70" fill="var(--warn)" font-size="16">assumed</text>
+      <rect x="250" y="60" width="150" height="55" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="325" y="85" fill="var(--warn)">Session: this week,</text>
+      <text x="325" y="105" fill="var(--warn)">"remembers" laser Q</text>
+
+      <!-- Right -->
+      <text x="490" y="140" fill="var(--ok)">Right: new session starts empty</text>
+      <rect x="40" y="172" width="150" height="55" rx="6" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="115" y="204" fill="currentColor">Session: last week</text>
+      <line x1="195" y1="199" x2="245" y2="199" stroke="var(--warn)" stroke-width="2"/>
+      <line x1="200" y1="190" x2="240" y2="210" stroke="var(--warn)" stroke-width="2"/>
+      <line x1="240" y1="190" x2="200" y2="210" stroke="var(--warn)" stroke-width="2"/>
+      <rect x="250" y="172" width="150" height="55" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="325" y="197" fill="var(--ok)">Session: this week,</text>
+      <text x="325" y="217" fill="var(--ok)">empty unless saved</text>
+    </g>
+  </svg>
+  <figcaption>Figure 6. A student who asked about laser cutter training last week is treated as a stranger this week: nothing crosses the broken line between sessions (bottom) unless a note was deliberately saved and reloaded. Chat products that feel otherwise (top) are re-injecting history for you.</figcaption>
+</figure>
+
+<!-- Figure 7 | Section 3, Worked example | diagram: a note written at session end, held in storage, read back at the start of the next session | why: the loop is a process over time (write, wait, read), which an animated cycle makes easier to follow than a one-shot diagram -->
+<figure>
+  <svg viewBox="0 0 640 320" role="img" aria-labelledby="f7-title">
+    <title id="f7-title">Session N writes a memory note, the note sits in storage, and session N+1 reads it back before anything else</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .f7-dot { animation: f7-move 7s ease-in-out infinite; }
+      }
+      @keyframes f7-move {
+        0%   { transform: translate(0,0); }
+        30%  { transform: translate(-180px,-160px); }
+        50%  { transform: translate(0,0); }
+        80%  { transform: translate(180px,-160px); }
+        100% { transform: translate(0,0); }
+      }
+    </style>
+    <defs>
+      <marker id="f7-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+      <rect x="40" y="40" width="210" height="70" rx="8" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="145" y="68" fill="currentColor">Session N (October):</text>
+      <text x="145" y="90" fill="currentColor">certifies student #142</text>
+
+      <rect x="400" y="40" width="210" height="70" rx="8" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="505" y="68" fill="currentColor">Session N+1 (December):</text>
+      <text x="505" y="90" fill="currentColor">reads file first</text>
+
+      <path d="M90,112 L300,250" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M80,235 C100,260 240,260 290,250" fill="none" stroke="transparent"/>
+      <text x="175" y="200" fill="currentColor" transform="rotate(32 175 200)">writes note at session end</text>
+
+      <path d="M340,250 L550,112" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#f7-arrow)"/>
+      <text x="465" y="200" fill="currentColor" transform="rotate(-32 465 200)">reads note before starting</text>
+
+      <rect x="220" y="235" width="200" height="60" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="320" y="260" fill="var(--ok)" font-size="17">/memories/students/</text>
+      <text x="320" y="280" fill="var(--ok)" font-size="17">142.json</text>
+
+      <circle class="f7-dot" cx="320" cy="265" r="7" fill="var(--accent)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 7. The note travels in a loop: session N writes what it learned to the file (left), the file sits in storage between sessions, and session N+1 reads it back before anything else happens &mdash; so December's session already knows October's laser-cutter certification.</figcaption>
+</figure>
+
+<!-- Figure 8 | Section 3, Common Mix-Ups: "memory means retraining the model" | right and wrong | why: the one detail that differs, whether the model's weights change or an external file is read as text, is easiest to see as two separate diagrams of what connects to what -->
+<figure>
+  <svg viewBox="0 0 640 280" role="img" aria-labelledby="f8-title">
+    <title id="f8-title">A model's weights changing versus an external file read back as plain text for one session only</title>
+    <defs>
+      <marker id="f8-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f8-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <line x1="320" y1="15" x2="320" y2="265" stroke="var(--rule)" stroke-width="1.5"/>
+    <g font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+      <!-- Wrong -->
+      <text x="160" y="30" fill="var(--warn)">Wrong: model is retrained</text>
+      <rect x="60" y="60" width="200" height="55" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="92" fill="var(--warn)">Student #142's note</text>
+      <line x1="160" y1="115" x2="160" y2="155" stroke="var(--warn)" stroke-width="2" marker-end="url(#f8-arrow-warn)"/>
+      <text x="200" y="138" fill="var(--warn)" font-size="16">"teaches" it</text>
+      <rect x="60" y="160" width="200" height="55" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="192" fill="var(--warn)">Model weights change</text>
+
+      <!-- Right -->
+      <text x="480" y="30" fill="var(--ok)">Right: external file, read as text</text>
+      <rect x="400" y="50" width="160" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="480" y="75" fill="currentColor" font-size="16">File: 142.json</text>
+      <line x1="440" y1="90" x2="440" y2="115" stroke="var(--ok)" stroke-width="2" marker-end="url(#f8-arrow-ok)"/>
+      <rect x="370" y="120" width="130" height="45" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="435" y="147" fill="var(--ok)" font-size="15">Session: student 142</text>
+      <rect x="370" y="195" width="130" height="45" rx="6" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="435" y="222" fill="currentColor" font-size="15">Session: student 7</text>
+      <text x="435" y="258" fill="currentColor" font-size="15">(no connection to that file)</text>
+      <rect x="530" y="150" width="70" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="565" y="170" fill="currentColor" font-size="14">Model: unchanged</text>
+    </g>
+  </svg>
+  <figcaption>Figure 8. The misconception treats a saved note as something the model learns (left). What actually happens (right): the model itself never changes; only the one session that is told to load that file sees it, as ordinary text.</figcaption>
+</figure>
+
+<!-- Figure 9 | Section 3, Common Mix-Ups: "save the whole conversation to be safe" | right and wrong | why: the size difference between a dense raw transcript and a short note is a visual argument, not just a claim, about which is cheaper to reload -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f9-title">
+    <title id="f9-title">A dense raw transcript saved for safety versus a short organized note</title>
+    <g font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+      <text x="160" y="28" fill="var(--warn)">Wrong: "save everything, just in case"</text>
+      <rect x="40" y="45" width="240" height="160" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <g stroke="var(--warn)" stroke-width="1.5">
+        <line x1="55" y1="65" x2="265" y2="65"/>
+        <line x1="55" y1="80" x2="250" y2="80"/>
+        <line x1="55" y1="95" x2="265" y2="95"/>
+        <line x1="55" y1="110" x2="240" y2="110"/>
+        <line x1="55" y1="125" x2="265" y2="125"/>
+        <line x1="55" y1="140" x2="255" y2="140"/>
+        <line x1="55" y1="155" x2="265" y2="155"/>
+        <line x1="55" y1="170" x2="245" y2="170"/>
+        <line x1="55" y1="185" x2="260" y2="185"/>
+      </g>
+      <text x="160" y="230" fill="var(--warn)" font-size="16">raw transcript: slow to reread,</text>
+      <text x="160" y="250" fill="var(--warn)" font-size="16">facts buried in noise</text>
+
+      <text x="480" y="28" fill="var(--ok)">Right: short, organized note</text>
+      <rect x="390" y="105" width="220" height="60" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="500" y="128" fill="var(--ok)" font-size="15">Student #142: certified</text>
+      <text x="500" y="148" fill="var(--ok)" font-size="15">laser cutter, 2026-12-01</text>
+      <text x="500" y="200" fill="var(--ok)" font-size="16">cheap to reload, fact is right there</text>
+    </g>
+  </svg>
+  <figcaption>Figure 9. Both claim to protect against forgetting, but look at the sizes: the raw transcript (left) is expensive to re-read and hides the one fact that matters; the one-line note (right) says exactly what the next session needs.</figcaption>
+</figure>
+
+<!-- Figure 10 | Section 4, Worked example | diagram: an 80-page manual split into chunks, with a query matching one chunk and the rest excluded | why: a search-and-match process is clearer as a scan that settles on one highlighted chunk than as a description of chunking -->
+<figure>
+  <svg viewBox="0 0 640 360" role="img" aria-labelledby="f10-title">
+    <title id="f10-title">A long manual split into chunks, with a query matching one chunk while the rest stay out of context</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .f10-scan { animation: f10-scan 8s ease-in-out infinite; }
+      }
+      @keyframes f10-scan {
+        0%   { transform: translate(0,0); opacity: 0.9; }
+        10%  { transform: translate(0,-150px); opacity: 0.9; }
+        40%  { transform: translate(0,0); opacity: 0.9; }
+        55%  { transform: translate(0,0); opacity: 0.9; }
+        100% { transform: translate(0,0); opacity: 0.9; }
+      }
+    </style>
+    <defs>
+      <marker id="f10-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif" font-size="17">
+      <text x="140" y="24" fill="currentColor" text-anchor="middle">80-page manual, split into chunks ahead of time</text>
+      <!-- 8 chunk boxes -->
+      <g id="f10-chunks">
+        <rect x="40" y="35" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="70" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="105" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="140" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="175" width="200" height="30" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2.5"/>
+        <text x="60" y="196" fill="var(--ok)" font-size="16">Chunk 5: nozzle-jam fix</text>
+        <rect x="40" y="210" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="245" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <rect x="40" y="280" width="200" height="30" fill="var(--rule)" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+      </g>
+      <rect class="f10-scan" x="40" y="175" width="200" height="30" fill="var(--accent)" opacity="0.35"/>
+      <text x="140" y="325" fill="var(--muted)" text-anchor="middle">grey chunks: not sent to the model</text>
+
+      <rect x="340" y="80" width="260" height="60" rx="8" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="470" y="105" fill="currentColor" text-anchor="middle">Query: "how do I clear</text>
+      <text x="470" y="125" fill="currentColor" text-anchor="middle">a nozzle jam?"</text>
+      <path d="M340,120 L260,190" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#f10-arrow)"/>
+      <text x="320" y="165" fill="var(--ok)" text-anchor="middle">search finds match</text>
+
+      <rect x="340" y="230" width="260" height="60" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="470" y="255" fill="var(--ok)" text-anchor="middle">Model sees only:</text>
+      <text x="470" y="275" fill="var(--ok)" text-anchor="middle">Chunk 5 (as a tool result)</text>
+      <path d="M240,190 C290,210 310,220 340,250" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#f10-arrow)"/>
+    </g>
+  </svg>
+  <figcaption>Figure 10. The manual (left) is pre-split into chunks; a query is matched against them, and only the one matching chunk (highlighted) is handed to the model. The other seven chunks stay in storage, excluded from context entirely.</figcaption>
+</figure>
+
+<!-- Figure 11 | Section 4, Common Mix-Ups: "retrieval means giving the model the whole document" | right and wrong | why: the one detail that differs, whether the model or the surrounding program does the searching, is easiest to show as two different wiring diagrams -->
+<figure>
+  <svg viewBox="0 0 640 280" role="img" aria-labelledby="f11-title">
+    <title id="f11-title">The model searching the whole document itself versus the surrounding program searching and returning only one chunk</title>
+    <defs>
+      <marker id="f11-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f11-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <line x1="320" y1="15" x2="320" y2="265" stroke="var(--rule)" stroke-width="1.5"/>
+    <g font-family="system-ui, sans-serif" font-size="17" text-anchor="middle">
+      <text x="160" y="28" fill="var(--warn)">Wrong: model reads it all</text>
+      <rect x="55" y="50" width="210" height="60" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="75" fill="var(--warn)">Whole 80-page manual</text>
+      <text x="160" y="95" fill="var(--warn)" font-size="15">(every page, every call)</text>
+      <line x1="160" y1="110" x2="160" y2="150" stroke="var(--warn)" stroke-width="3" marker-end="url(#f11-arrow-warn)"/>
+      <rect x="95" y="155" width="130" height="50" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="185" fill="var(--warn)">Model</text>
+      <text x="160" y="230" fill="var(--warn)" font-size="15">model must search it itself</text>
+
+      <text x="480" y="28" fill="var(--ok)">Right: search runs outside the model</text>
+      <rect x="400" y="50" width="160" height="50" fill="var(--rule)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="480" y="72" fill="currentColor" font-size="15">Document store</text>
+      <text x="480" y="90" fill="currentColor" font-size="13">(outside the model)</text>
+      <line x1="480" y1="100" x2="480" y2="150" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-ok)"/>
+      <text x="520" y="128" fill="var(--ok)" font-size="14">one chunk only</text>
+      <rect x="415" y="155" width="130" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="480" y="185" fill="var(--ok)">Model</text>
+      <text x="480" y="230" fill="var(--ok)" font-size="15">program searches, model just reads the result</text>
+    </g>
+  </svg>
+  <figcaption>Figure 11. The difference is where the searching happens. On the left, the model is imagined reading the full manual; on the right, the surrounding program matches the query against pre-split chunks, and the model only ever sees the chunk that comes back.</figcaption>
+</figure>
+
+<!-- Figure 12 | Section 4, Common Mix-Ups: "retrieve once at the start and you're set" | right and wrong, using the worked example | why: the nozzle-jam-plus-certification question is the plan's own case for this mix-up, and splitting it into two lookups is clearer as two parallel arrows than as a sentence -->
+<figure>
+  <svg viewBox="0 0 640 320" role="img" aria-labelledby="f12-title">
+    <title id="f12-title">One search assumed to cover a two-part question, versus a separate search for each sub-question</title>
+    <defs>
+      <marker id="f12-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f12-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <g font-family="system-ui, sans-serif" font-size="17" text-anchor="middle">
+      <text x="320" y="24" fill="currentColor">"How do I clear a nozzle jam, and do I need to retrain after?"</text>
+
+      <text x="160" y="56" fill="var(--warn)">Wrong: one search for both parts</text>
+      <line x1="160" y1="65" x2="160" y2="100" stroke="var(--warn)" stroke-width="2" marker-end="url(#f12-arrow-warn)"/>
+      <rect x="55" y="105" width="210" height="45" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="160" y="132" fill="var(--warn)">Chunk: troubleshooting</text>
+      <text x="160" y="175" fill="var(--warn)" font-size="15">"...retrain after?" left unanswered</text>
+
+      <text x="480" y="56" fill="var(--ok)">Right: a search per sub-question</text>
+      <text x="420" y="78" fill="var(--ok)" font-size="14">"clear jam?"</text>
+      <text x="540" y="78" fill="var(--ok)" font-size="14">"retrain after?"</text>
+      <line x1="420" y1="85" x2="420" y2="115" stroke="var(--ok)" stroke-width="2" marker-end="url(#f12-arrow-ok)"/>
+      <line x1="540" y1="85" x2="540" y2="115" stroke="var(--ok)" stroke-width="2" marker-end="url(#f12-arrow-ok)"/>
+      <rect x="360" y="120" width="120" height="45" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="420" y="147" fill="var(--ok)" font-size="14">Chunk: troubleshooting</text>
+      <rect x="490" y="120" width="120" height="45" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+      <text x="550" y="140" fill="var(--ok)" font-size="14">Chunk: certification</text>
+      <text x="550" y="156" fill="var(--ok)" font-size="14">policy</text>
+      <text x="480" y="200" fill="var(--ok)" font-size="15">two lookups out of the 80-page manual,</text>
+      <text x="480" y="220" fill="var(--ok)" font-size="15">one per sub-question</text>
+    </g>
+  </svg>
+  <figcaption>Figure 12. One search (left) only answers the first half of the question and silently drops the second. The right side shows what actually happens: the question splits into two sub-questions, each triggering its own search and returning its own chunk.</figcaption>
+</figure>

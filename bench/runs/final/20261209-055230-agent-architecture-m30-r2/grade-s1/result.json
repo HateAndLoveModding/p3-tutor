@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 233075,
+  "num_turns": 13,
+  "stop_reason": "end_turn",
+  "session_id": "4c47c422-9206-42ff-9f4c-e882702c3a40",
+  "total_cost_usd": 0.9066322500000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 48659,
+    "cache_read_input_tokens": 403751,
+    "output_tokens": 7956,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 48659,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 536,
+        "cache_read_input_tokens": 52468,
+        "cache_creation_input_tokens": 1483,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1483
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 34,
+      "outputTokens": 20548,
+      "cacheReadInputTokens": 539475,
+      "cacheCreationInputTokens": 87196,
+      "webSearchRequests": 0,
+      "costUSD": 0.9066322500000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Grading for quiz 0001, submission s1 (Riley) is done.\n\n**Grades file:** `grades/0001-s1.json`\n**Score:** 2 correct (q1, q3), 2 partial (q5, q6), 2 wrong (q2, q4)\n\n**Summary:** Riley has the core agent loop down solid — correctly picking out that an agent is defined by the request/execute/observe cycle (q1) and that a stuck loop needs a stopping condition, not more steps (q3). The main misconception to fix is **M4** — believing the model carries out tool actions itself rather than just requesting them — which showed up in both q2 (model \"opening the booking system on its own\") and q4 (model \"running the 3 tools itself\" instead of 4 separate model calls). A smaller slip, **M3** (automatic cross-session memory), appeared in q6 even though Riley correctly rejected the same idea in q1. The free-response answers (q5, q6) both had the right core idea but dropped the \"why\" half needed for full credit.\n\n**Next step:** Have Riley trace the q4 scenario call-by-call — writing out exactly what the model receives and outputs at each of the 4 calls — to see the three tool executions sitting outside the model's own calls, which should break M4 directly.\n\nI also wrote a learning record (`learning-records/0003-model-requests-program-executes.md`) documenting the M4 evidence, and updated `NOTES.md` with Riley's current knowledge state and the two open misconceptions. Note: `submissions/s2.json` (the spaced-practice retake) is still ungraded — let me know if you'd like that graded too.",
+  "ttft_ms": 2790,
+  "ttft_stream_ms": 1947,
+  "time_to_request_ms": 315,
+  "type": "result",
+  "duration_ms": 234111,
+  "uuid": "7edb9c7b-65c5-49ca-96d5-62de58ec7699"
+}

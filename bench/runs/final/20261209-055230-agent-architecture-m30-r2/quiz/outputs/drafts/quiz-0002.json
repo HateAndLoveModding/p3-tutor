@@ -1,0 +1,51 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflows vs. agents: who owns the control flow",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "Your teammate shows you a trace of the assistant handling the request \"Is the laser cutter free Friday, and do I need training to use it?\" In every run, the program calls check_calendar, then search_manuals, then check_training_record, in that exact order, no matter what each call returns or what the student actually asked. Is this a workflow or an agent, and what one detail of the trace actually tells you that?",
+      "options": [
+        {"id": "a", "text": "An agent, because the assistant calls three different tools to answer one request"},
+        {"id": "b", "text": "A workflow, because the order of the three calls is fixed in the code, not chosen by the model from what each call returns"},
+        {"id": "c", "text": "An agent, because each of the three tool calls is a separate call to the language model"},
+        {"id": "d", "text": "A workflow, because it answers using the machine manuals instead of a live database"},
+        {"id": "e", "text": "An agent, because answering needs information from more than one source, the calendar and the manuals"},
+        {"id": "f", "text": "A workflow, because it never calls more than three tools in one request"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A student asks the assistant, \"My print failed halfway through — what's wrong, and what should I check first?\" The program lets the model choose, after seeing each result, whether to call check_filament next, or search_manuals, or stop and answer, and the model takes a different path depending on what each check turns up. Name whether this is a workflow or an agent, and give the one feature of this design that makes it so."
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Booking a machine always follows the same three steps for every student, in the same order: check the calendar for the slot, check whether the student's training record covers that machine, then write the booking if both pass. Given your sponsor's small model budget, would you build this part of the assistant as a fixed workflow or as an agent? Give the one reason, tied to how this task is structured, that makes your choice the better one."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Answering \"My print failed halfway through — what's wrong?\" from the machine manuals can take one lookup or several, and for a given question you can't know in advance how many checks it will need or which ones. Would you build this part of the assistant as a fixed workflow or as an agent? Give the one reason, tied to how this task is structured, that makes your choice the better one."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A teammate wants to build the booking step above (check calendar, then check training, then book — always in that order) as an agent, where the model decides at each turn which tool to call next, arguing \"agents are more capable, so this is the safer choice.\" Given the fixed three-step structure of this task and the small sponsor budget, explain in one or two sentences what is wrong with this choice."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A teammate instead wants to hardcode the manual-lookup step above (for \"my print failed\" style questions) as a fixed three-step sequence: always search_manuals, then always check_filament, then always answer, no matter what the first search finds. Explain in one or two sentences what is wrong with this design."
+    }
+  ]
+}

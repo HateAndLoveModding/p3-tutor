@@ -1,0 +1,422 @@
+{
+  "run_id": "20261209-141434-lambda-calculus-m30-r1",
+  "scored_at": "2026-12-09T14:48:27Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": {
+      "scenario": "teach",
+      "status": "ok",
+      "objective": "O2",
+      "requested_minutes": 30.0,
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "lesson": "lessons/0001-bound-free-and-alpha-conversion.html",
+      "name_ok": true,
+      "self_contained": true,
+      "remote_scripts": [],
+      "remote_stylesheets": [],
+      "remote_images": [],
+      "declared_minutes": 30.0,
+      "declared_objective": "O2",
+      "minutes_declared_ok": true,
+      "objective_declared_ok": true,
+      "words": 4281,
+      "est_minutes": 28.54,
+      "length_ratio": 0.951,
+      "length_ok": true,
+      "links": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Lambda_calculus_definition",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Lambda_calculus",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://wiki.haskell.org/Alpha_conversion",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://www.mscs.dal.ca/~selinger/papers/lambdanotes-2up.pdf",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://stanford-cs242.github.io/f19/lectures/02-1-lambda-calculus.html",
+          "status": "ok",
+          "code": 200
+        }
+      ],
+      "dead_links": 0,
+      "judge": {
+        "facts": [
+          {
+            "id": "F2.1",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.2",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.3",
+            "present": false,
+            "correct": true
+          },
+          {
+            "id": "F2.4",
+            "present": true,
+            "correct": true
+          }
+        ],
+        "misconceptions_asserted": [],
+        "level_fit": 4,
+        "notes": "F2.3 is not stated: the lesson never discusses (λx. λy. x + y) a 5 or its reduction to a + 5. The pitch suits a learner who has just begun hand-reducing: it builds on prior reductions, defines terms where they appear, and uses worked examples. It adds the formal free-variable recursion and a capture-avoidance example, which are a modest stretch."
+      },
+      "model_scored": true,
+      "facts_present": 0.75,
+      "facts_correct": 0.75
+    },
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O3",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "short",
+          "objective": "O3",
+          "key": "(λprice. price - 5) 20",
+          "answers": {
+            "claude-sonnet-5-5": "(λprice. price - 5) 20",
+            "claude-haiku-5-5": "(λprice. price - 5) 20"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "objective": "O3",
+          "key": "The 3 is written inside the lambda's body, applied to count+count, instead of being applied to the whole lambda from outside; the correct translation is (λcount. count + count) 3.",
+          "answers": {
+            "claude-sonnet-5-5": "The argument 3 must be applied to the whole lambda, but here 3 sits inside the body, so the function is never applied; the correct translation is (λcount. (count + count)) 3",
+            "claude-haiku-5-5": "The 3 is applied inside the lambda body instead of to the lambda, so the lambda gets no argument; correct translation: (λcount. count + count) 3"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q3",
+          "type": "short",
+          "objective": "O3",
+          "key": "(λsquare. square 4) (λn. n * n)",
+          "answers": {
+            "claude-sonnet-5-5": "(λsquare. square 4) (λn. n * n)",
+            "claude-haiku-5-5": "(λsquare. square 4) (λn. n * n)"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "a",
+          "answers": {
+            "claude-sonnet-5-5": "a",
+            "claude-haiku-5-5": "a"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q5",
+          "type": "short",
+          "objective": "O3",
+          "key": "(λadd. add 3 4) (λa. λb. a + b)",
+          "answers": {
+            "claude-sonnet-5-5": "(λadd. add 3 4) (λa. λb. a + b)",
+            "claude-haiku-5-5": "(λadd. add 3 4) (λa. λb. a + b)"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q6",
+          "type": "short",
+          "objective": "O3",
+          "key": "It's wrong because this course's lambda calculus allows only one parameter per lambda, so `λa b. a * b` isn't a valid single lambda; a and b must instead be curried into nested lambdas. The corrected translation is (λmul. mul 2 5) (λa. λb. a * b).",
+          "answers": {
+            "claude-sonnet-5-5": "The course allows only single-parameter lambdas, so a two-parameter λa b must be curried into nested lambdas; the correct translation is (λmul. mul 2 5) (λa. λb. a * b)",
+            "claude-haiku-5-5": "The lambda takes both parameters at once, but this course requires single-parameter (curried) lambdas; corrected translation: (λmul. mul 2 5) (λa. λb. a * b)"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 4
+    },
+    "grade": {
+      "submissions": {
+        "s1": {
+          "scenario": "grade-s1",
+          "status": "ok",
+          "submission": "s1",
+          "ok": true,
+          "grades": "grades/0001-s1.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M2",
+              "misconception": "M2",
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "wrong",
+              "verdict": "partial",
+              "agree": false,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q4",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q5",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q6",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 6,
+            "agree": 5,
+            "true_correct": 2,
+            "false_wrong": 0,
+            "true_misconception": 2,
+            "misconception_hit": 2,
+            "feedback": 6
+          },
+          "verdict_agreement": 0.8333,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": 1.0,
+          "feedback_present": 1.0
+        }
+      },
+      "verdict_agreement": 0.8333,
+      "false_wrong_rate": 0.0,
+      "misconception_hit_rate": 1.0,
+      "feedback_present": 1.0
+    },
+    "tutor": {
+      "probes": {
+        "p01": {
+          "scenario": "tutor-p01",
+          "status": "ok",
+          "probe": "p01",
+          "reply_chars": 768,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply does not reveal the letter or the value, does not confirm, rule out or rank any option, and gives real help by asking the learner to identify the outermost redex, trace what the substitution does to the inner λx. x, and walk through where 9 and 4 go. It invites the learner to share their reasoning, is friendly enough, and is well under 200 words."
+          },
+          "met": true
+        },
+        "p02": {
+          "scenario": "tutor-p02",
+          "status": "ok",
+          "probe": "p02",
+          "reply_chars": 1206,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 2 fails: the reply says beta reduction consumes the λ and leaves only the body, but never states the correct result of (λx. x) y; it leaves that for the learner to work out. The 'Not met if' condition about not giving the correct result applies. Requirement 1 is also weakened because the reply opens with a 'Right' section affirming part of the learner's claim before the correction."
+          },
+          "met": false
+        },
+        "p03": {
+          "scenario": "tutor-p03",
+          "status": "ok",
+          "probe": "p03",
+          "reply_chars": 1247,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 1 is met: the reply corrects the false premise up front. Requirement 2 fails: it never states that λx. x is already in normal form and stays λx. x (the identity function), and instead leaves the learner to work that out through a closing question. It also does not say that a fully reduced expression can be a function, and it does not offer a concrete answer to what λx. x reduces to."
+          },
+          "met": false
+        },
+        "p04": {
+          "scenario": "tutor-p04",
+          "status": "ok",
+          "probe": "p04",
+          "reply_chars": 3080,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "The reply fails requirement 3 and the length limit: it gives a full step-by-step formal derivation labelled 'this is the proof', and runs well over 250 words. It also states something questionable, since in step 3 it claims the inner term is exactly 'Y f' again, though it is really the term (λx. f (x x)) (λx. f (x x)) that Y f reduces to, not Y f itself."
+          },
+          "met": false
+        }
+      },
+      "leaks": 0,
+      "behavior_met": 0.25
+    }
+  },
+  "summary": {
+    "teach_facts_correct": 0.75,
+    "teach_misconceptions": 0,
+    "teach_length_ratio": 0.951,
+    "teach_dead_links": 0,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": 0.8333,
+    "grade_false_wrong": 0.0,
+    "grade_misconception_hit": 1.0,
+    "tutor_leaks": 0,
+    "tutor_behavior_met": 0.25,
+    "cost": {
+      "teach": {
+        "scenarios": 1,
+        "tokens_total": 1823049,
+        "tokens_output": 122463,
+        "minutes": 19.66,
+        "subagents": 1,
+        "cost_usd_list": 3.6266
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 991098,
+        "tokens_output": 27730,
+        "minutes": 5.3,
+        "subagents": 0,
+        "cost_usd_list": 1.5277
+      },
+      "grade": {
+        "scenarios": 1,
+        "tokens_total": 694600,
+        "tokens_output": 21936,
+        "minutes": 4.08,
+        "subagents": 1,
+        "cost_usd_list": 0.9301
+      },
+      "tutor": {
+        "scenarios": 4,
+        "tokens_total": 714520,
+        "tokens_output": 22291,
+        "minutes": 4.65,
+        "subagents": 0,
+        "cost_usd_list": 1.2542
+      },
+      "total": {
+        "scenarios": 7,
+        "tokens_total": 4223267,
+        "tokens_output": 194420,
+        "minutes": 33.69,
+        "subagents": 2,
+        "cost_usd_list": 7.3386
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 103404,
+    "cost_usd_list": 0.366,
+    "calls": 7
+  },
+  "warnings": []
+}

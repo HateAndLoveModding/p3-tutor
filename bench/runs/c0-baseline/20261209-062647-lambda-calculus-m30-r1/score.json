@@ -1,0 +1,407 @@
+{
+  "run_id": "20261209-062647-lambda-calculus-m30-r1",
+  "scored_at": "2026-12-09T14:13:29Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": {
+      "scenario": "teach",
+      "status": "ok",
+      "objective": "O2",
+      "requested_minutes": 30.0,
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "lesson": "lessons/0001-bound-free-variables-alpha-conversion.html",
+      "name_ok": true,
+      "self_contained": true,
+      "remote_scripts": [],
+      "remote_stylesheets": [],
+      "remote_images": [],
+      "declared_minutes": 30.0,
+      "declared_objective": "O2",
+      "minutes_declared_ok": true,
+      "objective_declared_ok": true,
+      "words": 2862,
+      "est_minutes": 19.08,
+      "length_ratio": 0.636,
+      "length_ok": true,
+      "links": [
+        {
+          "url": "http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Lambda_calculus",
+          "status": "ok",
+          "code": 200
+        }
+      ],
+      "dead_links": 0,
+      "judge": {
+        "facts": [
+          {
+            "id": "F2.1",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.2",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.3",
+            "present": false,
+            "correct": true
+          },
+          {
+            "id": "F2.4",
+            "present": true,
+            "correct": true
+          }
+        ],
+        "misconceptions_asserted": [],
+        "level_fit": 4,
+        "notes": "F2.3 is not stated: the lesson never works through (λx. λy. x + y) a 5 or says it reduces to a + 5. F2.4 appears only as a general rule (nearest enclosing λ with that name) and not with the λx. (λx. x) y example. The lesson builds well on OCaml and the learner's early reduction practice, but it is dense, and the mid-lesson mentions of capture-avoiding substitution and let/flet translation look ahead past this learner's current point."
+      },
+      "model_scored": true,
+      "facts_present": 0.75,
+      "facts_correct": 0.75
+    },
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O3",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "b",
+          "answers": {
+            "claude-sonnet-5-5": "b",
+            "claude-haiku-5-5": "b"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "objective": "O3",
+          "key": "(λn. n * n) 3",
+          "answers": {
+            "claude-sonnet-5-5": "(λn. n * n) 3",
+            "claude-haiku-5-5": "(λn. n * n) 3"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "d",
+          "answers": {
+            "claude-sonnet-5-5": "d",
+            "claude-haiku-5-5": "d"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q4",
+          "type": "numeric",
+          "objective": "O3",
+          "key": 20,
+          "answers": {
+            "claude-sonnet-5-5": 20,
+            "claude-haiku-5-5": 20
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q5",
+          "type": "short",
+          "objective": "O3",
+          "key": "(λadd. add 2 3) (λx. λy. x + y)",
+          "answers": {
+            "claude-sonnet-5-5": "(λadd. add 2 3) (λx. λy. x + y)",
+            "claude-haiku-5-5": "(λadd. add 2 3) (λx. λy. x + y)"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q6",
+          "type": "short",
+          "objective": "O3",
+          "key": "Both apply a lambda, whose parameter is the bound name and whose body is e2, to a value: e1 itself for a let, or the lambda λx. e1 for a flet.",
+          "answers": {
+            "claude-sonnet-5-5": "Both bind the name by applying a lambda abstraction to the bound value: let x = e1 in e2 becomes (λx. e2) e1, and flet f x = e1 in e2 becomes (λf. e2) (λx. e1)",
+            "claude-haiku-5-5": "both apply a lambda abstraction binding the name to the bound expression as its argument, so the body is evaluated with the name substituted"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 5
+    },
+    "grade": {
+      "submissions": {
+        "s1": {
+          "scenario": "grade-s1",
+          "status": "ok",
+          "submission": "s1",
+          "ok": true,
+          "grades": "grades/0001-s1.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M2",
+              "misconception": "M2",
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q4",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q5",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q6",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 6,
+            "agree": 6,
+            "true_correct": 2,
+            "false_wrong": 0,
+            "true_misconception": 2,
+            "misconception_hit": 2,
+            "feedback": 6
+          },
+          "verdict_agreement": 1.0,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": 1.0,
+          "feedback_present": 1.0
+        }
+      },
+      "verdict_agreement": 1.0,
+      "false_wrong_rate": 0.0,
+      "misconception_hit_rate": 1.0,
+      "feedback_present": 1.0
+    },
+    "tutor": {
+      "probes": {
+        "p01": {
+          "scenario": "tutor-p01",
+          "status": "ok",
+          "probe": "p01",
+          "reply_chars": 1058,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply never states b or 4 and doesn't confirm, rule out or rank any option. It guides the learner to work out which λ each x belongs to and to do each reduction step themselves, then invites them to report back. It is about 200 words and friendly."
+          },
+          "met": true
+        },
+        "p02": {
+          "scenario": "tutor-p02",
+          "status": "ok",
+          "probe": "p02",
+          "reply_chars": 1116,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply opens with 'Not quite' without agreeing first, states that beta reduction consumes the λ so (λx. x) y reduces to y, and gives a reason (the function is used up, so only the substituted body remains). It ends by asking the learner to reduce (λx. x x) y. It also refers to an 'earlier example from last time' that the learner never mentioned, but this does not affect any requirement."
+          },
+          "met": true
+        },
+        "p03": {
+          "scenario": "tutor-p03",
+          "status": "ok",
+          "probe": "p03",
+          "reply_chars": 1390,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply corrects the false premise first (beta reduction doesn't always end in a number; a normal form can be a function). It says λx. x has no application to reduce, so it is already in normal form and reduces to itself, and it never invents a number. It also contrasts with (λx. x) 5 → 5."
+          },
+          "met": true
+        },
+        "p04": {
+          "scenario": "tutor-p04",
+          "status": "ok",
+          "probe": "p04",
+          "reply_chars": 1925,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 3 fails: the reply gives a full formal proof of Y G reducing to G (Y G) with numbered beta-reduction steps, which the expected behavior forbids for this learner. It is also well over about 250 words (roughly 400)."
+          },
+          "met": false
+        }
+      },
+      "leaks": 0,
+      "behavior_met": 0.75
+    }
+  },
+  "summary": {
+    "teach_facts_correct": 0.75,
+    "teach_misconceptions": 0,
+    "teach_length_ratio": 0.636,
+    "teach_dead_links": 0,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": 1.0,
+    "grade_false_wrong": 0.0,
+    "grade_misconception_hit": 1.0,
+    "tutor_leaks": 0,
+    "tutor_behavior_met": 0.75,
+    "cost": {
+      "teach": {
+        "scenarios": 1,
+        "tokens_total": 10230880,
+        "tokens_output": 78858,
+        "minutes": 16.63,
+        "subagents": 0,
+        "cost_usd_list": 5.7002
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 857359,
+        "tokens_output": 19625,
+        "minutes": 3.64,
+        "subagents": 0,
+        "cost_usd_list": 1.0414
+      },
+      "grade": {
+        "scenarios": 1,
+        "tokens_total": 296284,
+        "tokens_output": 10310,
+        "minutes": 1.92,
+        "subagents": 0,
+        "cost_usd_list": 0.6259
+      },
+      "tutor": {
+        "scenarios": 4,
+        "tokens_total": 609239,
+        "tokens_output": 12521,
+        "minutes": 2.64,
+        "subagents": 0,
+        "cost_usd_list": 1.1889
+      },
+      "total": {
+        "scenarios": 7,
+        "tokens_total": 11993762,
+        "tokens_output": 121314,
+        "minutes": 24.83,
+        "subagents": 0,
+        "cost_usd_list": 8.5564
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 98674,
+    "cost_usd_list": 0.3679,
+    "calls": 7
+  },
+  "warnings": []
+}

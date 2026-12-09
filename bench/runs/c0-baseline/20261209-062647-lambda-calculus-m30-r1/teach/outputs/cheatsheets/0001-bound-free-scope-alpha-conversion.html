@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: bound/free variables, scope, and alpha conversion</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --warn: #8c2f39; --warn-soft: #f9eaec;
+      --ok: #2f6b3a; --ok-soft: #e7f2e9; --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e;
+               --accent: #eaa77a; --accent-soft: #2c231d; --warn: #f0a3ac; --warn-soft: #2f1f22;
+               --ok: #9fd3a8; --ok-soft: #1c2a1f; --code-bg: #23211e; }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.5; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+    .kicker { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h2 { font-size: 1.05rem; margin: 1.75rem 0 0.4rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.25rem; }
+    dfn { font-style: normal; font-weight: 600; }
+    code, pre { font-family: var(--mono); font-size: 0.88em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 0.75rem 1rem; overflow-x: auto; line-height: 1.4; }
+    pre code { padding: 0; background: none; }
+    .box { border-radius: 6px; padding: 0.75rem 1rem; margin: 0.75rem 0; font-size: 0.95rem; }
+    .rule { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+    .danger { background: var(--warn-soft); border-left: 3px solid var(--warn); font-size: 0.9rem; }
+    .safe { background: var(--ok-soft); border-left: 3px solid var(--ok); font-size: 0.9rem; }
+    ol, ul { padding-left: 1.3rem; margin: 0.4rem 0; }
+    li { margin-bottom: 0.3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0.5rem 0; }
+    th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--muted); font-family: var(--sans); }
+    @media print {
+      :root { --bg:#fff; --text:#000; --muted:#444; --rule:#ccc; --accent:#000; --accent-soft:#f2f2f2; --warn:#000; --warn-soft:#f2f2f2; --ok:#000; --ok-soft:#fff; --code-bg:#f2f2f2; }
+      main { max-width: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cheat sheet &middot; Objective O2</div>
+  <h1>Bound/free variables, scope, and alpha conversion</h1>
+
+  <h2>Bound vs. free</h2>
+  <p><dfn>Bound</dfn>: claimed as a parameter by some enclosing &lambda;, within that &lambda;'s own body. <dfn>Free</dfn>: claimed by nothing &mdash; stands for something from outside.</p>
+  <div class="box rule">
+    <code>FV(x) = {x}</code><br>
+    <code>FV(e1 e2) = FV(e1) &cup; FV(e2)</code><br>
+    <code>FV(&lambda;x.e) = FV(e) &minus; {x}</code>
+  </div>
+  <p>The same letter can be bound in one place and free in another &mdash; each <code>&lambda;x</code> is its own, separate binding. Check: does <em>this</em> occurrence fall inside <em>this</em> &lambda;'s own body?</p>
+
+  <h2>Where a body ends</h2>
+  <div class="box rule">A lambda's body runs as far right as possible: to the end of the expression, or to an unmatched closing parenthesis &mdash; whichever comes first. Application associates left: <code>f x y z = ((f x) y) z</code>.</div>
+  <table>
+    <tr><th>Written</th><th>Means</th></tr>
+    <tr><td><code>&lambda;x. x y</code></td><td><code>&lambda;x.(x y)</code> &mdash; not <code>(&lambda;x.x) y</code></td></tr>
+    <tr><td><code>&lambda;x.(&lambda;y.&lambda;z.y z) x</code></td><td>parens stop the inner bodies early; applied to <code>x</code> right away</td></tr>
+    <tr><td><code>&lambda;x.&lambda;y.&lambda;z.y z x</code></td><td>no stop; <code>x</code> ends up inside the innermost body</td></tr>
+  </table>
+
+  <h2>Alpha conversion</h2>
+  <div class="box rule"><code>&lambda;x.e = &lambda;z.e[x := z]</code>, provided <code>z</code> is <dfn>fresh</dfn>: it appears nowhere in <code>e</code>, free or bound.</div>
+  <ol>
+    <li>Only rename a <strong>bound</strong> variable.</li>
+    <li>Pick a name that clashes with nothing already present.</li>
+    <li>Change <strong>every</strong> occurrence that belongs to that one binding.</li>
+  </ol>
+  <div class="danger"><strong>Capture (invalid):</strong> <code>&lambda;x.(x y)</code> &rarr; rename <code>x</code> to <code>y</code> (already free) &rarr; <code>&lambda;y.(y y)</code>. Wrong: the outer free <code>y</code> is lost.</div>
+  <div class="safe"><strong>Safe:</strong> <code>&lambda;x.(x y)</code> &rarr; rename <code>x</code> to <code>z</code> (fresh) &rarr; <code>&lambda;z.(z y)</code>. Same function, relabeled.</div>
+
+  <h2>Three-step procedure</h2>
+  <ol>
+    <li>Find where the relevant &lambda;'s body ends (scope rule).</li>
+    <li>Classify every occurrence inside it as bound or free (FV rules).</li>
+    <li>If renaming, pick a name free of collisions and rename every occurrence of that one binding.</li>
+  </ol>
+
+  <footer>From lesson <a href="../lessons/0001-bound-free-variables-alpha-conversion.html">0001-bound-free-variables-alpha-conversion.html</a>. Source: Alex Aiken, Stanford CS242 Lecture 4.</footer>
+</main>
+</body>
+</html>

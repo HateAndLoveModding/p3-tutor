@@ -1,0 +1,109 @@
+{
+  "is_error": false,
+  "duration_api_ms": 1770781,
+  "num_turns": 39,
+  "stop_reason": "end_turn",
+  "session_id": "29221d1e-1bfa-4549-a107-62872e7ffbca",
+  "total_cost_usd": 5.4272412999999995,
+  "usage": {
+    "input_tokens": 50,
+    "cache_creation_input_tokens": 215531,
+    "cache_read_input_tokens": 3021582,
+    "output_tokens": 69272,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 215531,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 606,
+        "cache_read_input_tokens": 219921,
+        "cache_creation_input_tokens": 747,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 747
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 62,
+      "outputTokens": 179009,
+      "cacheReadInputTokens": 3137421,
+      "cacheCreationInputTokens": 317195,
+      "webSearchRequests": 0,
+      "costUSD": 5.3009733,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 60663,
+      "outputTokens": 3121,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 5,
+      "costUSD": 0.126268,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01TSkmtXcybYtrheGoJyqC6i",
+      "tool_input": {
+        "command": "echo \"--- teach skill dir ---\" && ls -la .claude/skills/teach/ && echo \"--- references ---\" && ls -la .claude/skills/teach/references/ && echo \"--- quizzes ---\" && ls -la quizzes/ && echo \"--- keys ---\" && ls -la keys/ && echo \"--- submissions ---\" && ls -la submissions/ && echo \"--- RESOURCES/GLOSSARY ---\" && ls -la RESOURCES.md GLOSSARY.md 2>&1 && echo \"--- lessons dir check ---\" && ls -la lessons 2>&1 && echo \"--- drafts ---\" && ls -la drafts 2>&1 && echo \"--- cheatsheets ---\" && ls -la cheatsheets 2>&1"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01DYJyVrSojW6DvE3mLhkhN3",
+      "tool_input": {
+        "command": "python3 - <<'EOF'\nimport re\nwith open('lessons/0001-context-and-memory.html', encoding='utf-8') as f:\n    html = f.read()\n# drop script and style blocks\nhtml = re.sub(r'<script.*?</script>', '', html, flags=re.S)\nhtml = re.sub(r'<style.*?</style>', '', html, flags=re.S)\n# drop SVG blocks entirely? No - figcaptions are visible but SVG text labels ARE visible text in a rendered page too.\n# Strip all remaining tags, keep text\ntext = re.sub(r'<[^>]+>', ' ', html)\n# collapse whitespace\nwords = text.split()\nprint(\"word count (rough, includes svg text labels):\", len(words))\nEOF",
+        "description": "Estimate visible word count of the lesson, excluding script/style"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01FApLfEKJevM9Hp7CypCymw",
+      "tool_input": {
+        "command": "python3 - <<'EOF'\nimport re\nwith open('lessons/0001-context-and-memory.html', encoding='utf-8') as f:\n    html = f.read()\nhtml = re.sub(r'<script.*?</script>', '', html, flags=re.S)\nhtml = re.sub(r'<style.*?</style>', '', html, flags=re.S)\ntext = re.sub(r'<[^>]+>', ' ', html)\nwords = text.split()\nprint(\"word count (rough, includes svg text labels):\", len(words))\nEOF",
+        "description": "Estimate visible word count of the lesson, excluding script/style"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01HERSb1bBqd1QQivWvYrgPJ",
+      "tool_input": {
+        "command": "python3 -c \"\nimport re\nhtml = open('lessons/0001-context-and-memory.html', encoding='utf-8').read()\nhtml = re.sub(r'<script.*?</script>', '', html, flags=re.S)\nhtml = re.sub(r'<style.*?</style>', '', html, flags=re.S)\ntext = re.sub(r'<[^>]+>', ' ', html)\nprint(len(text.split()))\n\"\n",
+        "description": "Count visible words in lesson HTML excluding script/style blocks"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The lesson is complete. Here's a summary:\n\n**`lessons/0001-context-and-memory.html`** — Objective O3, 30 minutes.\n\n- **Pre-quiz** — four questions, one per section, to show what to skim vs. read closely.\n- **Section 1 — The context window: what the model sees, and what it costs.** Defines tokens and the context window, what counts toward a request, and context rot (bigger isn't automatically better).\n- **Section 2 — What stays in context during one run, and what's gone when a new session starts.** Traces how each model call is stateless and resends the whole transcript so far (which is also why cost climbs per step), then contrasts that with a new session starting empty.\n- **Section 3 — Giving the agent memory between sessions.** How file-based notes (not model retraining) bridge sessions, using the read-at-start/write-as-you-go/update-at-end pattern.\n- **Section 4 — Retrieval.** Searching a long manual for just the relevant chunk instead of pasting the whole thing in, including that retrieval can run more than once per request.\n- **Main points**, **Go further** (primary source: Anthropic's \"Effective context engineering for AI agents\"), and a closing invite to ask questions or take a quiz.\n\nEach section has 12 figures total (a worked-example diagram plus two right/wrong misconception diagrams), all drawn by the figure-designer subagent as inline SVG. I also wrote a one-page cheat sheet (`cheatsheets/context-and-memory.html`) covering the token checklist, the memory pattern, and the retrieval checklist, and started `RESOURCES.md` with the five sources used.\n\nYou can ask me anything about this lesson, or say `/quiz` to test what stuck. Also — want the lesson at a different length next time, or is 30 minutes the right pace for this mission?",
+  "ttft_ms": 2774,
+  "ttft_stream_ms": 1620,
+  "time_to_request_ms": 218,
+  "type": "result",
+  "duration_ms": 1759319,
+  "uuid": "bbe97bee-2804-4ceb-8101-5e0a1ccc680b"
+}

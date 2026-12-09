@@ -1,0 +1,58 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "A let binds its name by applying a lambda to the bound value: the name becomes the parameter, e2 becomes the body, and e1 becomes the argument, giving (λx. x + 2) 5. Option a shows M5, putting e1's value inside the body and e2 as the argument, swapping the two roles. Option c shows M6, applying the value to the lambda instead of the lambda to the value.",
+      "distractors": {
+        "a": "M5",
+        "c": "M6"
+      }
+    },
+    {
+      "id": "q2",
+      "answer": "(λn. n * n) 3",
+      "accepted": [
+        "(\\n. n * n) 3",
+        "(λn.n*n) 3",
+        "(λn. n*n) 3"
+      ],
+      "rationale": "The bound name n becomes the lambda's parameter, the body n * n stays as is, and the lambda is applied to 3, the value n was bound to."
+    },
+    {
+      "id": "q3",
+      "answer": "d",
+      "rationale": "A flet names a function, so it works like a let whose bound value is itself a lambda: double becomes the outer parameter, double 5 is the body, and the function's own definition becomes the argument as λx. x + x, giving (λdouble. double 5) (λx. x + x). Option a shows M7, binding the function's parameter x in the outer lambda instead of the function's own name double. Option b shows M5, swapping the body and the argument. Option c shows M8, chaining the application directly without an outer lambda to bind double at all.",
+      "distractors": {
+        "a": "M7",
+        "b": "M5",
+        "c": "M8"
+      }
+    },
+    {
+      "id": "q4",
+      "answer": 20,
+      "tolerance": 0.5,
+      "rationale": "Each let becomes its own application, nested: (λa. (λb. a * b) (a + 1)) 4. Substituting a = 4 gives (λb. 4 * b) (4 + 1), then substituting b = 5 gives 4 * 5 = 20. An answer of 9 adds a and b instead of multiplying them."
+    },
+    {
+      "id": "q5",
+      "answer": "(λadd. add 2 3) (λx. λy. x + y)",
+      "accepted": [
+        "(λadd. add 2 3) (λx. (λy. x + y))",
+        "(\\add. add 2 3) (\\x. \\y. x + y)"
+      ],
+      "rationale": "add is the outer bound name, applied to add 2 3; add itself is bound to a curried function, one parameter at a time, giving λx. λy. x + y. An answer that writes a single lambda taking both parameters at once, such as λx y. x + y, has not curried the function, and an answer that reverses the parameter order to λy. λx. x + y will apply the arguments in the wrong order."
+    },
+    {
+      "id": "q6",
+      "answer": "Both apply a lambda, whose parameter is the bound name and whose body is e2, to a value: e1 itself for a let, or the lambda λx. e1 for a flet.",
+      "accepted": [
+        "Both are (λname. e2) applied to a value; for let the value is e1, for flet the value is a lambda built from e1",
+        "A let or flet both bind a name by applying (λname. e2) to something: e1 directly for let, or λx. e1 for flet"
+      ],
+      "rationale": "The two forms share the same backbone, an immediately-applied lambda that binds the name over e2; they differ only in what gets applied: the plain value e1 for let, or a lambda wrapping e1 for flet, since a flet is defining a function rather than a plain value."
+    }
+  ]
+}

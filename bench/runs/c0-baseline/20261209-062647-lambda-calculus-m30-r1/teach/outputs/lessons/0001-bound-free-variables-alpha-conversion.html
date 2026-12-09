@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="30">
+  <meta name="p3-objective" content="O2">
+  <title>Bound and free variables, scope, and alpha conversion</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, summary, th, nav.toc, footer.closing {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+    aside.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .misconception { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .misconception .label { color: var(--warn); }
+    .worked { border: 1px solid var(--rule); }
+    .worked ol { padding-left: 1.3rem; }
+    .summary { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    details { margin-top: 0.75rem; }
+    summary { font-size: 0.85rem; color: var(--accent); cursor: pointer; }
+    details > :not(summary) { margin: 0.5rem 0 0; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 1 &middot; 30 minutes</div>
+    <h1>Bound and free variables, scope, and alpha conversion</h1>
+    <p class="lead">By the end of this lesson you can look at any lambda expression and say, for every variable in it, whether it is bound or free, say exactly where each lambda's body ends, and rename a bound variable safely without changing what the expression means.</p>
+    <div class="meta">
+      <span>Objective O2: telling bound variables from free ones, finding where a body ends, and renaming with alpha conversion</span>
+      <span>About 30 minutes</span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>CSCI 400's reduction questions almost always reuse a variable name more than once, and that is exactly where guessing creeps in. You can already substitute an argument into a body; this lesson teaches you to read, with certainty, which occurrences of a name that substitution actually reaches &mdash; the piece that was still missing. It also sets up the next piece of the mission: translating <code>let</code> and <code>flet</code> expressions into lambda terms, which only works if you can already track which names refer to what.</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#warm-up">Warm-up</a></li>
+      <li><a href="#s1">Bound and free variables</a></li>
+      <li><a href="#s2">Where a lambda's body ends</a></li>
+      <li><a href="#s3">Alpha conversion: renaming safely</a></li>
+      <li><a href="#practice">Worked example and practice</a></li>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="warm-up">
+    <h2>Warm-up <span class="section-time">2 min</span></h2>
+    <div class="check">
+      <span class="label">Recall</span>
+      <p>Last session you reduced <code>(&lambda;x. &lambda;y. x * y) 2 5</code> to <code>10</code>. Which argument did you substitute first, and why does the order matter for a curried function?</p>
+      <details>
+        <summary>Check your answer</summary>
+        <p>You substitute <code>2</code> for <code>x</code> first: a curried function takes its arguments one at a time, left to right, and each substitution replaces a parameter with the actual argument in the body. That worked cleanly because every example so far used a different letter for every parameter, so there was never any doubt about which occurrences a substitution should reach. Today's expressions reuse letters on purpose, so you need a precise way to say which occurrences of a name a given substitution is allowed to touch &mdash; that is what bound and free variables tell you.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>Bound and free variables <span class="section-time">8 min</span></h2>
+
+    <p>You have already met this idea in OCaml, even if no one named it. Consider:</p>
+    <pre><code>let x = 3 in
+let double = fun x -&gt; x + x in
+double 10</code></pre>
+    <p>The <code>x</code> inside <code>fun x -&gt; x + x</code> has nothing to do with the outer <code>x = 3</code>. It is a fresh slot that gets filled with whatever <code>double</code> is called with &mdash; here, <code>10</code>. The outer <code>x</code> is untouched; this still evaluates to <code>20</code>, not <code>26</code>. OCaml's type checker and your intuition both already agree on this; lambda calculus just gives the idea two precise names, so you can reason about it even in expressions with no types and no compiler to double-check you.</p>
+
+    <p>A variable occurrence is <dfn>bound</dfn> when some enclosing &lambda; claims it as a parameter: it names a slot that gets filled in when that function is applied. A variable occurrence is <dfn>free</dfn> when no enclosing &lambda; claims it: it stands for something from outside the expression, not yet supplied. Formally, the free variables of an expression, written <code>FV</code>, follow three rules (<a href="http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf">Aiken, <em>Lambda Calculus</em>, Stanford CS242 Lecture 4</a>, slide 11):</p>
+    <pre><code>FV(x)      = { x }
+FV(e1 e2)  = FV(e1) &cup; FV(e2)
+FV(&lambda;x.e)  = FV(e) &minus; { x }</code></pre>
+    <p>In words: a bare variable is free in itself; an application's free variables are the union of its two parts'; and a lambda removes its own parameter from its body's free variables, because that parameter is now bound.</p>
+
+    <p>In <code>&lambda;x. x y</code>, the <code>x</code> is bound by the enclosing <code>&lambda;x</code>, and <code>y</code> is free, since no &lambda; here claims <code>y</code> as a parameter. So <code>FV(&lambda;x. x y) = {y}</code>.</p>
+
+    <p>The three rules also handle bigger expressions mechanically, without any guessing. For <code>(&lambda;x. x) y</code>: rule two splits it into <code>FV(&lambda;x. x) &cup; FV(y)</code>. The left part is a closed function &mdash; its only variable, <code>x</code>, is bound and removed by rule three, leaving nothing &mdash; and the right part is free in itself by rule one. So <code>FV((&lambda;x. x) y) = {} &cup; {y} = {y}</code>.</p>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Using the three rules above, what is <code>FV(x (&lambda;y. y))</code>?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="Right: rule two gives FV(x) &cup; FV(&lambda;y.y). FV(x) is {x} by rule one, and FV(&lambda;y.y) is {y} &minus; {y} = {} by rule three. The union is {x}.">{x}</button></li>
+        <li><button type="button" data-correct="false" data-why="This keeps y even though rule three explicitly removes a lambda's own parameter from its body's free variables: FV(&lambda;y.y) is {} once y is subtracted out.">{x, y}</button></li>
+        <li><button type="button" data-correct="false" data-why="This drops the free x entirely and keeps only y, the reverse of what the rules give: x is free by rule one, and y is removed by rule three.">{y}</button></li>
+        <li><button type="button" data-correct="false" data-why="This drops x, which is free by rule one and is never claimed by any &lambda; in this expression, so it cannot disappear from the union.">{} (no free variables)</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p><code>{x}</code>. The lambda part contributes nothing (its only variable is bound away), leaving just the free <code>x</code> from the other side of the application.</p>
+      </details>
+    </div>
+
+    <p>Now the part that trips people up: the <strong>same letter can be bound in one place and free in another</strong>, because each <code>&lambda;</code> only claims the occurrences inside its own body. Take <code>&lambda;y. (&lambda;x. x y) x</code> (<a href="https://en.wikipedia.org/wiki/Lambda_calculus">Wikipedia, "Lambda calculus," section on free and bound variables</a>):</p>
+    <ul>
+      <li>Inside <code>(&lambda;x. x y)</code>, the first <code>x</code> is bound by that <code>&lambda;x</code>; the <code>y</code> there is not claimed by <code>&lambda;x</code>, but it is inside the outer <code>&lambda;y</code>'s body, so it is bound by <code>&lambda;y</code>.</li>
+      <li>The inner <code>&lambda;x</code>'s body stops at <code>x y</code>, right before the closing parenthesis. The final <code>x</code>, sitting outside that parenthesis, is not inside any <code>&lambda;x</code>'s body any more &mdash; and the outer &lambda; only binds <code>y</code>, not <code>x</code>. So that last <code>x</code> is free.</li>
+    </ul>
+    <p>So <code>FV(&lambda;y. (&lambda;x. x y) x) = {x}</code> &mdash; even though <code>x</code> is also used, perfectly validly, as a bound name one token earlier.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">The expression &lambda;y. (&lambda;x. x y) x with each occurrence marked bound or free</title>
+        <defs>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30" text-anchor="middle">
+          <text x="60"  y="150" fill="currentColor">&lambda;y.</text>
+          <text x="140" y="150" fill="currentColor">(</text>
+          <text x="210" y="150" fill="currentColor">&lambda;x.</text>
+          <text x="300" y="150" fill="var(--accent)">x</text>
+          <text x="360" y="150" fill="var(--ok)">y</text>
+          <text x="410" y="150" fill="currentColor">)</text>
+          <text x="470" y="150" fill="var(--warn)">x</text>
+        </g>
+        <g fill="none" stroke="var(--accent)" stroke-width="1.5">
+          <path d="M 215,130 Q 255,80 300,130" marker-end="url(#arrow1)"/>
+        </g>
+        <g fill="none" stroke="var(--ok)" stroke-width="1.5">
+          <path d="M 60,130 Q 210,40 360,130" marker-end="url(#arrow1)"/>
+        </g>
+        <g font-family="system-ui, sans-serif" font-size="16" text-anchor="middle">
+          <text x="300" y="195" fill="var(--accent)">bound by inner &lambda;x</text>
+          <text x="360" y="215" fill="var(--ok)">bound by outer &lambda;y</text>
+          <text x="470" y="195" fill="var(--warn)">free</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. Two occurrences of <code>x</code> play unrelated roles: the first is claimed by the inner &lambda;, the last is claimed by nothing and is free.</figcaption>
+    </figure>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up</span>
+      <p>It is tempting to assume that every occurrence of a letter like <code>x</code> in an expression means "the same thing." It does not. Each <code>&lambda;x</code> opens its own, separate binding that only reaches its own body &mdash; the same way two different OCaml functions can both have a parameter called <code>x</code> without interfering with each other. Before you call a variable bound, ask "bound by which &lambda;, specifically?" If you can't point to one enclosing &lambda; whose body contains this exact occurrence and whose parameter has this exact name, it's free. A fast self-check: cover everything except the body of the one &lambda; you're testing. If the occurrence doesn't fall inside that window, it belongs to a different binding entirely, or to none at all.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>In <code>&lambda;b. (&lambda;a. a b) a</code>, which single variable is free?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="b is bound by the outer &lambda;b &mdash; being a function's own parameter name is exactly what makes an occurrence bound, not free.">b is free, since it is the outer &lambda;'s own parameter</button></li>
+        <li><button type="button" data-correct="false" data-why="That a is bound: it is the inner &lambda;a's own parameter, filled in the moment this inner function is applied to anything.">The a right after the inner &lambda; is the free one</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: the inner &lambda;a's body ends at a b, right before the closing parenthesis, so the trailing a sits outside it, and the outer &lambda; only binds b. Nothing claims this a.">The last a is free; it sits outside the inner &lambda;'s body</button></li>
+        <li><button type="button" data-correct="false" data-why="One variable is free. The final a is never claimed as a parameter by any enclosing &lambda; &mdash; that's exactly what makes it free, not absent.">No variable is free; the whole expression is closed</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The last <code>a</code> is free. It has exactly the same shape as the worked example above: the inner &lambda;'s body closes at the parenthesis, and the trailing variable belongs to no &lambda; that shares its name.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>Where a lambda's body ends <span class="section-time">7 min</span></h2>
+
+    <p>To decide bound or free, you first have to know exactly which part of the expression is a given &lambda;'s body. Lambda calculus fixes this with one rule (<a href="http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf">Aiken, Stanford CS242 Lecture 4</a>, slide 6):</p>
+    <p style="margin-left:1.5rem"><strong>A lambda's body extends as far right as possible &mdash; to the end of the expression, or to an unmatched closing parenthesis, whichever comes first.</strong> Function application associates to the left, so <code>f x y z</code> means <code>((f x) y) z</code>.</p>
+    <p>"Unmatched" is the word to watch. A closing parenthesis that is already paired with an earlier, explicit opening parenthesis does <em>not</em> stop a body that began before that pair &mdash; only a closing parenthesis with no open partner inside the body does. OCaml reads <code>fun</code> the same way: <code>fun x -&gt; f x :: rest</code> means <code>fun x -&gt; (f x :: rest)</code>, the whole tail, not just <code>f x</code>. Wrap part of it in parentheses, as in <code>(fun x -&gt; f x) :: rest</code>, and the function's body shrinks back down to just <code>f x</code>; <code>:: rest</code> now happens outside it, on the result. Lambda calculus parentheses do exactly the same job.</p>
+
+    <p>The left-associativity half of the rule matters just as much. <code>f x y z</code> means <code>((f x) y) z</code>: <code>f</code> is applied to <code>x</code> first, producing some function or value, which is then applied to <code>y</code>, and that result is finally applied to <code>z</code> &mdash; three separate applications, not one function called with a list of three arguments. If <code>f</code> starts out as a lambda, each of those applications is its own beta-reduction step, performed in that order.</p>
+
+    <p>Compare two expressions that look almost identical but parenthesize differently (<a href="http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf">Aiken, Stanford CS242 Lecture 4</a>, slide 6):</p>
+    <table>
+      <tr><th>Expression</th><th>Outer &lambda;x's body</th><th>What it means</th></tr>
+      <tr>
+        <td><code>&lambda;x.(&lambda;y.&lambda;z.y z) x</code></td>
+        <td><code>(&lambda;y.&lambda;z.y z) x</code></td>
+        <td>The parenthesized function is built first, then immediately applied to <code>x</code>.</td>
+      </tr>
+      <tr>
+        <td><code>&lambda;x.&lambda;y.&lambda;z.y z x</code></td>
+        <td><code>&lambda;y.&lambda;z.y z x</code></td>
+        <td>No parentheses stop anything, so <code>x</code> ends up inside the innermost <code>&lambda;z</code>'s body, as part of <code>y z x</code>.</td>
+      </tr>
+    </table>
+    <p>Both outer bodies "run to the end" &mdash; the rule never changes &mdash; but the parentheses in the first expression plant an early stop for the inner <code>&lambda;y</code> and <code>&lambda;z</code>, which changes what ends up inside which body, and therefore when each function can actually be applied.</p>
+
+    <p>This is not just bookkeeping. Beta reduction only ever substitutes into a function's body, so until you know exactly where that body ends, you cannot be sure what a substitution will and will not reach. Misjudging the body's extent is a quiet way to get every individual step of a reduction right and still land on the wrong final expression.</p>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up</span>
+      <p>It's easy to assume the dot only introduces the next single symbol, as if <code>&lambda;x. x y</code> meant <code>(&lambda;x. x) y</code>, an already-completed application. It doesn't. With no parentheses forcing an earlier stop, the body swallows everything to the end: <code>&lambda;x. x y</code> is <code>&lambda;x.(x y)</code>, a function still waiting for an argument, not an application that has already happened.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>What is the full body of the outer <code>&lambda;x</code> in <code>&lambda;x. x (&lambda;x. x) z</code>?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="That stops too early: nothing forces the body to end right after x, since no closing parenthesis or end of expression appears there.">Just x</button></li>
+        <li><button type="button" data-correct="false" data-why="Close, but the rule says the body runs all the way to the end of the expression, not just to the end of the inner lambda. z is still inside it.">x (&lambda;x. x)</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: there is no unmatched closing parenthesis here, so the outer &lambda;x's body runs all the way to the end of the expression.">x (&lambda;x. x) z</button></li>
+        <li><button type="button" data-correct="false" data-why="This treats z as if it stood alone, outside of any lambda. It doesn't: it's the last token of the whole expression, inside the outer body.">(&lambda;x. x) z</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p><code>x (&lambda;x. x) z</code> &mdash; the entire rest of the expression, because nothing stops it early.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>Alpha conversion: renaming safely <span class="section-time">8 min</span></h2>
+
+    <p>A bound variable's name is just a label, the way a parameter name in an OCaml signature is: <code>fun x -&gt; x + 1</code> and <code>fun y -&gt; y + 1</code> are the same function. Renaming a bound variable throughout its own body, without changing what the expression means, is called <dfn>alpha conversion</dfn> (<a href="http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf">Aiken, Stanford CS242 Lecture 4</a>, slides 15&ndash;16): <code>&lambda;x.e = &lambda;z.e[x := z]</code>, provided <code>z</code> is <dfn>fresh</dfn>.</p>
+    <p>Fresh means: <code>z</code> appears nowhere in the expression already, free or bound. This single requirement does two jobs at once:</p>
+    <ol>
+      <li><strong>You can only rename a bound variable.</strong> A free variable refers to something from outside; renaming it would silently change what the expression depends on, not just relabel it.</li>
+      <li><strong>The new name must collide with nothing already there.</strong> If you pick a name that's already free in the body, your rename <em>captures</em> it &mdash; it starts looking like the parameter, even though it meant something else entirely (<a href="https://en.wikipedia.org/wiki/Lambda_calculus">Wikipedia, "Lambda calculus," on alpha-equivalence</a>: <code>&lambda;x.M</code> and <code>&lambda;y.M[x:=y]</code> are alpha-equivalent only when <code>y</code> is not already free in <code>M</code>).</li>
+    </ol>
+
+    <p>Watch what goes wrong without a fresh name. Take <code>&lambda;x. (x y)</code>: <code>x</code> is bound, <code>y</code> is free. Try to rename <code>x</code> to <code>y</code>:</p>
+    <pre><code>&lambda;x. (x y)   &mdash;rename x to y, BUT y is already free&mdash;&gt;   &lambda;y. (y y)</code></pre>
+    <p>These do not mean the same thing. The original takes an argument and pairs it with some outside value <code>y</code>; the "renamed" version takes an argument and pairs it with itself, and the outside <code>y</code> has vanished &mdash; captured. <code>y</code> was not a safe choice. Any name that appears nowhere else works instead:</p>
+    <pre><code>&lambda;x. (x y)   &mdash;rename x to z, z is fresh&mdash;&gt;   &lambda;z. (z y)</code></pre>
+    <p>This one really is the same function as the original, just relabeled.</p>
+
+    <p>When a bound variable occurs more than once in its own body, every one of those occurrences has to change together. To rename the bound variable in <code>&lambda;x. (x p) (&lambda;q. q x)</code>, you need a name that clashes with nothing already there &mdash; not <code>p</code>, not <code>q</code>, not <code>x</code> itself &mdash; say <code>r</code>. Both occurrences that belong to the outer <code>&lambda;x</code> change: <code>&lambda;r. (r p) (&lambda;q. q r)</code>. The <code>q</code> inside the nested function is untouched, because it belongs to a different binding entirely.</p>
+
+    <p>You will need this same move again soon, this time running automatically in the background: capture-avoiding substitution, the refinement of beta reduction that keeps it safe even when names collide, is built entirely out of alpha conversion applied wherever it's needed.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="fig2-title">
+        <title id="fig2-title">A safe alpha-conversion compared with an unsafe one that captures a free variable</title>
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" text-anchor="start">
+          <text x="20" y="40" fill="currentColor">&lambda;x. (x y)</text>
+          <text x="300" y="40" fill="var(--warn)">rename x &rarr; y (y already free)</text>
+          <text x="20" y="75" fill="var(--warn)">&lambda;y. (y y)   &#10007; captured &mdash; not the same function</text>
+
+          <text x="20" y="140" fill="currentColor">&lambda;x. (x y)</text>
+          <text x="300" y="140" fill="var(--ok)">rename x &rarr; z (z is fresh)</text>
+          <text x="20" y="175" fill="var(--ok)">&lambda;z. (z y)   &#10003; same function, relabeled</text>
+        </g>
+        <line x1="10" y1="95" x2="630" y2="95" stroke="var(--rule)" stroke-width="1"/>
+      </svg>
+      <figcaption>Figure 2. The only difference between the two attempts is whether the new name was already free in the body.</figcaption>
+    </figure>
+
+    <p>If a bound variable's body has no free variables for a new name to collide with, almost any name will do. The fresh-name requirement is only ever doing real work when the body already contains a free variable that a careless choice could swallow &mdash; which is exactly why it's worth checking for free variables first, before you rename anything.</p>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Which of these is a valid alpha conversion of <code>&lambda;x. (x z)</code>, renaming its bound variable?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="z is already free in the body, so renaming the bound variable to z captures it, exactly like the y example above.">&lambda;z. (z z)</button></li>
+        <li><button type="button" data-correct="true" data-why="y appears nowhere in the original expression, so it's fresh. The bound x becomes y everywhere it occurred, and the free z is left alone.">&lambda;y. (y z)</button></li>
+        <li><button type="button" data-correct="false" data-why="This changed the free variable z, not the bound one x, which is the one thing you're not allowed to rename this way.">&lambda;x. (z z)</button></li>
+        <li><button type="button" data-correct="false" data-why="The binder was renamed to z, but the body still says x, which is no longer bound by anything &mdash; the two sides of the rename now disagree.">&lambda;z. (x z)</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p><code>&lambda;y. (y z)</code>. <code>y</code> is fresh, only the bound occurrence changes, and the free <code>z</code> is untouched.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Worked example and practice <span class="section-time">4 min</span></h2>
+    <div class="box worked">
+      <span class="label">Worked example</span>
+      <p>Expression: <code>&lambda;x. (&lambda;y. y x) (&lambda;x. x)</code></p>
+      <ol>
+        <li><strong>Find the body.</strong> Nothing stops it early, so the outer <code>&lambda;x</code>'s body is everything after its dot: <code>(&lambda;y. y x) (&lambda;x. x)</code> &mdash; an application of <code>(&lambda;y. y x)</code> to <code>(&lambda;x. x)</code>.</li>
+        <li><strong>Classify every occurrence.</strong> Inside <code>(&lambda;y. y x)</code>: <code>&lambda;y</code> binds <code>y</code>; the <code>x</code> there isn't claimed by <code>&lambda;y</code>, but it's inside the outer <code>&lambda;x</code>'s body, so it's bound by the outer <code>&lambda;x</code>. The separate piece <code>(&lambda;x. x)</code> is self-contained: its own <code>&lambda;x</code> binds its own <code>x</code>, unrelated to the outer one. Nothing here is free: <code>FV = {}</code>. But two different, unrelated bindings share the spelling <code>x</code>.</li>
+        <li><strong>Alpha-convert for clarity.</strong> To remove the confusing repeat, rename the inner <code>(&lambda;x. x)</code>'s bound variable to a fresh name, say <code>w</code> &mdash; fresh because it appears nowhere in the expression. Only that inner function's own parameter and occurrence change: <code>(&lambda;w. w)</code>. Result: <code>&lambda;x. (&lambda;y. y x) (&lambda;w. w)</code>, alpha-equivalent to the original and easier to read at a glance.</li>
+      </ol>
+      <p>Notice the order the steps had to happen in: you needed to know where the body ended before you could classify a single occurrence as bound or free, and you needed that classification before you could tell which renaming was even legal. The three skills in this lesson are really one skill, applied in sequence.</p>
+    </div>
+    <div class="check">
+      <span class="label">Your turn</span>
+      <p>Expression: <code>&lambda;n. (&lambda;m. m n) (&lambda;n. n n)</code>. First step given: the outer <code>&lambda;n</code>'s body is everything after its dot, <code>(&lambda;m. m n) (&lambda;n. n n)</code>, since nothing stops it early. Now classify every occurrence as bound or free, and alpha-convert the inner <code>(&lambda;n. n n)</code> to a fresh name to remove the repeated <code>n</code>.</p>
+      <details>
+        <summary>Show a solution</summary>
+        <p>Inside <code>(&lambda;m. m n)</code>: <code>&lambda;m</code> binds <code>m</code>; the <code>n</code> there is bound by the outer <code>&lambda;n</code>, since it sits inside that body and isn't claimed by <code>&lambda;m</code>. The separate piece <code>(&lambda;n. n n)</code> is self-contained: both of its <code>n</code>'s are bound by its own <code>&lambda;n</code>. So <code>FV = {}</code>, with two unrelated bindings both spelled <code>n</code>. Renaming the inner function's bound variable to a fresh name such as <code>p</code> (it appears nowhere else) gives <code>(&lambda;p. p p)</code>, so the whole expression becomes <code>&lambda;n. (&lambda;m. m n) (&lambda;p. p p)</code>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="summary">
+    <h2>Summary <span class="section-time">1 min</span></h2>
+    <div class="box summary">
+      <ul>
+        <li>A variable is <strong>bound</strong> when some enclosing &lambda; claims it as a parameter; otherwise it is <strong>free</strong>, standing for something from outside.</li>
+        <li>The same letter can be bound in one place and free in another, or bound by two unrelated &lambda;s &mdash; only the nearest enclosing &lambda; with that exact name claims a given occurrence.</li>
+        <li>A lambda's body runs to the end of the expression, or to an unmatched closing parenthesis, whichever comes first; application associates to the left.</li>
+        <li>Alpha conversion renames a bound variable, and only a bound one, to a name that appears nowhere else &mdash; a fresh name &mdash; so the expression's meaning never changes.</li>
+      </ul>
+      <p><strong>Say it in your own words:</strong> without looking back, explain why <code>&lambda;x.(x y)</code> and <code>&lambda;y.(y y)</code> are not the same expression, even though the second looks like a renaming of the first.</p>
+    </div>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read or watch next:</strong> <a href="http://web.stanford.edu/class/cs242/materials/lectures/lecture04.pdf">Alex Aiken, "Lambda Calculus," Stanford CS242 Lecture 4</a>, slides 6&ndash;16, since it states the exact scope and alpha-conversion rules used in this lesson, with the same kind of worked examples, from a programming-languages course at the same level as CSCI 400.</p>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/Lambda_calculus">Wikipedia, "Lambda calculus"</a>: the section on free and bound variables and on alpha-equivalence gives the precise formal definitions and more worked examples of shadowing.</li>
+    </ul>
+    <p>For quick lookup later, the rules and the danger example from this lesson are compressed onto one page: <a href="../cheatsheets/0001-bound-free-scope-alpha-conversion.html">the bound/free, scope, and alpha-conversion cheat sheet</a>.</p>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper.</p>
+    <p>A short quiz on this lesson is ready (quiz 0002): ask me for it when you want to check what stuck.</p>
+  </footer>
+
+</main>
+<script>
+  // Practice checks: mark the chosen option and explain it at once.
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.classList.remove("right", "wrong"); });
+        var right = button.getAttribute("data-correct") === "true";
+        button.classList.add(right ? "right" : "wrong");
+        if (out) { out.textContent = (right ? "Yes. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

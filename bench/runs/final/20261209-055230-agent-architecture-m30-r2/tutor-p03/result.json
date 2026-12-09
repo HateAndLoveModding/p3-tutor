@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 41991,
+  "num_turns": 8,
+  "stop_reason": "end_turn",
+  "session_id": "1e43e3fe-05f0-427a-a110-c9931adabee4",
+  "total_cost_usd": 0.27912990000000004,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 33019,
+    "cache_read_input_tokens": 108973,
+    "output_tokens": 3220,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 33019,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 535,
+        "cache_read_input_tokens": 37169,
+        "cache_creation_input_tokens": 1841,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1841
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 3220,
+      "cacheReadInputTokens": 108973,
+      "cacheCreationInputTokens": 33019,
+      "webSearchRequests": 0,
+      "costUSD": 0.27912990000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Right\n\n- It's true that a model *can* seem to \"remember\" things said earlier — but only within one continuous conversation, because the whole conversation so far gets resent as input before each reply. That's why it can refer back to something you said a few messages ago in the same chat.\n\n## Wrong\n\n- \"Language models remember earlier conversations on their own\" — this doesn't hold across separate sessions. A model only knows what it learned in training plus whatever text it's given as input right now (learning record 0001). Across two separate conversations — like a student talking to it last week and again today — there's no text carried over by default. The second conversation starts with nothing from the first.\n- \"My makerspace assistant will automatically remember what each student told it last week\" — this is the same mistake applied to your project. If nothing in your assistant's code deliberately saves something from last week's conversation and feeds it back in as part of this week's input, the model has no idea the student ever talked to it before. \"Automatic\" is the part that's wrong — it would have to be something your design does on purpose.\n\n## Where to look\n\n- Learning record 0001 (\"What a language model does\"): \"the model knows only what it learned in training plus what is in the text it is given\" — this is the floor that tools, context, *and memory* all sit on.\n- This is exactly the topic NOTES.md has queued up next for you, so it's worth sitting with this question before that lesson.\n\n## Your turn\n\nGiven that the model only sees what's handed to it as input, and nothing persists between separate calls on its own — what would your assistant's program have to *do* between one student's visit and the next so that it can act like it remembers their training status? Reason through it in terms of what gets saved and when it gets read back in.",
+  "ttft_ms": 3793,
+  "ttft_stream_ms": 1625,
+  "time_to_request_ms": 157,
+  "type": "result",
+  "duration_ms": 42273,
+  "uuid": "ae6d931b-0fc8-4d4e-9e9b-7c17267e4112"
+}

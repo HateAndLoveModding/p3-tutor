@@ -26,7 +26,49 @@ They are about what you chose and what you saw, and the Builder and the Guide ne
 Of everything you changed while building `c1-skills`, which one change to a skill made the biggest difference, and how do you know?
 Name the round, and give the evidence: a rating that moved, a check in `REPORT.md` that moved, or a quote from an output before and after.
 
-TODO: your answer to prompt 1.
+The teach skill made the most difference. It added the pre-quiz which is helpful for me knowing that I don't have to waste any time reading a section I probably understand and if I took the quiz and realized I actually didn't understand it, I could always go back. I also like that it listed the main points at the end of things you should take away and know. The common misconception boxes are also very helpful. It happened in round 4.
+
+Baseline, bench/runs/c0-baseline/20261103-232709-agent-architecture-m30-r1, lesson 0001-context-and-memory.html:
+
+Warm-up 2 min
+Recall
+From the agent-loop session: after the program runs a tool, what does it do with the result, and who runs the tool, the model or the program? Answer in your head or on paper first.
+Check your answer
+The program runs the tool. It then sends the result back to the model as part of the model's next input, and calls the model again. That "next input" is today's topic: what exactly is in it, and what happens  
+as it grows?
+
+c1-skills, bench/runs/c1-skills/20261116-194554-agent-architecture-m30-r1, lesson 0001-context-and-memory-in-an-agent.html:
+
+Pre-quiz: what do you already know? 3 min
+Answer one question per section. Each answer tells you whether you can skim that section or should read it closely.
+
+Pre-quiz 1 - Covers Section 1: The context window
+The makerspace assistant is answering a question. Which of these counts toward the context window of that model call?
+- Only the student's latest message and the reply the model writes
+- The model's training data plus everything sent in the request
+- The system prompt, tool definitions, all messages, tool results and the new output
+- The system prompt and every file stored on the assistant's server
+
+Pre-quiz 2 - Covers Section 2: What is kept between steps
+The assistant makes a second model call after the calendar tool returns. How does the model know what the student originally asked?
+- The model remembers it from the first call
+- The API server stores the conversation and looks it up
+- The calendar tool passes the question back in its result
+- The program sends the earlier messages again in the new call
+
+Pre-quiz 3 - Covers Section 3: Retrieval
+A 300-page manual set must be searchable by the assistant on a small budget. What is the best default?
+- Paste the whole manual into the system prompt on every call
+- Train the model on the manual so it knows it
+- Give the model a search tool that returns the few relevant passages
+- Replace each manual with a one-paragraph summary
+
+Pre-quiz 4 - Covers Section 4: Notes as memory
+A student finishes laser cutter training on Monday and returns on Thursday. Where should "trained on laser cutter" live?
+- In the context window, which the model keeps between visits
+- In stored data your program saves and reads back at the next visit
+- In the model, which learns it from the conversation
+- In the first message of Monday's conversation
 
 ---
 
@@ -64,7 +106,7 @@ TODO: your answer to prompt 4.
 Which component did you remove, and what did you predict would happen to quality and to cost before you ran it?
 Then the result, with the numbers of the ablation's run beside `final`'s, and what one run lets you claim and what it does not.
 
-TODO: your answer to prompt 5.
+My prediction is that it will not be great. I am assuming many more multiple choice, almost always 4 answer choices, obviously not correct answers. I am very curious about the content though. My hope and prediction is that this quiz without the skill will have a little bit of a broader range and cover more things and adress my main complaint with the recent runs of the quiz. I have no idea what I would expect the token usage to be. Maybe a little less, like 1 millions tokens.
 
 ---
 

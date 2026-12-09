@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 48912,
+  "num_turns": 4,
+  "stop_reason": "end_turn",
+  "session_id": "1f938ea2-a10e-45e6-a8e5-e4f296fd93f7",
+  "total_cost_usd": 0.2787792,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 32361,
+    "cache_read_input_tokens": 106764,
+    "output_tokens": 3504,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 32361,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 816,
+        "cache_read_input_tokens": 35956,
+        "cache_creation_input_tokens": 2434,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2434
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 3504,
+      "cacheReadInputTokens": 106764,
+      "cacheCreationInputTokens": 32361,
+      "webSearchRequests": 0,
+      "costUSD": 0.2787792,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Tool calling, another way in\n\nThis replaces the \"model asks for an action\" step from the agent-loop explanation (record 0002) — that part was too abstract. Here's what's actually happening in that step.\n\n## An everyday analogy\n\nThink of ordering at a restaurant where you can't go into the kitchen yourself.\n\n- The menu lists each dish by an exact name, and some dishes ask you to specify details — \"steak: how would you like it cooked?\" You can't just say \"food, cooked somehow\"; you have to pick a dish by name and fill in whatever details that dish requires.\n- You tell the waiter your order, using the dish's exact name and those exact details (\"ribeye, medium-rare, fries\").\n- The waiter carries that order to the kitchen. **You never touch the stove.** The kitchen does the actual cooking.\n- The waiter brings the plate back to your table. You look at it, maybe decide it's wrong and send it back, or you eat and decide what to order next (dessert, the check, nothing).\n\nMapped onto tool calling:\n- The menu = the tool's description, telling the model what the tool is called and what inputs it needs.\n- Placing the order = the model's tool call: naming one specific tool and giving arguments in the exact shape that tool expects — not a vague request.\n- The kitchen cooking = the program actually running the tool. The model never does this part itself.\n- The plate arriving = the tool's result, handed back to the model so it can decide the next step.\n\n**Where it stops working:** at a restaurant you usually order once per visit. In an agent, this \"order → kitchen → plate\" exchange is just one step inside the loop you already learned — it can happen several times in a row (order an appetizer, see what comes, then decide on a main) before the model gives its final answer.\n\n## In your project\n\nFor the makerspace assistant, a tool like \"check the booking calendar\" is a menu item that needs specific details to be ordered correctly — equipment name, date, maybe time range. If that menu entry doesn't say a date is required, the model can place an \"order\" that's missing a date, the same way you'd get a strange plate back if you ordered \"steak\" with no cooking instructions and the kitchen had to guess.\n\n## Your turn\n\nPicture the tool for booking the laser cutter. If its menu entry only said \"books the laser cutter\" without listing what inputs it needs (date, time, student ID) — walk me through what you think would go wrong when the model tries to call it. Where exactly does it break: the ordering step, the kitchen step, or the plate coming back?",
+  "ttft_ms": 1877,
+  "ttft_stream_ms": 1282,
+  "time_to_request_ms": 90,
+  "type": "result",
+  "duration_ms": 49255,
+  "uuid": "6e4e3074-9765-4280-86a5-75e4fea6104f"
+}

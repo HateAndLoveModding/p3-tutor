@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "wrong",
+      "misconception": "M2",
+      "feedback": "- Right: (b) 4. The outer λx's parameter x never actually occurs free in the body (λx. x) 4, because the inner λx rebinds the name x and shadows the outer one for everything inside its own scope. Substituting 9 for the outer x therefore changes nothing: the body stays (λx. x) 4, and applying that inner function to 4 gives 4.\n- You chose (a) 9, which treats the inner x as if it were the same variable as the outer one (M2), rather than a fresh parameter that happens to reuse the name. Suppose that belief were true: if the inner x really were the outer x, substituting 9 for x would reach inside the inner lambda too, turning (λx. x) 4 into something like (9) applied to 4, with no x left to bind - and the only value left standing would be 9. But that only works if the inner λx. x never introduces its own parameter, and it does: λx. x is a complete, self-contained function whose job is to return whatever it is given, 4, no matter what the outer x was ever bound to. This is the same name-shadowing idea you'll meet formally when we cover scope.\n- (c) λx. 4 is wrong because it treats the expression as if the outer λx were never applied, leaving an unapplied function sitting there. But the outer function was applied to 9, so that outer λ layer is consumed; what remains to evaluate is strictly the inner application (λx. x) 4, which is a plain number once reduced, not a function."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: 7 is correct, and your working matches the only safe order: (λx. λy. x - y) 10 3 substitutes 10 for x first, giving λy. 10 - y, then substitutes 3 for y, giving 10 - 3 = 7. Applying the arguments left to right, one at a time, is exactly how a curried function has to be read - the leftmost argument always fills the first parameter waiting for it. (Reversing that order is the usual slip here, and it gives -7 instead.)"
+    },
+    {
+      "id": "q3",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: f becomes λx. x * 2 and n becomes 3, and your arithmetic for f applied to 3 is correct: 3 * 2 = 6.\n- Missing: the body of the function is f (f n), not f n - f has to be applied twice, not once. 6 is only the inner f n; the outer f still needs to be applied to that result.\n- Why: walk it through step by step. f (f n) with n = 3 first reduces the inner call, f 3, to 6 - that's the number you stopped at. But the outer f is still sitting there waiting, as f 6, which is 6 * 2 = 12. Stopping at 6 is like a recipe that says \"double it, then double the result again\" and only doing the first double: you've done half the steps asked for, not all of them. Next time you see a nested call like f (f n), write out each application as its own line before combining them, so it's visible when one is still outstanding."
+    },
+    {
+      "id": "q4",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: \"b applied to a\" is exactly right, and your reasoning shows why: substituting a for x first turns the body y x into λy. y a, and substituting b for y then turns that into b a. One extra point worth keeping: because a and b are both free variables (not lambdas), b a is already in normal form - there is nothing left to apply, since b isn't a function you can reduce further. That's different from q1 and q3, where what's left after substitution is still a lambda or a function waiting to be applied again."
+    },
+    {
+      "id": "q5",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- Right: (b) λy. 7. Substituting 7 for x in λy. x gives λy. 7 - a function still waiting for its second argument, y, because this is a curried function and only the first of its two parameters has been supplied.\n- You chose (d) λx. λy. 7, which keeps the outer λx even though the function was just applied to 7 (M4) - as if applying a function to an argument substitutes the value in but somehow leaves the parameter itself still open for reuse. Suppose that were true: then after calling (λx. λy. x) 7 you could turn around and apply the \"result\" to a first argument all over again, because the λx never actually went away. But that contradicts what application means - calling a function with an argument consumes exactly the parameter it binds, the same way turning a vending machine's flavour dial to \"cherry\" locks that choice in and leaves only the size dial exposed, not a fresh flavour dial for someone else to turn. Once x is 7, the λx layer is gone; only λy. 7 remains, still waiting on y.\n- (a) 7 is wrong because it drops the remaining λy entirely, as if the function only ever had one parameter - but the stem says only one argument was given, so a function still waiting for y must remain.\n- (c) λy. y is wrong because it substitutes nothing at all: it treats the body as if it already were \"y\", ignoring that the parameter actually bound here is x, and the value bound to it, 7, has to show up in the body in place of x."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: \"No\" is the correct verdict - (λx. x x) (λx. x x) has no normal form.\n- Wrong: the reason given, \"there is no number at the end for it to simplify to,\" isn't why. Plenty of normal forms aren't numbers at all - q4's answer, b a, is a free-variable application with no number anywhere in it, and it IS a normal form, because nothing further can be done to it.\n- Why: normal form just means no more beta-reductions are possible, for any reason, not specifically because a number was reached. Here, substituting λx. x x for x in the body x x gives (λx. x x) (λx. x x) right back - the exact expression you started with. So every reduction step reproduces the same expression again, forever, the same way two mirrors facing each other reflect the same image back and forth without the picture ever settling into something final. It isn't that there's no number to land on; it's that the reduction process itself never stops, so there's nothing for it to settle on at all, number or otherwise. This is the same expression as the one in q3, in that both need you to trace each individual reduction step rather than jump to an expected kind of answer."
+    }
+  ],
+  "summary": "You have the mechanics of substitution down: q2 and q4 both show the arguments applied in the right left-to-right order, and q4's reasoning about which variable goes where was exactly right. Two separate misconceptions showed up. In q1, M2: treating an inner λx as if it were the same variable as an outer λx of the same name, instead of a fresh parameter that shadows it - the fix is that a lambda's own parameter always belongs to that lambda, never to one further out. In q5, M4: believing that applying a curried function to its first argument leaves the outer λ still available to reuse, when it actually gets consumed, leaving only the inner lambda waiting for the next argument. q3 and q6 weren't caused by either of those: q3 stopped after one application of f where the body needed two (f (f n)), and q6 got the right yes/no but defined normal form as \"ends in a number\" rather than \"no more reductions possible.\" Both of those point to the same habit flagged in your notes - stopping before tracing every step. The one thing to work on first is scope and shadowing (it's next in your plan anyway, and it's exactly what q1 got wrong); as a concrete next step, before your next lesson, redo q3 and q6 by writing out every single reduction step on its own line, including the one you stopped short of, before writing a final answer."
+}

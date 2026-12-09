@@ -1,0 +1,48 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "The outer λp's body runs to the end: p (λp. p q). The first p is bound by the outer λp. Inside the inner (λp. p q), its own λp binds only the p right after its dot; q is claimed by no λ at all, so it stays free. FV = {q}.",
+      "distractors": {
+        "a": "M2",
+        "d": "M5"
+      }
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The parenthesis right after the dot is already matched by its own closing paren before the final f, so it is not unmatched and does not stop λf's body early. With nothing to stop it, the body runs to the true end of the expression: (λg. g h) f.",
+      "distractors": {
+        "b": "M6"
+      }
+    },
+    {
+      "id": "q3",
+      "answer": "No, because m already occurs free in the body, so renaming k to m would capture it and change what the expression means.",
+      "accepted": [
+        "no, m is already free there so it would capture it",
+        "no - m is free in the body, renaming would capture m",
+        "not allowed, it captures the free m"
+      ],
+      "rationale": "Alpha conversion requires a fresh name: one that appears nowhere else in the expression. m is already free in (k m), so using it for the renamed k would make it look like the parameter, losing track of the original free m entirely."
+    },
+    {
+      "id": "q4",
+      "answer": "none",
+      "accepted": ["{}", "no free variables", "it has none", "empty set"],
+      "rationale": "The outer λc's body is (λd. d) c in full. d is bound by the inner λd. The trailing c is outside the inner λd's body but still inside the outer λc's body, and the outer parameter is c, so it is bound there. Nothing is left unclaimed."
+    },
+    {
+      "id": "q5",
+      "answer": "b",
+      "rationale": "u does not appear anywhere in λs. (s t), so it is fresh. Renaming the bound s to u and leaving the free t untouched gives λu. (u t), which means exactly what the original did.",
+      "distractors": {
+        "a": "M7",
+        "c": "M9",
+        "d": "M10"
+      }
+    }
+  ]
+}

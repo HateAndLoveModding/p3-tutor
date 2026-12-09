@@ -1,0 +1,57 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "(λprice. price - 5) 20",
+      "accepted": [
+        "(λ price . price - 5) 20",
+        "(lambda price. price - 5) 20",
+        "((λprice. price - 5) 20)"
+      ],
+      "rationale": "The let's identifier `price` becomes the lambda's parameter, its body `price - 5` becomes the lambda's body, and its binding expression `20` becomes the value the lambda is applied to: (λprice. price - 5) 20. A common wrong answer is `λprice. (price - 5) 20`, which tucks the 20 inside the body instead of applying it to the whole lambda from outside (M1). Another is leaving off the application, such as just `λprice. price - 5` with 20 mentioned separately: that is the right lambda but is not yet applied to anything, so it is only partly right."
+    },
+    {
+      "id": "q2",
+      "answer": "The 3 is written inside the lambda's body, applied to count+count, instead of being applied to the whole lambda from outside; the correct translation is (λcount. count + count) 3.",
+      "accepted": [
+        "It wrongly applies 3 inside the body instead of outside the lambda; corrected: (λcount. count + count) 3.",
+        "3 should be the argument applied to the whole lambda, not part of the body; corrected: (λcount. count + count) 3"
+      ],
+      "rationale": "In `let x = e1 in e2`, the binding expression e1 must become the argument applied to the outer lambda (λx. e2), not something used or applied from within e2 itself. The given expression `λcount. (count + count) 3` tries to apply `count + count` (not a function) to 3, which is nonsensical, and shows M1 — treating the binding expression as nested inside the body rather than as the external argument. An answer that only says 'it's wrong' without saying where the 3 belongs, or that gives the correct translation without explaining why the original is wrong, is only partly right."
+    },
+    {
+      "id": "q3",
+      "answer": "(λsquare. square 4) (λn. n * n)",
+      "accepted": [
+        "(λ square . square 4) (λ n . n * n)",
+        "((λsquare. square 4) (λn. n * n))"
+      ],
+      "rationale": "An flet first turns into a let that binds the function's name to a lambda built from its own parameter and body — here `λn. n * n` — and then the ordinary let-to-lambda pattern applies, with `square` as the identifier, that function-lambda as the binding expression, and `square 4` as the body: (λsquare. square 4) (λn. n * n). A common wrong answer swaps the two lambdas, such as `(λn. n * n) (λsquare. square 4)` (M2). Another, `(λsquare. (λn. n * n) 4)`, never actually applies the outer lambda to the function value, leaving `square` unused instead of bound to it (M3). Simply leaving `square 4` or `(λn. n * n) 4` untranslated skips building the let-structure for the name entirely (M4)."
+    },
+    {
+      "id": "q4",
+      "answer": "a",
+      "rationale": "The flet pattern binds the function's name to a function-value lambda, then uses it in the body: `g` is bound to `(λx. x + 2)`, and the flet's body `g 10` becomes the outer lambda's body, giving (λg. g 10) (λx. x + 2). b swaps which lambda is applied to which, so beta-reducing it tries to add 2 to a function instead of a number (M2). c never actually applies the outer lambda to the function value, so `g` is left unused — it's an unapplied lambda, not a complete translation (M3). d skips building the outer lambda/application entirely and treats `g` as already defined, abandoning the let-translation pattern (M4). e copies the flet's own name `g` into the function's body instead of using its declared parameter `x`, leaving `g` free and dangling inside the inner lambda (M5).",
+      "distractors": {"b": "M2", "c": "M3", "d": "M4", "e": "M5"}
+    },
+    {
+      "id": "q5",
+      "answer": "(λadd. add 3 4) (λa. λb. a + b)",
+      "accepted": [
+        "(λ add . add 3 4) (λ a . λ b . a + b)",
+        "((λadd. add 3 4) (λa. (λb. a + b)))"
+      ],
+      "rationale": "Because `add` takes two parameters, its own function-lambda must be curried into two nested single-parameter lambdas, `λa. λb. a + b`, before applying the usual flet pattern: (λadd. add 3 4) (λa. λb. a + b). A common wrong answer keeps both parameters on one lambda, `(λadd. add 3 4) (λa b. a + b)`, which is not valid in this course's single-parameter lambda calculus (M6). Another drops the second parameter, such as `(λadd. add 3 4) (λa. a + b)`, leaving `b` free and undefined (M7). Swapping which lambda is applied to which, as in `(λa. λb. a + b) (λadd. add 3 4)`, repeats the function/argument swap (M2)."
+    },
+    {
+      "id": "q6",
+      "answer": "It's wrong because this course's lambda calculus allows only one parameter per lambda, so `λa b. a * b` isn't a valid single lambda; a and b must instead be curried into nested lambdas. The corrected translation is (λmul. mul 2 5) (λa. λb. a * b).",
+      "accepted": [
+        "A lambda can only take one parameter at a time, so a and b must be split into nested lambdas: (λmul. mul 2 5) (λa. λb. a * b)",
+        "Wrong because λa b. a * b bundles two parameters into one lambda; corrected: (λmul. mul 2 5) (λa. λb. a * b)"
+      ],
+      "rationale": "This course's lambda expressions take exactly one formal parameter each (one λ, one parameter, one body), so a function of two parameters must be written as two nested lambdas rather than one lambda listing both — the fix is (λmul. mul 2 5) (λa. λb. a * b). This is the same error as M6, the same one seen in q5's most common wrong answer. A partly right answer gives the corrected lambda expression without explaining why the original was invalid, or explains the problem without giving the fix."
+    }
+  ]
+}

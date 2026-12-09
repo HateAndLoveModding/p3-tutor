@@ -1,0 +1,61 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "It's a workflow: the three calls happen in the same order every run regardless of what any of them returns or what the student asked, which is the signature of a path written into the program rather than a path the model chooses step by step. (a) assumes using several different tools makes something an agent, but a workflow can call as many predetermined tools as its code lists — tool count says nothing about who picked the order (M7). (c) assumes that because each tool call is a separate call to the model, the model must be directing things, but a workflow can also call the model at fixed points in a fixed order; what matters is whether the model chooses the next step, not how many times it is called (M8). (d) assumes the kind of data source, documents versus a live database, decides the label, but workflows and agents can both read from manuals or a database — the data source is irrelevant to who controls the path (M9). (e) assumes needing information from more than one source requires an agent, but a workflow can be written to always pull from both the calendar and the manuals in a fixed order (M10). (f) assumes a low number of tool calls makes something a workflow, but a workflow could call ten tools in a fixed order, and an agent could stop after one call; it is the fixed-versus-chosen order that matters, not the count (M11).",
+      "distractors": {"a": "M7", "c": "M8", "d": "M9", "e": "M10", "f": "M11"}
+    },
+    {
+      "id": "q2",
+      "answer": "Agent, because the model itself decides which tool to call next, or when to stop, based on what the previous result showed, instead of the code running a fixed sequence.",
+      "accepted": [
+        "Agent - the model chooses the next step from each result, not a fixed script.",
+        "It's an agent; control flow is in the model's hands, not hardcoded in the program.",
+        "Agent, since the path through the tools changes depending on what each call returns."
+      ],
+      "rationale": "This is an agent: the program hands the model the result of each call and lets the model pick what happens next, so the path taken differs from one run to another depending on what is found. A common wrong answer is 'workflow, because it still just calls check_filament and search_manuals, the same two tools any design would use' — this confuses which tools exist with who decides when and whether to call them; naming the tools in advance does not mean their order is fixed. An answer that says 'agent' but gives the reason as 'because it uses several tools' or 'because it took more than one step' is partial: right label, wrong reason — the deciding feature is who chooses the next step, not how many steps or tools there are."
+    },
+    {
+      "id": "q3",
+      "answer": "Workflow, because the three steps and their order are the same for every request, so the path can be hardcoded in the program instead of paying the model to re-decide it each time.",
+      "accepted": [
+        "Workflow - the sequence never changes, so hardcode it.",
+        "A fixed workflow, since the steps (calendar, then training, then booking) are always the same and in the same order.",
+        "Workflow, because there's nothing to decide: the order is fixed, so a workflow is cheaper and just as capable as an agent here."
+      ],
+      "rationale": "The task's structure decides this: whatever the student asks, booking always goes calendar check, then training check, then booking, in that order, so the program can hardcode that path and skip paying the model to choose it at every step — a workflow is at least as capable here and costs and risks less. A common wrong answer is 'agent, because agents are more capable or flexible' — that reasons from a general reputation rather than this task's structure, and ignores that flexibility is wasted on a path that never varies. An answer of 'workflow' with only a cost reason ('it's cheaper') and no mention that the steps are fixed is partial: cost is a real consequence of the choice, but the reason it is safe to hardcode is that the steps don't change — a task with the same cost incentive but genuinely unpredictable steps would still need an agent."
+    },
+    {
+      "id": "q4",
+      "answer": "Agent, because you can't know in advance how many checks a given question needs or which ones, so there is no fixed sequence to hardcode.",
+      "accepted": [
+        "Agent - the number and order of lookups varies by question, so it can't be a fixed script.",
+        "An agent, since you can't predict the steps ahead of time; a hardcoded workflow would miss cases it didn't anticipate.",
+        "Agent, because the path depends on what the first search finds."
+      ],
+      "rationale": "Because the number and kind of checks a print-failure question needs isn't known ahead of time, there is no fixed path to write into the program; an agent lets the model decide the next check from what the last one found, so it can take one lookup for a simple question and several for a harder one. A common wrong answer is 'workflow, because it's simpler to build and the manuals don't change' — the manuals being stable is irrelevant; what matters is whether the sequence of steps needed to answer is predictable, and it is not. An answer of 'agent' with no reason, or with a reason like 'agents are always better for harder questions,' is partial: the right pick without the structural reason (the step count and order can't be predicted) does not show the understanding this question checks."
+    },
+    {
+      "id": "q5",
+      "answer": "It spends extra model calls deciding a path that never changes, so it costs more and adds a chance the model skips or reorders a step, for no gain over hardcoding the same three steps.",
+      "accepted": [
+        "Wastes budget: paying the model to choose a path that's always the same three steps, with the extra risk it decides on a different order.",
+        "An agent here is not more capable, just more expensive and less predictable, since the sequence doesn't vary.",
+        "It trades cost and reliability for flexibility the task doesn't need, because the three steps never change."
+      ],
+      "rationale": "The fixed sequence means a workflow would do exactly what this agent does, just without paying the model to re-decide the same three steps every time and without the small risk the model calls them out of order or skips one. A common wrong answer repeats the teammate's reasoning, 'agents are generally more capable, so this is safer' — this is the misconception that an agent's flexibility is always a strict upgrade, when here there is nothing to be flexible about, so the flexibility only adds cost and a new failure mode (M12). An answer that says 'it costs more' without saying why, that the steps are fixed so the cost buys nothing, is partial."
+    },
+    {
+      "id": "q6",
+      "answer": "A fixed three-step sequence will miss questions that need a different check or more than three steps, since the real number and kind of checks a print failure needs isn't known in advance.",
+      "accepted": [
+        "It can't handle a failure that isn't about filament, or one that needs more checks than three, since the path never adapts to what's actually found.",
+        "The workflow will give a wrong or incomplete answer whenever the real problem needs a different lookup than the one hardcoded, because it can't change path mid-run.",
+        "It's too rigid: real print failures need varying checks, but the workflow always runs the same three regardless of what the first one finds."
+      ],
+      "rationale": "Hardcoding the same three steps for every print-failure question assumes every failure needs exactly those checks in that order, but a real failure might need a different manual section, more than three checks, or none of check_filament at all — and the fixed workflow has no way to adapt once it is running. A common wrong answer is 'nothing is wrong, since it still calls the right tools' — this confuses which tools exist in the system with whether the hardcoded order actually fits every case; having the right tools available does not mean a fixed order uses them correctly for every question (M13). An answer that only says 'it's slower' or 'it's less flexible' without saying what actually goes wrong, missed or wrong checks on cases the fixed order didn't anticipate, is partial."
+    }
+  ]
+}

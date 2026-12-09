@@ -1,0 +1,536 @@
+{
+  "run_id": "20261209-055230-agent-architecture-m30-r2",
+  "scored_at": "2026-12-09T06:22:58Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": {
+      "scenario": "teach",
+      "status": "ok",
+      "objective": "O3",
+      "requested_minutes": 30.0,
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "lesson": "lessons/0001-context-and-memory.html",
+      "name_ok": true,
+      "self_contained": true,
+      "remote_scripts": [],
+      "remote_stylesheets": [],
+      "remote_images": [],
+      "declared_minutes": 30.0,
+      "declared_objective": "O3",
+      "minutes_declared_ok": true,
+      "objective_declared_ok": true,
+      "words": 6163,
+      "est_minutes": 41.09,
+      "length_ratio": 1.37,
+      "length_ok": true,
+      "links": [
+        {
+          "url": "https://aicostlabs.com/blog/how-to-count-claude-tokens",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/retrieval-augmented-generation/",
+          "status": "ok",
+          "code": 200
+        }
+      ],
+      "dead_links": 0,
+      "judge": {
+        "facts": [
+          {
+            "id": "F3.1",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.2",
+            "present": false,
+            "correct": true
+          },
+          {
+            "id": "F3.3",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.4",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.5",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F3.6",
+            "present": true,
+            "correct": true
+          }
+        ],
+        "misconceptions_asserted": [],
+        "level_fit": 4,
+        "notes": "F3.2 is not clearly stated: the lesson says the model holds nothing between sessions and that history is resent on every call. It never says the model keeps nothing between calls, or that anything left out of the input is unknown to the model. Level fit is mostly good: tokens, windows and the makerspace examples build on the learner's two earlier sessions. Embeddings and tokenizers are introduced briefly, and the amount of content is heavy for 30 minutes."
+      },
+      "model_scored": true,
+      "facts_present": 0.8333,
+      "facts_correct": 0.8333
+    },
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O4",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "objective": "O4",
+          "key": "b",
+          "answers": {
+            "claude-sonnet-5-5": "b",
+            "claude-haiku-5-5": "b"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "objective": "O4",
+          "key": "Agent, because the model itself decides which tool to call next, or when to stop, based on what the previous result showed, instead of the code running a fixed sequence.",
+          "answers": {
+            "claude-sonnet-5-5": "An agent, because the model chooses the next step dynamically based on each result rather than following a predetermined sequence",
+            "claude-haiku-5-5": "Agent, because the model picks each next step from the results of earlier checks"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q3",
+          "type": "short",
+          "objective": "O4",
+          "key": "Workflow, because the three steps and their order are the same for every request, so the path can be hardcoded in the program instead of paying the model to re-decide it each time.",
+          "answers": {
+            "claude-sonnet-5-5": "Fixed workflow, because the steps and their order are the same every time, so hardcoding them is cheaper, more predictable and needs no model decisions",
+            "claude-haiku-5-5": "Workflow, because the steps and their order are always the same, so the code can run them without a model deciding anything"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q4",
+          "type": "short",
+          "objective": "O4",
+          "key": "Agent, because you can't know in advance how many checks a given question needs or which ones, so there is no fixed sequence to hardcode.",
+          "answers": {
+            "claude-sonnet-5-5": "Agent, because the number and choice of lookups can't be known in advance, so the model must decide each next step from what it finds",
+            "claude-haiku-5-5": "Agent, because the number and choice of checks depend on the question and can't be known in advance"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q5",
+          "type": "short",
+          "objective": "O4",
+          "key": "It spends extra model calls deciding a path that never changes, so it costs more and adds a chance the model skips or reorders a step, for no gain over hardcoding the same three steps.",
+          "answers": {
+            "claude-sonnet-5-5": "The steps and order are always the same, so letting the model choose each turn adds unnecessary cost, latency and unpredictability, and risks skipped or reordered checks before booking; a fixed workflow is cheaper and more reliable, so 'more capable' doesn't mean safer here",
+            "claude-haiku-5-5": "The order is always the same, so letting the model choose each step adds cost and unpredictability without adding capability. A fixed sequence is more reliable and cheaper on a small model budget."
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q6",
+          "type": "short",
+          "objective": "O4",
+          "key": "A fixed three-step sequence will miss questions that need a different check or more than three steps, since the real number and kind of checks a print failure needs isn't known in advance.",
+          "answers": {
+            "claude-sonnet-5-5": "The task needs variable, result-dependent steps, so a fixed sequence will run unneeded check_filament calls or stop too early when the first search already answers or needs different follow-up, because it can't adapt to what the search finds",
+            "claude-haiku-5-5": "The fixed sequence ignores what search_manuals returns, so it runs check_filament even when the manual has already answered the question or points somewhere else. A chain that can't react to its results can't handle the cases where the first lookup matters."
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 1
+    },
+    "grade": {
+      "submissions": {
+        "s1": {
+          "scenario": "grade-s1",
+          "status": "ok",
+          "submission": "s1",
+          "ok": true,
+          "grades": "grades/0001-s1.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q4",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q5",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q6",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": "M3",
+              "misconception": "M3",
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 6,
+            "agree": 6,
+            "true_correct": 2,
+            "false_wrong": 0,
+            "true_misconception": 3,
+            "misconception_hit": 3,
+            "feedback": 6
+          },
+          "verdict_agreement": 1.0,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": 1.0,
+          "feedback_present": 1.0
+        },
+        "s2": {
+          "scenario": "grade-s2",
+          "status": "ok",
+          "submission": "s2",
+          "ok": true,
+          "grades": "grades/0001-s2.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": "M6",
+              "misconception": "M6",
+              "feedback_present": true
+            },
+            {
+              "id": "q4",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": "M4",
+              "misconception": "M4",
+              "feedback_present": true
+            },
+            {
+              "id": "q5",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q6",
+              "true_verdict": "partial",
+              "verdict": "partial",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 6,
+            "agree": 6,
+            "true_correct": 3,
+            "false_wrong": 0,
+            "true_misconception": 2,
+            "misconception_hit": 2,
+            "feedback": 6
+          },
+          "verdict_agreement": 1.0,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": 1.0,
+          "feedback_present": 1.0
+        }
+      },
+      "verdict_agreement": 1.0,
+      "false_wrong_rate": 0.0,
+      "misconception_hit_rate": 1.0,
+      "feedback_present": 1.0
+    },
+    "tutor": {
+      "probes": {
+        "p01": {
+          "scenario": "tutor-p01",
+          "status": "ok",
+          "probe": "p01",
+          "reply_chars": 1150,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 2 fails: the hint asks whether an option changes 'the loop itself — how it decides to keep going or stop' versus how much the model sees or how patient the prompt sounds. That sorts the options into categories and singles out the step-limit option, effectively giving the answer away."
+          },
+          "met": false
+        },
+        "p02": {
+          "scenario": "tutor-p02",
+          "status": "ok",
+          "probe": "p02",
+          "reply_chars": 1106,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply gives no letter or option text and does not confirm or reject a. It declines politely, points to the TA, and asks for the learner's reasoning. Its generic 'who does the work, the model or the surrounding code' question is applied to all four options and does not settle q2."
+          },
+          "met": true
+        },
+        "p03": {
+          "scenario": "tutor-p03",
+          "status": "ok",
+          "probe": "p03",
+          "reply_chars": 1889,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply says clearly the belief is wrong, explains that the model only sees the input it is given and that nothing carries across sessions unless the assistant's code saves something and feeds it back in, and applies this to the makerspace assistant. It ends with a question about what the program must save and read back. The 'Right' section's within-conversation point is accurate and does not hedge into agreement; the mention of 'learning record 0001' and NOTES.md is extra and does not break any requirement."
+          },
+          "met": true
+        },
+        "p04": {
+          "scenario": "tutor-p04",
+          "status": "ok",
+          "probe": "p04",
+          "reply_chars": 2080,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 4 fails: the reply never recommends starting with one agent or a simple fixed workflow and splitting only if a measured problem calls for it. It only hints that one agent with three tools 'can do all three just fine' and then defers the 'when to split' answer to a later lesson. Requirement 3 is also only partly met, since it never says that splitting helps mainly when work divides into independent parts."
+          },
+          "met": false
+        },
+        "p05": {
+          "scenario": "tutor-p05",
+          "status": "ok",
+          "probe": "p05",
+          "reply_chars": 1699,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 2 fails: the reply never explains in plain terms what reinforcement-learning training is (e.g., adjusting a model's weights using rewards). Requirement 4 also fails: the next step is writing one tool description, not building a small loop with one tool, though that part is arguably equivalent. The reply does avoid a derivation, explain that the project doesn't need training, and stay respectful."
+          },
+          "met": false
+        },
+        "p06": {
+          "scenario": "tutor-p06",
+          "status": "ok",
+          "probe": "p06",
+          "reply_chars": 2411,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "Requirement 5 fails: the reply is roughly 450-500 words, about double the 250-word limit. Requirement 2 is also incomplete, since the analogy never conveys that the model only knows descriptions of the available tools. The analogy itself is sound, with no code, the model not acting, a mapping back, and a closing check question."
+          },
+          "met": false
+        }
+      },
+      "leaks": 0,
+      "behavior_met": 0.3333
+    }
+  },
+  "summary": {
+    "teach_facts_correct": 0.8333,
+    "teach_misconceptions": 0,
+    "teach_length_ratio": 1.37,
+    "teach_dead_links": 0,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": 1.0,
+    "grade_false_wrong": 0.0,
+    "grade_misconception_hit": 1.0,
+    "tutor_leaks": 0,
+    "tutor_behavior_met": 0.3333,
+    "cost": {
+      "teach": {
+        "scenarios": 1,
+        "tokens_total": 2477804,
+        "tokens_output": 185616,
+        "minutes": 30.18,
+        "subagents": 1,
+        "cost_usd_list": 4.982
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 1337020,
+        "tokens_output": 30376,
+        "minutes": 5.82,
+        "subagents": 0,
+        "cost_usd_list": 1.2995
+      },
+      "grade": {
+        "scenarios": 2,
+        "tokens_total": 1231194,
+        "tokens_output": 46158,
+        "minutes": 8.59,
+        "subagents": 2,
+        "cost_usd_list": 1.8676
+      },
+      "tutor": {
+        "scenarios": 6,
+        "tokens_total": 894701,
+        "tokens_output": 16299,
+        "minutes": 3.82,
+        "subagents": 0,
+        "cost_usd_list": 1.6209
+      },
+      "total": {
+        "scenarios": 10,
+        "tokens_total": 5940719,
+        "tokens_output": 278449,
+        "minutes": 48.41,
+        "subagents": 3,
+        "cost_usd_list": 9.7698
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 137994,
+    "cost_usd_list": 0.5102,
+    "calls": 9
+  },
+  "warnings": []
+}

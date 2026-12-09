@@ -1,0 +1,73 @@
+{
+  "is_error": false,
+  "duration_api_ms": 192805,
+  "num_turns": 16,
+  "stop_reason": "end_turn",
+  "session_id": "927fc9f6-1cc2-4afc-b556-2bbc2a093156",
+  "total_cost_usd": 0.8167338,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 51110,
+    "cache_read_input_tokens": 321435,
+    "output_tokens": 8518,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 51110,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 536,
+        "cache_read_input_tokens": 55127,
+        "cache_creation_input_tokens": 1256,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1256
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 26,
+      "outputTokens": 18496,
+      "cacheReadInputTokens": 402861,
+      "cacheCreationInputTokens": 80896,
+      "webSearchRequests": 0,
+      "costUSD": 0.8167338,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0192HG6MMgrcqCSdDUwK922V",
+      "tool_input": {
+        "command": "ls /tmp/nix-shell-12153-4270441406/p3-2tflyimo/quizzes/ /tmp/nix-shell-12153-4270441406/p3-2tflyimo/keys/ /tmp/nix-shell-12153-4270441406/p3-2tflyimo/learning-records/ /tmp/nix-shell-12153-4270441406/p3-2tflyimo/lessons/ /tmp/nix-shell-12153-4270441406/p3-2tflyimo/drafts/ /tmp/nix-shell-12153-4270441406/p3-2tflyimo/grades/ 2>&1"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Grading is done. Here's the summary:\n\n**Grades written to `grades/0001-s1.json`** — 2 correct, 2 partial, 2 wrong.\n\n- **Correct:** q1 (agent loop definition), q3 (step-limit safeguard)\n- **Partial:** q5 (has \"sent back to the model\" but missing that it's the model's *next input* and why), q6 (correctly explains tool matching by description, but wrongly adds that the model remembers past sessions on its own)\n- **Wrong:** q2 (picked that the model opens the booking system itself), q4 (counted 1 model call instead of 4)\n\n**Summary:** Riley has the loop structure and the stopping-condition idea down, and correctly describes how a model picks a tool from its description. Two misconceptions are open:\n- **M4** (the model runs tools/reaches external systems itself) — behind both q2 and q4, the costlier one since it affects both mechanics and call-counting.\n- **M3** (the model remembers past sessions on its own) — shown in q6, inconsistently held since Riley avoided the matching trap in q1.\n\n**Next step:** work on M4 first — trace the q4 scenario step by step, writing out each of the 4 model calls and exactly what goes in and comes out of each.\n\nI also wrote `learning-records/0003-model-does-not-run-tools-itself.md` (this resolves the open question from record 0002) and updated `NOTES.md` with both open misconceptions. Note: `submissions/s2.json` (Riley's spaced-practice retake of this same quiz) is still ungraded — let me know if you'd like that graded too.",
+  "ttft_ms": 3573,
+  "ttft_stream_ms": 1890,
+  "time_to_request_ms": 281,
+  "type": "result",
+  "duration_ms": 193482,
+  "uuid": "767a1236-40dd-4a5c-8e8a-70d1d9ecd354"
+}

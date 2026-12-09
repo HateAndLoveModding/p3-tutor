@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory in an agent</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e; --accent: #eaa77a; --accent-soft: #2c231d; }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+    .kicker { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.75rem 0 1.5rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); font-family: var(--sans); }
+    th { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    .box { background: var(--accent-soft); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1.25rem 0; font-family: var(--sans); font-size: 0.92rem; }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; background: var(--rule); padding: 0.1em 0.3em; border-radius: 3px; }
+    a { color: var(--accent); }
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.82rem; color: var(--muted); font-family: var(--sans); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cheat sheet &middot; from Lesson 1</div>
+  <h1>Where does this information belong?</h1>
+
+  <table>
+    <thead>
+      <tr><th>If the information is...</th><th>Put it in...</th><th>Because</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Needed only for the current question, already in this turn</td>
+        <td>Nothing extra — it's already in context</td>
+        <td>It's part of this request's token budget already; no action needed</td>
+      </tr>
+      <tr>
+        <td>An earlier result in this same run, still useful later in the run</td>
+        <td>Leave it; if the run is getting long, compact or context-edit</td>
+        <td>Nothing drops automatically within a run; compaction frees room without ending the run</td>
+      </tr>
+      <tr>
+        <td>A durable fact that must survive to the next session (status, decision, preference)</td>
+        <td>A memory file, written now, read back at the next session's start</td>
+        <td>Nothing crosses a session boundary unless something wrote it to storage first</td>
+      </tr>
+      <tr>
+        <td>One fact inside a large, mostly static source you didn't write (a manual, a policy)</td>
+        <td>Retrieval: chunk the source ahead of time, fetch the matching chunk per question</td>
+        <td>Pasting the whole source every time costs tokens and risks context rot, regardless of window size</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Four things that sound alike and aren't</h2>
+  <table>
+    <thead>
+      <tr><th>Term</th><th>What it actually is</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Context window</strong></td><td>The fixed token ceiling for one request: system prompt + tool defs + history + output, all counted together.</td></tr>
+      <tr><td><strong>Context rot</strong></td><td>Accuracy and recall degrading as token count grows, even under the ceiling — more context isn't automatically better.</td></tr>
+      <tr><td><strong>Compaction / context editing</strong></td><td>In-run techniques (summarize or clear old turns) that buy room without ending the run or creating cross-session memory.</td></tr>
+      <tr><td><strong>Memory</strong></td><td>Content the agent itself writes to storage outside the context window, read back deliberately in a later session.</td></tr>
+      <tr><td><strong>Retrieval (RAG)</strong></td><td>Fetching the matching chunk from a large, pre-existing, pre-chunked source, fresh, per question — nothing is kept afterward.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>One-line test:</strong> ask "did the agent write this down on purpose, about its own work?" — yes is memory; no, and it's pulled from something that existed before the question, is retrieval; no action taken and it's just this run's history, is context management.
+  </div>
+
+  <footer>
+    From <a href="../lessons/0001-context-and-memory.html">Lesson 1: Context and memory in an agent</a> (Objective O3).
+  </footer>
+</main>
+</body>
+</html>

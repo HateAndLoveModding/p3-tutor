@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: bound/free variables, scope, alpha-conversion</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --warn: #8c2f39; --warn-soft: #f9eaec;
+      --ok: #2f6b3a; --ok-soft: #e7f2e9; --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e;
+        --accent: #eaa77a; --accent-soft: #2c231d; --warn: #f0a3ac; --warn-soft: #2f1f22;
+        --ok: #9fd3a8; --ok-soft: #1c2a1f; --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.5; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; color: var(--accent); }
+    code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.3em; }
+    .box { border-radius: 6px; padding: 0.8rem 1rem; margin: 0.75rem 0; border: 1px solid var(--rule); }
+    .ok { border-left: 4px solid var(--ok); background: var(--ok-soft); }
+    .warn { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+    ol, ul { padding-left: 1.3rem; }
+    li { margin: 0.3rem 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Bound/free variables, scope, and alpha-conversion</h1>
+  <p>From <a href="../lessons/0001-bound-free-and-alpha-conversion.html">lesson 0001</a>. Three checks to run, in order, before reducing anything.</p>
+
+  <h2>1. Is this occurrence bound or free?</h2>
+  <ol>
+    <li>Walk outward from the occurrence to the <strong>nearest</strong> enclosing &lambda; with the same name.</li>
+    <li>Found one &rarr; bound to that &lambda;. Found none &rarr; free.</li>
+    <li>An inner &lambda;x shadows an outer &lambda;x for everything inside the inner one's body.</li>
+  </ol>
+  <p>Mechanical check for a whole expression:</p>
+  <ul>
+    <li><code>FV(x) = {x}</code></li>
+    <li><code>FV(M N) = FV(M) &cup; FV(N)</code></li>
+    <li><code>FV(&lambda;x.M) = FV(M) \ {x}</code></li>
+  </ul>
+
+  <h2>2. Where does this &lambda;'s body end?</h2>
+  <ul>
+    <li>No parentheses: the body runs <strong>as far right as possible</strong> &mdash; through applications and inner lambdas &mdash; until a close-paren or the end.</li>
+    <li>Application is left-associative: <code>M N P</code> = <code>(M N) P</code>.</li>
+    <li>In <code>&lambda;x. &lambda;y. body</code>, the inner <code>&lambda;y. body</code> is the <strong>entire</strong> outer body.</li>
+    <li>Once a &lambda; is applied, it is gone from the result &mdash; it does not wrap back around.</li>
+  </ul>
+
+  <h2>3. Can I rename this bound variable?</h2>
+  <ol>
+    <li>Identify every occurrence actually bound by <strong>this</strong> &lambda; (step 1 + step 2).</li>
+    <li>Pick a new name that is <strong>not already free anywhere in the body</strong>.</li>
+    <li>Replace only the occurrences from step 1. Never rename a free occurrence.</li>
+  </ol>
+  <div class="box warn"><strong>Capture (wrong):</strong> new name already occurs in the body &rarr; it gets swallowed by some inner binder, changing the expression. <code>&lambda;x.&lambda;y.x</code> renamed x&rarr;y gives <code>&lambda;y.&lambda;y.y</code>.</div>
+  <div class="box ok"><strong>Safe:</strong> new name occurs nowhere in the body. <code>&lambda;x.&lambda;y.x</code> renamed x&rarr;z gives <code>&lambda;z.&lambda;y.z</code>.</div>
+
+  <h2>Before substituting during beta reduction</h2>
+  <p>If the argument has a free variable with the same name as something the body binds, alpha-convert the body's bound name to something fresh <strong>first</strong>, then substitute.</p>
+  <div class="box warn"><code>(&lambda;x. &lambda;y. x) y</code> substituted directly &rarr; <code>&lambda;y. y</code> (wrong: captures the argument's y).</div>
+  <div class="box ok"><code>(&lambda;x. &lambda;y. x) y</code> &rarr; rename inner y to z: <code>(&lambda;x. &lambda;z. x) y</code> &rarr; substitute &rarr; <code>&lambda;z. y</code> (right).</div>
+</main>
+</body>
+</html>

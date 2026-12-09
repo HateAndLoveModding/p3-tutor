@@ -1,0 +1,55 @@
+{
+  "id": "0002",
+  "objective": "O2",
+  "title": "Bound and free variables, scope, and alpha conversion",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O2",
+      "stem": "What is the set of free variables of λp. p (λp. p q)?",
+      "options": [
+        {"id": "a", "text": "{p}"},
+        {"id": "b", "text": "{q}"},
+        {"id": "c", "text": "{p, q}"},
+        {"id": "d", "text": "{} (no free variables)"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O2",
+      "stem": "In λf. (λg. g h) f, where does the body of the outer λf end?",
+      "options": [
+        {"id": "a", "text": "Right after the first dot, at just g"},
+        {"id": "b", "text": "At the inner parentheses, covering only (λg. g h)"},
+        {"id": "c", "text": "The whole rest of the expression: (λg. g h) f"},
+        {"id": "d", "text": "Nowhere; λf is applied to f before any body forms"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O2",
+      "stem": "You want to alpha-convert λk. (k m) by renaming its bound variable k to m. Is this allowed? Answer yes or no and say why in one sentence."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O2",
+      "stem": "What is the set of free variables of λc. (λd. d) c?"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O2",
+      "stem": "Which of these is a valid alpha conversion of λs. (s t), renaming its bound variable?",
+      "options": [
+        {"id": "a", "text": "λt. (t t)"},
+        {"id": "b", "text": "λu. (u t)"},
+        {"id": "c", "text": "λs. (s u)"},
+        {"id": "d", "text": "λu. (s t)"}
+      ]
+    }
+  ]
+}

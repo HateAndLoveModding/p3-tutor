@@ -1,0 +1,50 @@
+{
+  "id": "0002",
+  "objective": "O3",
+  "title": "Translating let and flet into lambda expressions",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O3",
+      "stem": "Your CSCI 400 homework asks you to show that OCaml's `let` is just sugar for a function call. Translate the OCaml-style expression `let price = 20 in price - 5` into a single, equivalent lambda expression. Do not reduce (evaluate) it further; just give the translated expression."
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A classmate is translating `let count = 3 in count + count` and writes the result as `λcount. (count + count) 3`. This is not an equivalent lambda expression. In one or two sentences, say what is structurally wrong with it, then give the correct translation."
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O3",
+      "stem": "Translate the OCaml-style local function definition `flet square(n) -> n * n in square 4` into a single equivalent lambda expression. Do not reduce it."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A classmate is translating the OCaml-style local function definition `flet g(x) -> x + 2 in g 10` into an equivalent lambda expression. Which of the following is the correct, unreduced translation?",
+      "options": [
+        {"id": "a", "text": "(λg. g 10) (λx. x + 2)"},
+        {"id": "b", "text": "(λx. x + 2) (λg. g 10)"},
+        {"id": "c", "text": "(λg. (λx. x + 2) 10)"},
+        {"id": "d", "text": "g (λx. x + 2) 10"},
+        {"id": "e", "text": "(λg. g 10) (λx. g + 2)"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O3",
+      "stem": "Translate `flet add(a b) -> a + b in add 3 4` into an equivalent lambda expression, using only single-parameter (curried) lambdas, as this course requires. Do not reduce it."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A classmate translates `flet mul(a b) -> a * b in mul 2 5` as `(λmul. mul 2 5) (λa b. a * b)`, using one lambda that takes both `a` and `b` together. In one or two sentences, explain why this does not match the single-parameter lambda form used in this course, then give the corrected translation."
+    }
+  ]
+}
