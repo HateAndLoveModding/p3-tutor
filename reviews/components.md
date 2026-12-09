@@ -109,3 +109,12 @@ Check your answer"
 - With and without: reviews/c3-split.md, Round 2 (without) and Round 3 (with)
 - Review: TODO
 - Kept in final: TODO
+
+### grader
+
+- Kind: subagent
+- Step added: final
+- Purpose: TODO
+- With and without: no quick round; configs/c3-split (without, grading in the main conversation) and configs/final (with)
+- Review: TODO
+- Kept in final: TODO

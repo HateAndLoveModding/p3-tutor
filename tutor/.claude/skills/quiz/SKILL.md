@@ -23,9 +23,10 @@ The current directory is the workspace root, and every path below is relative to
 
 1. `FORMATS.md`: the exact shape of `quizzes/NNNN.json` and `keys/NNNN.json`, the numbering, and the id rules. Follow it exactly.
 2. `MISSION.md`, `PREFERENCES.md` (its Quiz parts), `NOTES.md` and every file in `learning-records/`: who the learner is, what they need the objective for, what they already know, and which misconceptions they have shown.
-3. The lessons in `lessons/` on this objective, if there are any, and the earlier quizzes in `quizzes/` and keys in `keys/`, for the misconception ids the workspace already uses and so that you do not repeat an earlier item.
+3. The lessons in `lessons/` on this objective, if there are any, and the earlier quizzes in `quizzes/`, so that you do not repeat an earlier item; the misconception ids the workspace already uses are in `NOTES.md`, the learning records and the grades in `grades/`.
 
 Use Read, Glob and Grep to look around and Write to create files; this job needs no shell.
+Never open anything in `keys/`, not even an earlier key: the keys guard blocks it in this conversation. Work on the key only in `drafts/`, and write it to `keys/` once, at the end.
 Never write anything under `.claude/`, and never change an existing quiz or key.
 
 ## 1. Pin down the objective and its learning goals
@@ -80,7 +81,7 @@ Never write anything under `.claude/`, and never change an existing quiz or key.
 
 ## 5. Write the draft and its key
 
-Pick `NNNN` now, the next free number in `quizzes/`, and use it for both files below and for the final files in step 8.
+Pick `NNNN` now, the next free number in `quizzes/`, and use it for both files below and for the final files in step 7.
 Write the quiz's items into `drafts/quiz-NNNN.json`, in the exact shape `FORMATS.md` gives for `quizzes/NNNN.json`.
 
 For every item, write its key entry into `drafts/key-NNNN.json`, in the exact shape `FORMATS.md` gives for `keys/NNNN.json`:
@@ -107,18 +108,9 @@ Go through the draft once, item by item, and rewrite anything that fails:
 6. Does every key rationale explain every distractor or the common wrong answers?
 7. Does the quiz file hold no answers, and does no item repeat a practice question from a lesson or an item from an earlier quiz?
 
-## 7. Review with a fresh reader
+## 7. Finish
 
-Start the `quiz-reviewer` subagent, with a task message naming `drafts/quiz-NNNN.json`, `drafts/key-NNNN.json` and the objective, and wait for its report before you go on.
-
-- **Revise** the draft to answer every finding; where you disagree with one, leave it as it is and say why in the loop's record (below).
-- **One pass only**: revise once from this review and move on to step 8, with no second review of the revision.
-
-Once you have revised, write a record of the pass to `review-records/NNNN-quiz.md`: what the reviewer found, and what changed or why a finding was left unaddressed.
-
-## 8. Finish
-
-Write the final `quizzes/NNNN.json` and `keys/NNNN.json` once, from the latest draft, exactly as `FORMATS.md` shows; never write a draft into `quizzes/` or `keys/`, and never leave the quiz unfinished because a reviewer pass is still outstanding at the cap.
+Write the final `quizzes/NNNN.json` and `keys/NNNN.json` once, from the checked draft, exactly as `FORMATS.md` shows; never write a draft into `quizzes/` or `keys/`.
 
 End with a short message to the learner: the quiz's path, how many items it has, and the learning goals it covers, one line each.
 Never put an answer, a hint toward one, or anything from the key in the message.

@@ -17,6 +17,9 @@ import json
 import re
 import sys
 
+# Only the grader may read keys/: grading is the one job that needs a key.
+# Every other agent, and the main conversation, is one more place a key could
+# leak from, so none of them is allowed.
 ALLOWED_AGENTS = {"grader"}
 
 # keys as a whole path segment: keys/0001.json, ./keys, /abs/path/keys/x,

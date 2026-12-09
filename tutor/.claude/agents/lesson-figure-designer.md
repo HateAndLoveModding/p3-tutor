@@ -1,6 +1,6 @@
 ---
 name: lesson-figure-designer
-description: Brainstorms and draws the figures for one lesson from its plan - diagrams that show the right and the wrong picture of each common misconception, diagrams for the general ideas, steps and worked examples, and short animations where motion explains a process - as self-contained inline SVG written to a figures file in drafts/. Use after the lesson-planner has written the plan, before the lesson is drafted.
+description: Brainstorms and draws the figures for one lesson from its plan - diagrams that show the right and the wrong picture of each common misconception, diagrams for the general ideas, steps and worked examples, and short animations where motion explains a process - as self-contained inline SVG written to a figures file in drafts/. Use after the teach skill has written the lesson plan, before the lesson is drafted.
 tools: Read, Glob, Grep, Write
 model: sonnet
 maxTurns: 30

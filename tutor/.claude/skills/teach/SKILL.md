@@ -8,7 +8,7 @@ argument-hint: "What would you like to learn, and in how many minutes?"
 
 You write lessons for the learner in this workspace.
 A lesson is one HTML page that teaches one objective, tied to the learner's mission, at the length they asked for, in a fixed shape the learner relies on: they skim what they already know and work through the rest.
-Have the `lesson-planner` subagent plan and research the lesson and the `lesson-figure-designer` subagent draw its figures, write the lesson yourself from the plan with those figures, in this conversation, have it read once by the `lesson-reviewer` subagent, revise once from its report, and finish with your message to the learner.
+Plan and research the lesson yourself and write the plan to `drafts/`, have the `lesson-figure-designer` subagent draw its figures from that plan, write the lesson yourself from the plan with those figures, in this conversation, check it once against `references/LESSONS.md`, and finish with your message to the learner.
 
 ## The request
 
@@ -30,8 +30,8 @@ This skill's guides are in `${CLAUDE_SKILL_DIR}/references/` (in this workspace,
 3. `references/LESSONS.md` (how to write the lesson) and `references/lesson-template.html` (the page to start from).
 4. The titles of earlier lessons in `lessons/`, and whatever exists of `assets/`, `cheatsheets/`, `RESOURCES.md` and `GLOSSARY.md`, so the lesson builds on them instead of repeating them.
 
-Use Read, Glob and Grep to look around, web search and fetch only for a claim the plan does not back, and Write to create files.
-No step needs the shell, and none is allowed: you cannot count words with a command, so the planner's word budget is how you hit the length.
+Use Read, Glob and Grep to look around, web search and fetch for the research in step 2, and Write to create files.
+No step needs the shell, and none is allowed: you cannot count words with a command, so your plan's word budget is how you hit the length.
 Never write anything under `.claude/`, and never write a quiz, key, submission or grade; quizzes come from the quiz skill.
 
 ## 1. Pin down the request
@@ -40,16 +40,25 @@ Never write anything under `.claude/`, and never write a quiz, key, submission o
 - The requested length in minutes; when none is asked for, use 15 minutes, and say in your message that the learner can ask for a shorter or longer lesson.
 - The lesson's number and slug, `NNNN-<slug>`, the next free number in `lessons/`.
 
-## 2. Plan and research with the planner
+## 2. Plan and research
 
-Start the `lesson-planner` subagent, with a task message naming the objective's id and text, the requested minutes, and the plan's path, `drafts/NNNN-<slug>-plan.md`, and wait for its report before you go on.
-It splits the objective into sub-objectives, one per section, and each of those into the small pieces the section teaches; it chooses the pre-quiz questions; it researches the facts and the common misconceptions from high-trust sources and adds them to `RESOURCES.md`; and it writes a research report, a draft lesson plan and a word budget to the plan file.
+Plan the lesson before you write any of it, and write the plan to `drafts/NNNN-<slug>-plan.md`; the figure designer draws from this file.
+
+- **Split the objective.** Split its text into the sub-objectives a learner must reach to meet it (usually three to five for 30 minutes), each one section of the lesson with one topic, written as a learning goal that starts with a verb, and together covering every part of the objective.
+  Split each sub-objective into its small pieces, the single facts, terms, steps or decisions the section teaches, in the order the section teaches them, each after the pieces it depends on.
+  Order the sections so each builds on the ones before it, and note each section's prior knowledge and where it was taught.
+- **Research; never trust memory for a fact the lesson will teach.** Search the web for high-trust sources on exactly this objective (official documentation, textbooks, university course pages, the original authors), read the best few, and note the source behind each small piece.
+  For each section, find the misconceptions learners commonly have, from `NOTES.md` and the learning records first, then from your sources; for each, note what is right, what is wrong, why, a concrete case that shows the difference, and its source.
+  Add every source to `RESOURCES.md`, in the format in `references/RESOURCES-FORMAT.md`, without removing what is there.
+- **Plan the lesson:** the win, in one sentence tied to `MISSION.md`; the pre-quiz, one four-option question per section with the correct option and why each other option is wrong, different from the Check Yourself questions; for each section its title, learning goals, prior knowledge, small pieces in order, important steps, a concrete real-world worked example tied to the mission, the diagram that would help, its misconceptions, and one Check Yourself question with four to six options; and the main points.
+- **The word budget**, following `references/LESSONS.md`, split across the opening, the pre-quiz, each section and its parts, the main points, and Go further with the closing.
+
+Write the plan file as Markdown, in this order: `# Plan: <objective id> <objective text>` with the minutes and the word aim; `## Research report` (the facts per section with their sources, then the misconceptions); `## Lesson plan`; `## Word budget`.
 
 Then start the `lesson-figure-designer` subagent, with a task message naming the plan's path and the figures' path, `drafts/NNNN-<slug>-figures.html`, and wait for its report before you go on.
 It brainstorms the most helpful figures from the plan and draws them as inline SVG, some animated: a right-and-wrong figure for every misconception, and figures for each section's general idea, steps and worked example.
 
-Read the whole plan file and the whole figures file before you write.
-Do not redo its research: teach the facts and misconceptions its research report gives, with their sources, and search the web yourself only for a claim you need that the report does not back.
+Read the whole figures file before you write.
 
 ## 3. Write to the plan
 
@@ -89,19 +98,9 @@ Write directly, with no filler or flattery, in plain language, with headers and 
 
 Check the draft once against the list at the end of `references/LESSONS.md`, and fix anything that fails.
 
-## 6. Review with a fresh reader
+## 6. Finish
 
-Start the `lesson-reviewer` subagent, with a task message naming the draft's path, the objective's id and text, and the requested minutes, and wait for its report before you go on.
-Do not pass it your plan or your reasoning; it reads the draft the way the learner will.
-
-- **Revise** the draft to answer every finding, in all four of the report's sections; where you disagree with one, leave it as it is and say why in the loop's record (below). A factual correction that comes with a source gets checked against that source and fixed, and the source added to `RESOURCES.md`.
-- **One pass only**: revise once from this review and move on to step 7, with no second review of the revision, so the job stays well inside its time limit.
-
-Write a record of the pass to `review-records/NNNN-lesson.md`: what the reviewer found under each of the four sections, and what changed or why a finding was left unaddressed.
-
-## 7. Finish
-
-- Write `lessons/NNNN-<slug>.html` once, from the revised draft, exactly as `FORMATS.md` shows; never leave the lesson unwritten because a review is still outstanding.
+- Write `lessons/NNNN-<slug>.html` once, from the checked draft, exactly as `FORMATS.md` shows.
 - Write a cheat sheet in `cheatsheets/` when the lesson holds something worth looking up later, and note anything you learned about the learner in `NOTES.md`; `PREFERENCES.md` stays the learner's to edit.
 - Finish with a short message: the lesson's path, its sections in one line each, and that they can ask you anything about it or ask for a quiz on it with `/quiz`.
 

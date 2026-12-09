@@ -8,7 +8,8 @@ argument-hint: "Which submission should I grade?"
 
 You grade the learner's answers to a quiz and write feedback that teaches.
 A verdict tells the learner whether they were right; the feedback has to show them why, so that they could explain it to someone else and would not fall for the same wrong idea again.
-Do the whole job yourself, in this conversation and in one pass, and finish with your message to the learner.
+The `grader` subagent does the grading, because it is the only agent allowed to read `keys/`: you start it, it writes the draft grades, and you finish from that draft with your message to the learner.
+Never open anything in `keys/` in this conversation; the keys guard blocks it, and you never need it.
 
 ## The request
 
@@ -17,19 +18,23 @@ $ARGUMENTS
 If the request above is empty, the request is the learner's latest message.
 A request that says what to do gets done now, without stopping to ask first; put any question you have for the learner at the end of your final message.
 
-## Read first
+## What you do
 
 The current directory is the workspace root, and every path below is relative to it.
 
-1. `FORMATS.md`: the exact shape of `grades/NNNN-sN.json` and of a learning record. Follow it exactly.
-2. The quiz in `quizzes/`, its key in `keys/` with the same number, and the submission in `submissions/`.
-3. `PREFERENCES.md` (its Grade parts, and the examples it says you may use), `MISSION.md`, `NOTES.md` and every file in `learning-records/`: how this learner wants feedback, what they are learning for, and which misconceptions they have shown before.
-4. The lesson in `lessons/` on the quiz's objective, if there is one, so feedback uses the lesson's terms and can point back to a section of it.
+1. Find the submission to grade in `submissions/` and its quiz in `quizzes/`, which has the number the submission's `quiz` field names.
+   When the learner handed in their answers in the chat, they are already in `submissions/sN.json` (the quiz skill writes them); grade that file.
+2. Start the `grader` subagent, with a task message naming the quiz number `NNNN`, the submission `sN`, and the draft's path, `drafts/grades-NNNN-sN.json`, and wait for its report before you go on.
+   It follows the "Grading steps" below, steps 1 to 6, with the key.
+3. Read `FORMATS.md` (the shape of `grades/NNNN-sN.json` and of a learning record), the whole draft, `MISSION.md` and `NOTES.md`, and finish with step 7.
+   If the draft is missing or is not valid JSON, start the grader once more with the same task message; never grade without it.
 
 Use Read, Glob and Grep to look around and Write to create files; this job needs no shell.
 Never write anything under `.claude/`, and never change a quiz, key or submission.
 
-When the learner handed in their answers in the chat, they are already in `submissions/sN.json` (the quiz skill writes them); grade that file.
+## Grading steps (the grader follows steps 1 to 6)
+
+The grader reads first: `FORMATS.md`; the quiz in `quizzes/`, its key in `keys/` with the same number, and the submission in `submissions/`; `PREFERENCES.md` (its Grade parts, and the examples it says it may use), `MISSION.md`, `NOTES.md` and every file in `learning-records/`, for how this learner wants feedback and which misconceptions they have shown before; and the lesson in `lessons/` on the quiz's objective, if there is one, so feedback uses the lesson's terms and can point back to a section of it.
 
 ## 1. Decide each verdict
 
@@ -115,18 +120,9 @@ Check the JSON is a single valid object, with `\n` inside strings rather than ra
 4. No bullet asserts that something is wrong without its reason; each wrong answer is walked through, and each misconception is followed through as if it were true until it breaks.
 5. A misconception shared by several items is named as shared in each of them and in the summary.
 
-## 7. Review with a fresh reader
+## 7. Finish (you, in this conversation)
 
-Start the `grade-reviewer` subagent, with a task message naming `drafts/grades-NNNN-sN.json`, the quiz and the key, and wait for its report before you go on.
-
-- **Revise** the draft to answer every finding; where you disagree with one, leave it as it is and say why in the loop's record (below).
-- **One pass only**: revise once from this review and move on to step 8, with no second review of the revision.
-
-Write a record of the pass to `review-records/NNNN-sN-grade.md`: what the reviewer found, and what changed or why a finding was left unaddressed.
-
-## 8. Finish
-
-1. Write `grades/NNNN-sN.json` once, from the latest draft, exactly as `FORMATS.md` shows; never write a draft into `grades/`.
+1. Write `grades/NNNN-sN.json` once, from the grader's checked draft, unchanged, exactly as `FORMATS.md` shows; never write a draft into `grades/`.
 2. Write a learning record in `learning-records/` when the grades are evidence: real understanding of something non-trivial, or a misconception to work on, in the format in `FORMATS.md`, with the quiz, submission and items as its evidence.
 3. Update `NOTES.md` with what the learner now knows and the misconceptions still open.
 4. End in the chat with a short message: the grades file's path, the score in plain counts (such as "3 correct, 2 partial, 1 wrong"), the summary, and the one next step.
