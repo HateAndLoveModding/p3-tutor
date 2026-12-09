@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory</title>
+  <style>
+    :root {
+      --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4;
+      --accent: #9a4517; --accent-soft: #f7ede4; --ok: #2f6b3a; --ok-soft: #e7f2e9;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e; --accent: #eaa77a; --accent-soft: #2c231d; --ok: #9fd3a8; --ok-soft: #1c2a1f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.55; }
+    main { max-width: 38rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
+    .kicker { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.75rem 0 1.25rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    th { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    .box { background: var(--accent-soft); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1.25rem 0; }
+    .box.ok { background: var(--ok-soft); }
+    code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--rule); border-radius: 3px; padding: 0.1em 0.3em; }
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--muted); font-family: var(--sans); }
+    @media print { :root { --bg: #fff; --text: #000; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cheat sheet &middot; from Lesson 1</div>
+  <h1>Context and memory, at a glance</h1>
+
+  <h2>Token and window facts</h2>
+  <table>
+    <tr><th>Fact</th><th>Rule of thumb</th></tr>
+    <tr><td>Token vs. word</td><td>&asymp;0.75 words per token (English); never assume 1:1</td></tr>
+    <tr><td>What counts toward the window</td><td>system prompt + every message + tool results + tool defs + the output, <em>all in one call</em></td></tr>
+    <tr><td>Cost per call</td><td>the <em>whole</em> accumulated history is resent and billed every call &mdash; not just the newest piece</td></tr>
+    <tr><td>Overflow</td><td>input alone over the limit &rarr; request rejected; generation crossing the limit &rarr; answer cut short (current models)</td></tr>
+  </table>
+
+  <h2>Within one run vs. across sessions</h2>
+  <table>
+    <tr><th></th><th>Carries forward automatically?</th></tr>
+    <tr><td>One tool result &rarr; the next step, same run</td><td>Yes &mdash; appended to context each step</td></tr>
+    <tr><td>One session's context &rarr; the next session</td><td>No, never &mdash; a new session always starts empty</td></tr>
+  </table>
+  <div class="box">A bigger window never creates persistence. It only changes how much <em>one</em> session's context can hold; the next session still starts at zero tokens.</div>
+
+  <h2>Choosing retrieval vs. notes</h2>
+  <table>
+    <tr><th>Use retrieval when&hellip;</th><th>Use notes/a record store when&hellip;</th></tr>
+    <tr><td>The source is large and rarely changes (a manual)</td><td>The fact is small and structured (a training record, a booking)</td></tr>
+    <tr><td>Questions about it are unpredictable</td><td>The fact is needed at the very start of many future sessions</td></tr>
+    <tr><td>Mechanism: chunk &rarr; embed &rarr; store &rarr; similarity search &rarr; return top chunk(s) only</td><td>Mechanism: write the fact when confirmed &rarr; read it back at session start, no search</td></tr>
+  </table>
+  <div class="box ok">Retrieval is not exhaustive: a fact split across a chunk boundary, or phrased very differently from the question, can come back "not found" even though the source covers it.</div>
+
+  <footer>From <a href="../lessons/0001-context-and-memory.html">Lesson 1: Context and memory</a>. Objective O3.</footer>
+</main>
+</body>
+</html>

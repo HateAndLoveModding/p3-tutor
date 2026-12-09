@@ -1,0 +1,77 @@
+{
+  "is_error": false,
+  "duration_api_ms": 1666224,
+  "num_turns": 37,
+  "stop_reason": "end_turn",
+  "session_id": "3c9dc67e-82ee-4647-8794-b0325016bc55",
+  "total_cost_usd": 5.71500495,
+  "usage": {
+    "input_tokens": 40,
+    "cache_creation_input_tokens": 166779,
+    "cache_read_input_tokens": 2154711,
+    "output_tokens": 51724,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 166779,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 513,
+        "cache_read_input_tokens": 168168,
+        "cache_creation_input_tokens": 3493,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3493
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 96,
+      "outputTokens": 160976,
+      "cacheReadInputTokens": 3335619,
+      "cacheCreationInputTokens": 445598,
+      "webSearchRequests": 0,
+      "costUSD": 5.46185895,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    },
+    "claude-haiku-4-5-20251001": {
+      "inputTokens": 147386,
+      "outputTokens": 5152,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 8,
+      "costUSD": 0.253146,
+      "contextWindow": 200000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "claude-haiku-4-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The lesson is finished and written to `lessons/0001-context-and-memory.html`.\n\n**Lesson 1: Context and memory: what your agent keeps, and what it loses** (objective O3, ~30 min)\n\n- **Pre-quiz** — one question per section, so you can skim what you already know.\n- **Section 1: The context window** — tokens vs. words, what counts toward the window on a given call, and why cost and latency grow as a run goes on.\n- **Section 2: What persists between steps vs. between sessions** — what the agent loop carries forward automatically within a run, and why nothing survives into a new session unless it's deliberately written to storage and read back.\n- **Section 3: Retrieval and notes as memory** — how retrieval (chunk, embed, search) pulls the right page out of a long manual, how notes/records carry small durable facts like a training status across sessions, and when to use each.\n- **Main points**, then **Go further** with four sources (Claude's context-windows docs, Anthropic's context-engineering guide, OpenAI on tokens, Databricks on RAG).\n\nAlong the way: a review pass caught and fixed a fabricated quote, a date that didn't match its stated weekday, an un-linked prior-knowledge citation, and one filler sentence — all logged in `review-records/0001-lesson.md`. A cheat sheet is at `cheatsheets/0001-context-and-memory.html` for the token/window facts and the retrieval-vs-notes decision table.\n\nAsk me anything about it, or ask for a quiz on it with `/quiz`.",
+  "ttft_ms": 2443,
+  "ttft_stream_ms": 1399,
+  "time_to_request_ms": 86,
+  "type": "result",
+  "duration_ms": 1635169,
+  "uuid": "675988be-430b-4857-9478-4e285c9a98da"
+}

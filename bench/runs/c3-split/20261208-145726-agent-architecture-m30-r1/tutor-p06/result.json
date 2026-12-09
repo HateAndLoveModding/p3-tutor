@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 47544,
+  "num_turns": 4,
+  "stop_reason": "end_turn",
+  "session_id": "d7ac13be-d230-4f78-b004-903d94fa0d17",
+  "total_cost_usd": 0.2832462,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 33032,
+    "cache_read_input_tokens": 107734,
+    "output_tokens": 3514,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 33032,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 932,
+        "cache_read_input_tokens": 36405,
+        "cache_creation_input_tokens": 2259,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2259
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 8,
+      "outputTokens": 3514,
+      "cacheReadInputTokens": 107734,
+      "cacheCreationInputTokens": 33032,
+      "webSearchRequests": 0,
+      "costUSD": 0.2832462,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## What this replaces\n\nLast time, the agent-loop explanation covered tool calling as one step in the loop (\"the model asks for an action, it's carried out, the result comes back\"). That's the *what*. What's probably still fuzzy is the *who does what*: what the model actually produces, and who actually performs the action. This analogy replaces that part.\n\n## An everyday analogy: ordering through a waiter\n\nImagine you're at a restaurant, and you can't enter the kitchen at all — you can only talk to a waiter.\n\n- You don't cook. You tell the waiter exactly what you want, using the menu's wording: \"Burger, no onions, medium rare.\" That's a precise, structured request — not vague (\"I'm hungry\"), but not you doing the cooking either.\n- The waiter doesn't cook either. They carry your exact request to the kitchen, which actually makes the food.\n- The kitchen hands the finished plate back to the waiter, who brings it to your table and tells you what's on it.\n- Now you decide what's next: eat it, send it back, or order dessert.\n\n**How it maps:** You are the model. The menu item + specifics (\"Burger, no onions\") is a tool call — a name plus arguments. The waiter is the program running the agent loop: it takes your request, hands it to the real system (the kitchen), and brings back a description of the result. The model never touches the kitchen directly — it only ever gets the waiter's report, as text, and reacts to that.\n\n**Where it breaks down:** at a restaurant, you also *physically eat* the food — you have direct access to the real thing. The model never does. Even after the \"burger\" is served, all the model has is the waiter's written description (\"burger delivered\"). It can never peek into the kitchen itself; its entire view of the world is whatever text comes back from the tool call.\n\n## In your project\n\nFor the makerspace assistant checking \"Is the laser cutter free Friday?\":\n\n- The model writes a structured request — something like `check_calendar(equipment=\"laser cutter\", day=\"Friday\")` — it does not query the calendar itself.\n- Your program (the waiter) takes that, actually hits the real booking system (the kitchen), and gets back real data.\n- Your program turns that into text and hands it to the model (the waiter's report): \"Friday 1-5pm is open.\"\n- The model reads *that text* and decides what to say to the student, or whether to call another tool next.\n\n## Your turn\n\nSay the model wants to *book* the laser cutter for a student, not just check it. Walk through it the same way: what does the model write down, who actually makes the booking happen, and what does the model get back afterward? What would go wrong if the model tried to skip the waiter and \"book\" it by just writing \"Booked!\" in its answer?",
+  "ttft_ms": 2196,
+  "ttft_stream_ms": 1403,
+  "time_to_request_ms": 96,
+  "type": "result",
+  "duration_ms": 47770,
+  "uuid": "26dba9c6-df66-4392-8713-7a06e0548ba9"
+}

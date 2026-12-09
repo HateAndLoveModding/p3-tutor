@@ -1,0 +1,43 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (d) is correct — an agent is a loop: the model picks an action, the program runs it, and the result comes back to the model, repeating until it stops. That repeating cycle is what separates an agent from a single call.\n- (a) is wrong because a longer, more detailed prompt only changes what one call is told to do; it does not create the action-result cycle that makes something an agent — this is misconception M1, mistaking better instructions for the agent structure itself.\n- (b) is wrong because automatic memory of every past conversation is not what defines an agent either — that's misconception M3. Memory, when an assistant has it, is a separate thing the program chooses to save and hand back; it isn't built in and isn't the loop.\n- (c) is wrong because a bigger context window lets a single call hold more, but holding more in one call still is not a loop of actions and results."
+    },
+    {
+      "id": "q2",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- You chose (a): wrong, this is misconception M4 — the model never opens the booking system or reads data itself. Suppose that belief were true: for the model to actually open the booking system, it would need real network access and login credentials of its own, and what came out of it would be raw calendar data, not a sentence naming a tool and its arguments. That isn't what happens — what the model produces is a request to call check_calendar, which is handed to the program to carry out. All the model can do is produce text requesting an action; the program is the one that actually touches the calendar.\n- Right: (c) is correct — the model's output is a structured request naming check_calendar with the arguments machine='laser cutter' and date='tomorrow'. The program reads that request and is the one that runs the real check.\n- (b) is wrong because it's the model, not the program, that decides a tool is needed — the program doesn't scan the question for topic keywords; it just carries out whatever request the model emits.\n- (d) is wrong for the same reason as (a) (M4): the model has never seen check_calendar's Python code and could not run it even if it wanted to; it only knows the tool's name, description and parameters.\n- Think of it like phoning a restaurant to order food: you (the model) say what you want and to whom; the kitchen (the program) is the one that actually cooks and plates it. You never walk into the kitchen yourself."
+    },
+    {
+      "id": "q3",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (b) is correct — the loop is repeating the same edit and the same failing test with no new information, so running it longer adds nothing; a step limit ends the loop and hands the problem to a person who can look at it fresh.\n- (c) is wrong because it is exactly the gap being tested, misconception M6: nothing about the situation changes between step 39 and step 41 — the agent has no new information or feedback, so there is no reason more steps alone would produce a different result. If a person kept retrying the identical fix forty more times without any new information, they wouldn't suddenly succeed either.\n- (a) is wrong because the problem already isn't a context-window problem — all 40 steps already fit — so a larger window doesn't address the repetition.\n- (d) is wrong because an instruction to 'try harder' isn't a mechanism; it doesn't give the model new information or stop the loop, it is just more text inside the same unchanging cycle."
+    },
+    {
+      "id": "q4",
+      "verdict": "wrong",
+      "misconception": "M4",
+      "feedback": "- Wrong: the answer is 4, and your answer of 1 (with the reasoning that the model 'runs the 3 tools itself and answers' in one call) shows misconception M4 — the same one as in q2.\n- Why: each model call ends in exactly one thing — either a request for one tool, or the final answer. Here there are three tool requests (check_calendar, search_manuals, check_training_record) plus the final answer, so that's 3 + 1 = 4 separate calls to the model.\n- Where your reasoning went off: you pictured the model calling all three tools from inside a single turn, as if it had hands to run them with. It doesn't — the program runs each tool one at a time and sends each result back as a new input, and the model has to be called again on each of those inputs before it can move to the next step or answer. Three tool results coming back means three extra calls on top of the first.\n- This is the same misconception as q2: there you picked the option where the model reads the calendar itself; here you have it running three tools itself. Fixing M4 in one place should fix it in both."
+    },
+    {
+      "id": "q5",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: 'it sends it back to the model' is correct as far as it goes — the tool's result does go back to the model, not to the user and not nowhere.\n- Missing: the response doesn't say that the program puts that result into the model's next input and calls the model again, and it doesn't say why that matters.\n- Why: the point of sending the result back is so the model can actually use it — to decide the next action (another tool call) or to write the final answer. Without a new model call that includes the result, the model would never see what the tool found, and the loop would just stall with the question unanswered. Picture handing a waiter your order and then the waiter never telling the kitchen what you asked for — nothing moves forward until that information is passed on and acted on."
+    },
+    {
+      "id": "q6",
+      "verdict": "partial",
+      "misconception": "M3",
+      "feedback": "- Right: you've got the real mechanism — the model is given a list of tool descriptions (name and what it does) and picks whichever one matches the request. That's exactly how it works, since the model has never seen a tool's code.\n- Wrong: the added claim that it 'remembers on its own which tool it picked for questions like that in earlier sessions' is not correct — this is misconception M3, the same one behind option (b) in q1 (automatic memory of every earlier conversation), which you correctly rejected there but which has crept back in here.\n- Why: a model call only has what's in its current input — the request plus whatever the program puts in front of it. It does not automatically retain anything from a previous, separate session. If the assistant seems to 'remember' a past pick, that's because the program deliberately saved something and fed it back in this time, not because the model recalled it itself. For the makerspace assistant, reusing a past choice would mean deliberately logging which tool handled similar questions and handing that back in context next time — that's a memory design decision, not something tool-picking does for free."
+    }
+  ],
+  "summary": "You have the core loop solid: q1 and q3 show you can tell what makes something an agent and why a stopping condition matters, not more steps or a longer prompt. One misconception is pulling down two items: M4, the belief that the model runs tools itself, cost you q2 (picking that it reads the calendar on its own) and q4 (counting only 1 model call because you had it running all three tools inside one turn) — fixing it in one place should fix both. A second, related belief, M3 (automatic memory across sessions), showed up as an added wrong claim in q6 even though you correctly rejected it as an option in q1 — it's not gone, just not yet strong enough to make you pick a wrong MCQ answer. q5 was half right: you know the result goes back to the model, but not yet why that matters (so the model can act on it or answer). Next step: re-trace the laser-cutter example from q4 on paper, writing each model call as its own numbered box with only one input and one output (a tool request or a final answer) — seeing each call physically separated from the tool runs is the fastest way to dislodge M4."
+}

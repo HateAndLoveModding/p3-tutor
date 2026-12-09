@@ -1,0 +1,65 @@
+{
+  "is_error": false,
+  "duration_api_ms": 41218,
+  "num_turns": 8,
+  "stop_reason": "end_turn",
+  "session_id": "bc0a06e9-6ebb-4194-8501-c0323c086fa7",
+  "total_cost_usd": 0.28789290000000006,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 33298,
+    "cache_read_input_tokens": 146983,
+    "output_tokens": 2932,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 33298,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 501,
+        "cache_read_input_tokens": 38016,
+        "cache_creation_input_tokens": 872,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 872
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 10,
+      "outputTokens": 2932,
+      "cacheReadInputTokens": 146983,
+      "cacheCreationInputTokens": 33298,
+      "webSearchRequests": 0,
+      "costUSD": 0.28789290000000006,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## Right\n\n- You're noticing something real: within a single conversation, a model does seem to \"know\" what was said three messages ago. That part of your intuition isn't crazy.\n\n## Wrong\n\n- **\"Language models remember earlier conversations on their own\"** — wrong. A model call is stateless: it has no storage of its own between calls. What looks like \"remembering\" inside one conversation is actually the app resending the whole conversation so far as text, every single time, so it's back in training+given-text territory, not memory. This is exactly the idea in learning record 0001: the model only knows what it learned in training plus what's in the text it's given right now.\n- **\"My makerspace assistant will automatically remember what each student told it last week\"** — wrong, and it follows from the first mistake. Nothing is automatic. If nobody writes code to save something after last week's conversation ends, and nobody writes code to pull that something back out and paste it into this week's prompt, the model has literally never seen it. \"Remembering across sessions\" is a feature your team has to build, not a property the model ships with.\n\n## Where to look\n\n- Learning record 0001 (\"A language model turns the text it is given into more text\") — the line about the model's knowledge being training data plus whatever is in the given text is the floor this whole question sits on.\n\n## Your turn\n\nGiven that a model only ever sees what's sitting in its context window at call time: if a student talks to the assistant on Monday, and comes back on Friday, what has to happen in between — concretely, as a sequence of steps — for Friday's prompt to contain anything about Monday's conversation?",
+  "ttft_ms": 3445,
+  "ttft_stream_ms": 1663,
+  "time_to_request_ms": 110,
+  "type": "result",
+  "duration_ms": 41436,
+  "uuid": "cc564f82-3927-49c5-92ba-05830edd78d8"
+}

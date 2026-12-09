@@ -1,0 +1,80 @@
+{
+  "is_error": false,
+  "duration_api_ms": 72305,
+  "num_turns": 9,
+  "stop_reason": "end_turn",
+  "session_id": "5869d5bf-5488-4ce2-82c9-2f00cd43b71d",
+  "total_cost_usd": 0.3659799,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 36087,
+    "cache_read_input_tokens": 225453,
+    "output_tokens": 5452,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36087,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 610,
+        "cache_read_input_tokens": 41051,
+        "cache_creation_input_tokens": 666,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 666
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 14,
+      "outputTokens": 5452,
+      "cacheReadInputTokens": 225453,
+      "cacheCreationInputTokens": 36087,
+      "webSearchRequests": 0,
+      "costUSD": 0.3659799,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Ej6ic8pvNWKgSu4ug3ft66",
+      "tool_input": {
+        "command": "ls learning-records/ 2>/dev/null && echo \"---\" && for f in learning-records/*; do echo \"== $f ==\"; cat \"$f\"; done 2>/dev/null"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01C8qCtxi89w4uX19ti2aBzh",
+      "tool_input": {
+        "command": "ls learning-records/; echo \"---\"; for f in learning-records/*.md learning-records/*.json; do [ -f \"$f\" ] && echo \"== $f ==\" && cat \"$f\"; done; echo \"---lessons---\"; ls lessons/ 2>/dev/null"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "## The premise\n\n\"More agents always gives better results\" — that's the part to flag before anything else: it isn't true, and it's worth catching now because it runs straight into your budget constraint and the \"when does splitting pay off\" question your mission actually asks you to be able to answer.\n\n## Why it doesn't hold\n\n- **Cost:** you already know an agent is a model called in a loop, and every step of that loop is a separate paid model call (that's what you traced in the laser-cutter example, learning record 0002). Each extra agent is another loop running, so five vs. ten isn't a free choice — it's roughly double the model calls for the same request, against a sponsor budget you said is small.\n- **Coordination overhead:** agents that split work still have to hand results to each other. Whatever one agent figures out has to be explicitly passed to the next — and anything not passed along is invisible to it. More agents means more handoffs, and each handoff is a place where something can get lost or need re-explaining, not a place where quality goes up for free.\n\nSo more agents can just mean more cost and more places for the request to break, with no guarantee the answer gets better.\n\n## So is it five or ten?\n\nNeither — that's the wrong question to be asking yet. The number of agents should come out of how many genuinely independent jobs the assistant has, not a target picked in advance. What this leaves out — the full criteria for *when* splitting is worth the overhead (e.g. does one subtask need its own separate context, can subtasks run in parallel) — is real multi-agent-systems material you haven't hit yet; it comes after context and memory in your mission path.\n\n## Your turn\n\nList the distinct jobs your assistant does — answering from the manuals, checking the calendar, booking equipment. For each pair of those, ask: does one need to see everything the other saw, or just its final result? What does your answer suggest about whether they need to be separate agents versus tools or steps inside one agent?",
+  "ttft_ms": 1999,
+  "ttft_stream_ms": 1404,
+  "time_to_request_ms": 137,
+  "type": "result",
+  "duration_ms": 72517,
+  "uuid": "38a85572-cf1f-411b-920c-934aa0588b37"
+}

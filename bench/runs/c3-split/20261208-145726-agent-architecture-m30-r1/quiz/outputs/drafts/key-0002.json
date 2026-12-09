@@ -1,0 +1,55 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "Whether the model itself decides which action to take next and in what order, or whether that path is fixed in the code ahead of time.",
+      "accepted": [
+        "Who decides the next step: the model, or the code written in advance.",
+        "Does the LLM choose the next action, or is the sequence of actions already fixed in code? That's what separates an agent from a workflow, not the number of tools or model calls involved."
+      ],
+      "rationale": "The defining question is who owns control flow: if the model picks the next action at runtime, it's an agent; if the code's logic fixes the path ahead of time, it's a workflow, regardless of how many tools or model calls are involved. A common wrong answer counts tools or model calls ('it uses three tools / calls the model three times, so it's an agent'), which shows the misconception that tool use or LLM involvement itself makes something an agent (M7) - a workflow step like routing can also call the model or a tool without the model owning the path. An answer that only says 'it depends on how complex the task is' without naming who decides the next step is partial."
+    },
+    {
+      "id": "q2",
+      "answer": "Workflow, because the code's fixed if/else rule - not the model - decides which step runs next and in what order, every time.",
+      "accepted": [
+        "Workflow: control flow is predetermined in code (the if/else rule), so the model never chooses the next step.",
+        "It's a workflow since the sequence of calls is hard-coded and the model is never asked to pick what happens next."
+      ],
+      "rationale": "The same three calls, in the same order, run for every request because the code's if/else rule picks the next step, not the model - that is exactly the hallmark of a workflow, control flow fixed ahead of time in code. Answering 'agent' because it still uses the model or multiple tools shows the misconception that tool or model use defines an agent (M7). Answering 'workflow' but giving the reason as 'it's simple' or 'it barely uses AI', without naming who decides the next step, is partial: the right label with the wrong or missing reason."
+    },
+    {
+      "id": "q3",
+      "answer": "a",
+      "rationale": "Two different students get two different sequences of calls because the model itself picks what to do next from the conversation so far; no code is deciding that path ahead of time, which is precisely what makes a system an agent: the model, not the code, owns control flow.\n\nWrong options: (b, M7) tempting because this piece does call several different tools, so it's natural to think 'more tools, more autonomy' - but a workflow step (routing or parallelization) can also call several different tools chosen by a different piece of code, so counting tools never tells you who picked them. (c, M8) tempting because the exact order genuinely isn't predictable in advance, and 'agent' gets described informally as 'the unpredictable one' - but unpredictability is a side effect of the model choosing at runtime, not the definition itself; code could still own the choice while producing a varied-looking order (for instance, shuffling two independent lookups), so unpredictability alone doesn't prove it's an agent. (d, M1) tempting because a longer, more detailed system prompt does make the model better at picking actions, so it feels connected to 'being an agent' - but prompt length changes how well a single call performs, not whether that call or the code owns the choice of what happens next. (e, M9) tempting because more capable models are often paired with agentic pieces in practice - but swapping in a stronger or pricier model doesn't change who decides the next action; the same if/else-driven workflow could run on the most expensive model available and still be a workflow. (f, M10) tempting because agent frameworks and SDKs are marketed specifically for building agents, so it's easy to assume the tool determines the category - but a framework is just code, and it's possible to hand-write a loop where the model chooses the next action, or to use an 'agent SDK' for a piece that only ever exposes one fixed call path, so the label still depends on who owns control flow, not which library wrote it."
+    },
+    {
+      "id": "q4",
+      "answer": "Workflow, because the check and its three possible outcomes are completely fixed and well-defined every time, so an agent's flexibility buys nothing while its extra tokens and latency are a real cost at this high call volume on a small budget.",
+      "accepted": [
+        "Workflow: the task never varies (same check, same three fixed messages), and running it as an agent would just add cost and latency hundreds of times a day for no benefit.",
+        "Fixed workflow, since there is nothing here that needs the model to decide anything at runtime, and the volume makes the token cost of an agent add up fast."
+      ],
+      "rationale": "A fixed workflow is the better choice whenever the steps and outcomes are well-defined in advance; here every request gets the same check and one of three fixed messages, so there is no decision for an agent's flexibility to improve, and at several hundred runs a day on a small budget the extra tokens, latency and unpredictability of an agent are pure downside. Answering 'agent' with a reason like 'agents are smarter and handle edge cases better' shows the misconception that agents are a generally-better default regardless of whether the task needs that flexibility (M11). An answer of 'workflow' that names only the budget/volume reason, or only the fixed-steps reason, without both, is partial - the piece needs the fixed-steps reason to justify the label and the volume/budget reason to justify why it matters here."
+    },
+    {
+      "id": "q5",
+      "answer": "Agent, because the right steps depend on the open-ended content of the student's own description and can't be listed in advance, so the model needs to decide case by case what to check or ask next.",
+      "accepted": [
+        "Agent: the sequence of actions can't be fixed ahead of time since it depends on what the student says, so the model has to choose the next step itself.",
+        "This should be an agent, because a fixed set of if/else branches can't cover every way a student might describe the problem, and sometimes a clarifying question is needed before the next step is even known."
+      ],
+      "rationale": "The complaint can be almost anything, in the student's own words, and sometimes a clarifying question is needed before the assistant even knows which manual section is relevant - the right sequence of steps can't be listed in advance because it depends on that open-ended input, which is exactly when a fixed workflow runs out of branches and the model's own judgment is needed at each step. Answering 'workflow' with a reason like 'you could just write enough if/else rules to cover every complaint' shows the misconception that any open-ended task can be reduced to enough fixed branches, when the actual range of free-form descriptions can't be enumerated in advance (M12). An answer of 'agent' that only says 'it's complicated' without naming that the steps depend on open-ended input is partial."
+    },
+    {
+      "id": "q6",
+      "answer": "Your teammate is right: the retry is itself a single, fully specifiable rule (if the training check fails, wait and retry once) that can be written as one more fixed branch in the code, so it doesn't need the model's open-ended judgment and doesn't justify replacing the whole step with an agent.",
+      "accepted": [
+        "Right - the retry is just another well-defined if/else branch, not a case that needs the model to decide anything, so adding it to the workflow is enough.",
+        "Correct, because one known, specifiable exception doesn't make the task open-ended; you can code the retry rule directly instead of paying for an agent."
+      ],
+      "rationale": "A known exception only calls for an agent when handling it requires judgment that can't be written as a rule in advance; here the exception ('if this check fails, wait and retry once') is itself completely specifiable, so it is just one more fixed branch, not evidence that the step needs a model's open-ended choice at runtime. Saying the teammate is wrong, or that the step should become an agent because 'edge cases need agents' or 'agents handle edge cases better', shows the misconception that agents are a generally-better default for any exception, regardless of whether that exception itself needs the model's judgment (M11). An answer that agrees the teammate is right but only says 'workflows are cheaper', without noting that this particular exception is itself fully specifiable, is partial - the right verdict with an incomplete reason."
+    }
+  ]
+}

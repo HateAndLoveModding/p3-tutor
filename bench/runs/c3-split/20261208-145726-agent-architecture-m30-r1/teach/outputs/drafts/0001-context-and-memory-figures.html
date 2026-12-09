@@ -1,0 +1,439 @@
+<!-- Figure 1 | Section 1, General idea | why: a fixed-size bar filling with stacked pieces shows what "counts toward the window" better than a list -->
+<figure>
+  <svg viewBox="0 0 640 240" role="img" aria-labelledby="f1-title">
+    <title id="f1-title">The context window is a fixed-size bar that fills with every piece sent on a call</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #f1-sweep { animation: f1-move 6s linear infinite; }
+      }
+      @keyframes f1-move { 0% { transform: translateX(0px); } 100% { transform: translateX(560px); } }
+    </style>
+    <text x="320" y="22" text-anchor="middle" font-size="20" fill="currentColor">Context window: fixed maximum tokens</text>
+    <rect x="20" y="48" width="600" height="68" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="560" y="48" width="60" height="68" fill="var(--warn-soft)"/>
+    <line x1="560" y1="38" x2="560" y2="124" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="560" y="30" text-anchor="middle" font-size="18" fill="var(--warn)">window limit</text>
+    <rect x="24" y="52" width="70" height="60" fill="var(--muted)"/>
+    <rect x="96" y="52" width="22" height="60" fill="var(--muted)" opacity="0.7"/>
+    <rect x="120" y="52" width="110" height="60" fill="var(--accent)"/>
+    <rect x="232" y="52" width="150" height="60" fill="var(--accent)" opacity="0.65"/>
+    <circle id="f1-sweep" cx="30" cy="82" r="7" fill="currentColor"/>
+    <text x="586" y="100" text-anchor="middle" font-size="18" fill="var(--warn)">overflow</text>
+    <g font-size="18" fill="currentColor">
+      <rect x="20" y="150" width="18" height="18" fill="var(--muted)"/>
+      <text x="44" y="165">system prompt</text>
+      <rect x="260" y="150" width="18" height="18" fill="var(--muted)" opacity="0.7"/>
+      <text x="284" y="165">question</text>
+      <rect x="20" y="182" width="18" height="18" fill="var(--accent)"/>
+      <text x="44" y="197">tool result 1</text>
+      <rect x="260" y="182" width="18" height="18" fill="var(--accent)" opacity="0.65"/>
+      <text x="284" y="197">tool result 2</text>
+    </g>
+    <text x="320" y="228" text-anchor="middle" font-size="18" fill="var(--muted)">the moving dot stands for one call reading across the whole bar, not just the newest piece</text>
+  </svg>
+  <figcaption>Figure 1. The system prompt, the question, and each tool result stack up inside one fixed-size window; the dashed line marks the limit and the shaded strip past it is what overflow looks like. Notice all four pieces sit inside the same call's input, not only the newest one.</figcaption>
+</figure>
+
+<!-- Figure 2 | Section 1, Worked example | why: comparing the real call-4 input to the "whole manual pasted" alternative shows why a chunk, not the whole document, keeps a call small -->
+<figure>
+  <svg viewBox="0 0 640 320" role="img" aria-labelledby="f2-title">
+    <title id="f2-title">Call 4's real input next to what it would look like if search_manuals returned the whole manual section</title>
+    <text x="20" y="22" font-size="18" fill="currentColor">Call 4's actual input (makerspace assistant)</text>
+    <rect x="20" y="34" width="600" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="24" y="38" width="60" height="42" fill="var(--muted)"/>
+    <rect x="86" y="38" width="10" height="42" fill="var(--muted)" opacity="0.7"/>
+    <rect x="98" y="38" width="90" height="42" fill="var(--accent)" opacity="0.55"/>
+    <rect x="190" y="38" width="140" height="42" fill="var(--accent)"/>
+    <rect x="332" y="38" width="90" height="42" fill="var(--accent)" opacity="0.55"/>
+    <g font-size="18" fill="currentColor">
+      <text x="20" y="104">system prompt ~300 tok</text>
+      <text x="20" y="128">question ~20 tok</text>
+      <text x="20" y="152">check_calendar result &#8212; a few hundred tok</text>
+      <text x="20" y="176">search_manuals chunk ~670 tok</text>
+      <text x="20" y="200">check_training_record result &#8212; a few hundred tok</text>
+    </g>
+    <text x="20" y="234" font-size="18" fill="currentColor">If search_manuals returned the whole 6,000-word section instead</text>
+    <rect x="20" y="246" width="600" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="24" y="250" width="90" height="42" fill="var(--muted)"/>
+    <rect x="114" y="250" width="480" height="42" fill="var(--warn)" opacity="0.75"/>
+    <line x1="606" y1="240" x2="606" y2="302" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="120" y="274" font-size="18" fill="currentColor">whole manual section ~8,000 tok</text>
+    <text x="606" y="314" text-anchor="end" font-size="18" fill="var(--warn)">near a small model's window</text>
+  </svg>
+  <figcaption>Figure 2. The top bar is what call 4 really carries: five small, named pieces. The bottom bar shows what one call would look like if search_manuals handed back the whole manual section instead of one chunk &#8212; a single call that already crowds a smaller model's window, which is exactly why Section 3's retrieval step returns a chunk, not the whole document.</figcaption>
+</figure>
+
+<!-- Figure 3 | Section 1, Common Mix-Ups: "a token is basically a word" | right and wrong | why: the misconception is a counting error, best shown as two counts side by side -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f3-title">
+    <title id="f3-title">A word count is not a token count: right and wrong ways to estimate a manual chunk's cost</title>
+    <rect x="20" y="50" width="280" height="170" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="50" width="280" height="170" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="76" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="76" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="160" y="110">Manual chunk: 6,000 words</text>
+      <text x="160" y="140">Assumed: 6,000 tokens</text>
+      <text x="160" y="170">(treats 1 word as 1 token)</text>
+      <text x="160" y="200">budget looks fine &#8212; it isn't</text>
+      <text x="480" y="110">Manual chunk: 6,000 words</text>
+      <text x="480" y="140">Actual: &#8776;8,000 tokens</text>
+      <text x="480" y="170">(&#8776;0.75 words per token)</text>
+      <text x="480" y="200">budget needs 2,000 more tokens</text>
+    </g>
+    <text x="320" y="244" text-anchor="middle" font-size="18" fill="currentColor">Difference: about 2,000 tokens undercounted &#8212; enough to blow a tight budget</text>
+  </svg>
+  <figcaption>Figure 3. The misconception: treating word count as token count. A 6,000-word chunk is not an 6,000-token chunk; at roughly 0.75 words per token it costs about 8,000 tokens, the detail that makes the word-count estimate run short.</figcaption>
+</figure>
+
+<!-- Figure 4 | Section 1, Common Mix-Ups: "only the newest piece is billed each call" | right and wrong | why: the misconception is about what is billed, best shown as which segments light up at call 4 -->
+<figure>
+  <svg viewBox="0 0 640 280" role="img" aria-labelledby="f4-title">
+    <title id="f4-title">At call 4, is only the newest tool result billed, or is everything resent and billed?</title>
+    <rect x="20" y="50" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="50" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="74" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="74" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="160" y="94">"only what's new this step"</text>
+      <text x="480" y="94">"the whole history, every step"</text>
+    </g>
+    <rect x="40" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+    <rect x="104" y="106" width="30" height="18" fill="var(--muted)" opacity="0.25"/>
+    <rect x="138" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+    <rect x="202" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+    <rect x="40" y="132" width="222" height="18" fill="var(--accent)"/>
+    <text x="160" y="160" text-anchor="middle" font-size="16" fill="currentColor">4 earlier pieces assumed free</text>
+    <text x="160" y="182" text-anchor="middle" font-size="16" fill="currentColor">only check_training_record billed</text>
+    <text x="160" y="212" text-anchor="middle" font-size="16" fill="var(--warn)">undercounts the real cost</text>
+    <rect x="360" y="106" width="60" height="18" fill="var(--muted)"/>
+    <rect x="424" y="106" width="30" height="18" fill="var(--muted)" opacity="0.7"/>
+    <rect x="458" y="106" width="60" height="18" fill="var(--accent)" opacity="0.6"/>
+    <rect x="522" y="106" width="60" height="18" fill="var(--accent)"/>
+    <text x="480" y="160" text-anchor="middle" font-size="16" fill="currentColor">prompt + question + both earlier</text>
+    <text x="480" y="182" text-anchor="middle" font-size="16" fill="currentColor">results + new result, all billed</text>
+    <text x="480" y="212" text-anchor="middle" font-size="16" fill="var(--ok)">matches the real bill</text>
+  </svg>
+  <figcaption>Figure 4. By the assistant's 4th call &#8212; after check_calendar, search_manuals, and check_training_record &#8212; the bill is not just the newest tool result. Every earlier piece is resent and billed again too; that is the one detail the wrong picture leaves out.</figcaption>
+</figure>
+
+<!-- Figure 5 | Section 2, General idea | why: contrasting a growing bar within one run against a blocked connection between sessions shows the "automatic within, never across" rule at a glance -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f5-title">
+    <title id="f5-title">Within one run context accumulates automatically; across sessions it does not carry over by default</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #f5-sweep { animation: f5-move 5s linear infinite; }
+      }
+      @keyframes f5-move { 0% { transform: translateX(0px); } 100% { transform: translateX(230px); } }
+    </style>
+    <text x="150" y="26" text-anchor="middle" font-size="20" fill="currentColor">Within one run</text>
+    <rect x="20" y="40" width="260" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="24" y="44" width="70" height="42" fill="var(--accent)" opacity="0.5"/>
+    <rect x="98" y="44" width="70" height="42" fill="var(--accent)" opacity="0.7"/>
+    <rect x="172" y="44" width="70" height="42" fill="var(--accent)"/>
+    <circle id="f5-sweep" cx="30" cy="65" r="7" fill="currentColor"/>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="59" y="108">step 1</text>
+      <text x="133" y="108">step 2</text>
+      <text x="207" y="108">step 3</text>
+    </g>
+    <text x="150" y="136" text-anchor="middle" font-size="18" fill="currentColor">each step's result is appended automatically</text>
+
+    <text x="470" y="26" text-anchor="middle" font-size="20" fill="currentColor">Across sessions</text>
+    <rect x="340" y="40" width="130" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="344" y="44" width="38" height="42" fill="var(--accent)" opacity="0.5"/>
+    <rect x="384" y="44" width="38" height="42" fill="var(--accent)" opacity="0.7"/>
+    <rect x="424" y="44" width="38" height="42" fill="var(--accent)"/>
+    <text x="405" y="108" text-anchor="middle" font-size="16" fill="currentColor">Session A ends, full</text>
+    <line x1="490" y1="40" x2="490" y2="90" stroke="var(--warn)" stroke-width="3"/>
+    <line x1="480" y1="50" x2="500" y2="80" stroke="var(--warn)" stroke-width="3"/>
+    <line x1="500" y1="50" x2="480" y2="80" stroke="var(--warn)" stroke-width="3"/>
+    <rect x="510" y="40" width="110" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="565" y="108" text-anchor="middle" font-size="16" fill="currentColor">Session B starts empty</text>
+    <text x="470" y="140" text-anchor="middle" font-size="18" fill="var(--warn)">no automatic connection, no matter the gap</text>
+  </svg>
+  <figcaption>Figure 5. Left: within one run, each step's tool result is appended automatically &#8212; the moving dot marks that carry-forward. Right: when the session ends, that full context is blocked from crossing (the crossed-out line); the next session's bar starts empty, which is left still on purpose because nothing moves there by default.</figcaption>
+</figure>
+
+<!-- Figure 6 | Section 2, Worked example | why: the training-record case needs the exact path a fact takes from Session A, through storage, into Session B's otherwise-empty start -->
+<figure>
+  <svg viewBox="0 0 640 300" role="img" aria-labelledby="f6-title">
+    <title id="f6-title">A training record written at the end of Session A is read back at the start of Session B</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #f6-dot1 { animation: f6-path1 6s ease-in-out infinite; }
+        #f6-dot2 { animation: f6-path2 6s ease-in-out infinite; }
+      }
+      @keyframes f6-path1 { 0%, 10% { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 45% { offset-distance: 100%; opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes f6-path2 { 0%, 55% { offset-distance: 0%; opacity: 0; } 60% { opacity: 1; } 90% { offset-distance: 100%; opacity: 1; } 95%, 100% { opacity: 0; } }
+    </style>
+    <text x="80" y="26" text-anchor="middle" font-size="18" fill="currentColor">Session A &#8212; Monday</text>
+    <rect x="20" y="40" width="200" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="24" y="44" width="90" height="52" fill="var(--muted)" opacity="0.4"/>
+    <rect x="118" y="44" width="96" height="52" fill="var(--ok)" opacity="0.8"/>
+    <text x="166" y="118" text-anchor="middle" font-size="15" fill="currentColor">training confirmed</text>
+
+    <rect x="260" y="130" width="120" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="320" y="150" text-anchor="middle" font-size="14" fill="currentColor">training record</text>
+    <text x="320" y="166" text-anchor="middle" font-size="12" fill="currentColor">trained: laser cutter,</text>
+    <text x="320" y="178" text-anchor="middle" font-size="12" fill="currentColor">2026-12-01</text>
+
+    <text x="500" y="26" text-anchor="middle" font-size="18" fill="currentColor">Session B &#8212; Thursday</text>
+    <rect x="420" y="40" width="200" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="424" y="44" width="40" height="52" fill="var(--ok)" opacity="0.8"/>
+    <rect x="466" y="44" width="150" height="52" fill="none"/>
+    <text x="444" y="118" text-anchor="middle" font-size="15" fill="currentColor">record read in</text>
+    <text x="545" y="118" text-anchor="middle" font-size="15" fill="var(--muted)">rest starts empty</text>
+
+    <path d="M 170 90 L 300 150" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#f6-arrow)"/>
+    <path d="M 340 150 L 470 90" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#f6-arrow)"/>
+    <defs>
+      <marker id="f6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <circle id="f6-dot1" r="6" fill="var(--ok)" style="offset-path: path('M 170 90 L 300 150');"/>
+    <circle id="f6-dot2" r="6" fill="var(--ok)" style="offset-path: path('M 340 150 L 470 90');"/>
+
+    <text x="120" y="230" text-anchor="middle" font-size="18" fill="var(--warn)">Session A's full context fades &#8212; it never reaches Session B directly</text>
+    <line x1="220" y1="70" x2="420" y2="70" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 5"/>
+  </svg>
+  <figcaption>Figure 6. The program writes one small record ("trained: laser cutter, 2026-12-01") out of Session A and reads it back at the very start of Session B. The dots trace that deliberate write-then-read path; Session A's full conversation (the dashed line above) never travels that path at all.</figcaption>
+</figure>
+
+<!-- Figure 7 | Section 2, Common Mix-Ups: "an agent automatically remembers every past conversation" | right and wrong | why: the misconception is about which arrow exists between sessions, best shown as a blocked arrow versus the one real path -->
+<figure>
+  <svg viewBox="0 0 640 280" role="img" aria-labelledby="f7-title">
+    <title id="f7-title">Does Session B automatically recall Session A's conversation, or only a persisted record?</title>
+    <rect x="20" y="40" width="280" height="200" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="40" width="280" height="200" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+    <text x="90" y="110" font-size="15" fill="currentColor">Session A</text>
+    <text x="230" y="110" font-size="15" fill="currentColor" text-anchor="end">Session B</text>
+    <line x1="120" y1="104" x2="220" y2="104" stroke="var(--warn)" stroke-width="3" marker-end="url(#f7-arrow-w)"/>
+    <defs>
+      <marker id="f7-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f7-arrow-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <text x="160" y="150" text-anchor="middle" font-size="15" fill="currentColor">"assumed: Session B just</text>
+    <text x="160" y="170" text-anchor="middle" font-size="15" fill="currentColor">remembers last month's chat"</text>
+    <text x="160" y="206" text-anchor="middle" font-size="15" fill="var(--warn)">no such connection exists</text>
+
+    <text x="410" y="110" font-size="15" fill="currentColor">Session A</text>
+    <text x="570" y="110" font-size="15" fill="currentColor" text-anchor="end">Session B</text>
+    <line x1="445" y1="104" x2="540" y2="104" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 5"/>
+    <line x1="480" y1="104" x2="490" y2="120" stroke="var(--warn)" stroke-width="2"/>
+    <line x1="490" y1="104" x2="480" y2="120" stroke="var(--warn)" stroke-width="2"/>
+    <path d="M 420 130 Q 480 160 540 130" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#f7-arrow-o)"/>
+    <text x="480" y="180" text-anchor="middle" font-size="14" fill="currentColor">only via a persisted</text>
+    <text x="480" y="198" text-anchor="middle" font-size="14" fill="currentColor">training record (file/db)</text>
+    <text x="480" y="220" text-anchor="middle" font-size="15" fill="var(--ok)">if someone wrote it and read it back</text>
+  </svg>
+  <figcaption>Figure 7. The misconception: a direct line of memory from Session A straight into Session B. The difference to look at &#8212; that direct line does not exist (crossed out); the only path is the lower, curved one through a persisted record, and only if the program wrote it and read it back.</figcaption>
+</figure>
+
+<!-- Figure 8 | Section 2, Common Mix-Ups: "a big enough window would make persistence unnecessary" | right and wrong | why: the misconception is about what window size changes, best shown as same-size windows that both still start empty next session -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f8-title">
+    <title id="f8-title">Does a bigger context window carry memory into the next session?</title>
+    <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+    <rect x="40" y="80" width="240" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="160" y1="78" x2="160" y2="112" stroke="var(--warn)" stroke-width="2" stroke-dasharray="3 4"/>
+    <rect x="44" y="83" width="230" height="24" fill="var(--accent)" opacity="0.6"/>
+    <text x="160" y="126" text-anchor="middle" font-size="14" fill="currentColor">one 1,000,000-token window,</text>
+    <text x="160" y="144" text-anchor="middle" font-size="14" fill="currentColor">"today" and "tomorrow" treated as one bar</text>
+    <text x="160" y="178" text-anchor="middle" font-size="15" fill="var(--warn)">assumes size alone keeps content</text>
+    <text x="160" y="202" text-anchor="middle" font-size="15" fill="var(--warn)">across the session boundary</text>
+
+    <rect x="360" y="78" width="110" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="364" y="81" width="100" height="24" fill="var(--accent)" opacity="0.6"/>
+    <text x="415" y="120" text-anchor="middle" font-size="13" fill="currentColor">today, 1M-tok window, fills up</text>
+    <rect x="490" y="78" width="110" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="545" y="120" text-anchor="middle" font-size="13" fill="currentColor">tomorrow, same 1M-tok window</text>
+    <text x="545" y="138" text-anchor="middle" font-size="15" fill="var(--ok)">starts at 0 tokens</text>
+    <text x="480" y="178" text-anchor="middle" font-size="15" fill="currentColor">same size both times &#8212;</text>
+    <text x="480" y="202" text-anchor="middle" font-size="15" fill="var(--ok)">size never creates persistence</text>
+  </svg>
+  <figcaption>Figure 8. The wrong picture treats one huge window as if it spans "today" and "tomorrow" together. The right picture uses the same huge window size on both days, but tomorrow's still starts at zero &#8212; the one detail that differs is that window size never changes what the next session begins with.</figcaption>
+</figure>
+
+<!-- Figure 9 | Section 3, General idea and Important steps | why: the chunk-embed-store pipeline is a sequence of transformations that is far clearer as a labeled flow than as a sentence -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f9-title">
+    <title id="f9-title">Building retrieval for the laser-cutter manual: chunk, embed, store</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .f9-flow circle { animation: f9-flow 7s linear infinite; }
+        .f9-flow circle:nth-of-type(2) { animation-delay: 1.4s; }
+        .f9-flow circle:nth-of-type(3) { animation-delay: 2.8s; }
+      }
+      @keyframes f9-flow { 0% { opacity: 0; transform: translateX(0px); } 10% { opacity: 1; } 90% { opacity: 1; transform: translateX(460px); } 100% { opacity: 0; } }
+    </style>
+    <rect x="20" y="70" width="120" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="80" y="95" text-anchor="middle" font-size="14" fill="currentColor">laser-cutter</text>
+    <text x="80" y="113" text-anchor="middle" font-size="14" fill="currentColor">manual, 40 pages</text>
+
+    <g font-size="12" fill="currentColor" text-anchor="middle">
+      <rect x="180" y="40" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+      <text x="225" y="57">lens cleaning</text>
+      <rect x="180" y="72" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+      <text x="225" y="89">safe focal height</text>
+      <rect x="180" y="104" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+      <text x="225" y="121">material settings</text>
+      <rect x="180" y="136" width="90" height="22" rx="4" fill="var(--accent)" opacity="0.4"/>
+      <text x="225" y="151">other section</text>
+      <rect x="180" y="162" width="90" height="22" rx="4" fill="var(--accent)" opacity="0.4"/>
+      <text x="225" y="177">other section</text>
+    </g>
+    <text x="225" y="24" text-anchor="middle" font-size="15" fill="currentColor">chunks</text>
+
+    <text x="350" y="24" text-anchor="middle" font-size="15" fill="currentColor">embeddings</text>
+    <g class="f9-flow">
+      <circle cx="350" cy="53" r="6" fill="var(--ok)"/>
+      <circle cx="350" cy="85" r="6" fill="var(--ok)"/>
+      <circle cx="350" cy="117" r="6" fill="var(--ok)"/>
+    </g>
+
+    <path d="M470 70 L470 160 Q470 180 490 180 L530 180 Q550 180 550 160 L550 70 Q550 50 530 50 L490 50 Q470 50 470 70 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="510" y="200" text-anchor="middle" font-size="14" fill="currentColor">vector store</text>
+    <text x="510" y="216" text-anchor="middle" font-size="12" fill="currentColor">(embeddings + text)</text>
+
+    <line x1="140" y1="100" x2="176" y2="100" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+    <line x1="270" y1="85" x2="316" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+    <line x1="390" y1="85" x2="466" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+    <defs>
+      <marker id="f9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+  </svg>
+  <figcaption>Figure 9. The manual is split into chunks sized for the embedding model, each chunk is embedded once into a vector, and every embedding is stored with its source text in a vector store. The moving dots mark that one-time embedding step; nothing here involves the model yet.</figcaption>
+</figure>
+
+<!-- Figure 10 | Section 3, Worked example | why: the student's actual question needs to show both the multi-step retrieval search and, side by side, the one-step notes read, to make the contrast the plan calls for concrete -->
+<figure>
+  <svg viewBox="0 0 640 300" role="img" aria-labelledby="f10-title">
+    <title id="f10-title">Retrieving the lens-cleaning chunk by similarity search, next to reading the training record directly</title>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #f10-dot { animation: f10-move 6s ease-in-out infinite; }
+      }
+      @keyframes f10-move { 0%, 8% { transform: translateX(0px); } 45%, 60% { transform: translateX(270px); } 95%, 100% { transform: translateX(270px); opacity: 0; } }
+    </style>
+    <text x="320" y="20" text-anchor="middle" font-size="18" fill="currentColor">Retrieval: "how do I clean the lens"</text>
+    <rect x="20" y="34" width="150" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="95" y="58" text-anchor="middle" font-size="13" fill="currentColor">student's question</text>
+    <rect x="200" y="34" width="110" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="255" y="58" text-anchor="middle" font-size="13" fill="currentColor">embed question</text>
+    <g font-size="11" fill="currentColor" text-anchor="middle">
+      <rect x="350" y="20" width="80" height="22" rx="4" fill="var(--accent)" opacity="0.35"/>
+      <text x="390" y="35">safe focal height</text>
+      <rect x="350" y="46" width="80" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+      <text x="390" y="61" fill="currentColor">lens cleaning</text>
+      <rect x="350" y="72" width="80" height="22" rx="4" fill="var(--accent)" opacity="0.35"/>
+      <text x="390" y="87">material settings</text>
+    </g>
+    <text x="390" y="104" text-anchor="middle" font-size="12" fill="currentColor">similarity search</text>
+    <rect x="460" y="34" width="150" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="535" y="52" text-anchor="middle" font-size="12" fill="currentColor">lens-cleaning chunk</text>
+    <text x="535" y="66" text-anchor="middle" font-size="12" fill="currentColor">(a few hundred tok) &#8594; model</text>
+    <circle id="f10-dot" cx="95" cy="54" r="6" fill="var(--ok)"/>
+    <line x1="170" y1="54" x2="196" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+    <line x1="310" y1="54" x2="346" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+    <line x1="430" y1="54" x2="456" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+    <defs>
+      <marker id="f10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+
+    <line x1="20" y1="150" x2="620" y2="150" stroke="var(--rule)" stroke-width="1"/>
+    <text x="320" y="178" text-anchor="middle" font-size="18" fill="currentColor">Notes: check_training_record</text>
+    <rect x="20" y="192" width="200" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="120" y="212" text-anchor="middle" font-size="13" fill="currentColor">training record</text>
+    <text x="120" y="228" text-anchor="middle" font-size="12" fill="currentColor">(one row, this student)</text>
+    <line x1="220" y1="217" x2="420" y2="217" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+    <rect x="420" y="192" width="200" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="520" y="217" text-anchor="middle" font-size="13" fill="currentColor">session start</text>
+    <text x="320" y="270" text-anchor="middle" font-size="16" fill="var(--muted)">no chunking, no embedding, no search &#8212; a direct read</text>
+  </svg>
+  <figcaption>Figure 10. Top: the question is embedded and compared to every stored chunk; only the closest match, "lens cleaning," is handed to the model. Bottom: the training record never goes through that search at all &#8212; it is read straight into the session's start, which is the difference between retrieval and a notes/database read.</figcaption>
+</figure>
+
+<!-- Figure 11 | Section 3, Common Mix-Ups: "the model itself reads the manual" | right and wrong | why: the misconception is about who does the reading, best shown as two different paths from manual to model -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f11-title">
+    <title id="f11-title">Does the model read the whole manual, or does a program hand it only a matched chunk?</title>
+    <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+
+    <rect x="40" y="86" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="85" y="108" text-anchor="middle" font-size="12" fill="currentColor">40-page manual</text>
+    <line x1="130" y1="104" x2="190" y2="104" stroke="var(--warn)" stroke-width="3" marker-end="url(#f11-arrow-w)"/>
+    <rect x="190" y="86" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="235" y="108" text-anchor="middle" font-size="12" fill="currentColor">model "reads" it</text>
+    <defs>
+      <marker id="f11-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+      <marker id="f11-arrow-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+      </marker>
+    </defs>
+    <text x="160" y="156" text-anchor="middle" font-size="14" fill="currentColor">like a person skimming the whole book</text>
+    <text x="160" y="196" text-anchor="middle" font-size="14" fill="var(--warn)">no chunking or search needed, wrongly assumed</text>
+
+    <rect x="360" y="70" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="405" y="92" text-anchor="middle" font-size="12" fill="currentColor">40-page manual</text>
+    <line x1="450" y1="88" x2="480" y2="88" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+    <rect x="480" y="70" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="525" y="86" text-anchor="middle" font-size="11" fill="currentColor">program: chunk,</text>
+    <text x="525" y="100" text-anchor="middle" font-size="11" fill="currentColor">embed, search</text>
+    <line x1="525" y1="106" x2="480" y2="140" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+    <rect x="400" y="140" width="160" height="36" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="480" y="162" text-anchor="middle" font-size="12" fill="currentColor">one matched chunk only</text>
+    <line x1="400" y1="158" x2="330" y2="158" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+    <text x="365" y="150" text-anchor="middle" font-size="11" fill="currentColor">&#8594; model</text>
+    <text x="480" y="202" text-anchor="middle" font-size="14" fill="var(--ok)">model never sees the rest of the manual</text>
+  </svg>
+  <figcaption>Figure 11. The wrong picture skips straight from manual to model, as if the model skims the whole book. The right picture puts a program in between that chunks, embeds, and searches &#8212; the model only ever sees the one matched chunk it returns, the same division already seen for tool calls generally.</figcaption>
+</figure>
+
+<!-- Figure 12 | Section 3, Common Mix-Ups: "retrieval always finds the answer if it's in the manual" | right and wrong | why: the misconception is about exhaustiveness, best shown with the exact failure case of a sentence split across a chunk boundary -->
+<figure>
+  <svg viewBox="0 0 640 260" role="img" aria-labelledby="f12-title">
+    <title id="f12-title">Is similarity search exhaustive, or can it miss a passage that is really in the manual?</title>
+    <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+    <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+    <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+    <text x="160" y="92" text-anchor="middle" font-size="14" fill="currentColor">"if it's in the manual,</text>
+    <text x="160" y="110" text-anchor="middle" font-size="14" fill="currentColor">retrieval will find it"</text>
+    <rect x="60" y="130" width="200" height="30" rx="4" fill="var(--accent)" opacity="0.5"/>
+    <text x="160" y="150" text-anchor="middle" font-size="13" fill="currentColor">safety warning, one chunk</text>
+    <text x="160" y="200" text-anchor="middle" font-size="24" fill="var(--warn)">&#10003;</text>
+    <text x="160" y="218" text-anchor="middle" font-size="13" fill="var(--warn)">assumed always matched</text>
+
+    <rect x="360" y="110" width="110" height="36" rx="4" fill="var(--accent)" opacity="0.5"/>
+    <text x="415" y="132" text-anchor="middle" font-size="11" fill="currentColor">chunk N (end)</text>
+    <rect x="470" y="110" width="110" height="36" rx="4" fill="var(--accent)" opacity="0.5"/>
+    <text x="525" y="132" text-anchor="middle" font-size="11" fill="currentColor">chunk N+1 (start)</text>
+    <line x1="470" y1="105" x2="470" y2="150" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="470" y="98" text-anchor="middle" font-size="11" fill="var(--warn)">warning split here</text>
+    <text x="480" y="178" text-anchor="middle" font-size="13" fill="currentColor">neither half scores as the top match</text>
+    <rect x="420" y="190" width="120" height="30" rx="4" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <text x="480" y="210" text-anchor="middle" font-size="13" fill="var(--warn)">"not found"</text>
+  </svg>
+  <figcaption>Figure 12. The wrong picture assumes a fact present in the manual is always retrieved. The right picture shows the exact way it can fail: a safety warning split across the end of one chunk and the start of the next can score too low in both, so a direct question about it comes back "not found" even though the manual covers it.</figcaption>
+</figure>

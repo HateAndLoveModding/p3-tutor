@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="30">
+  <meta name="p3-objective" content="O3">
+  <title>Context and memory: what your agent keeps, and what it loses</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, th, nav.toc, footer.closing, .part-label, .choices .why-list {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    .part-label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+                  color: var(--muted); margin: 1.5rem 0 0.3rem; }
+    .part-label + ul { margin-top: 0.2rem; }
+    dfn { font-style: normal; font-weight: 600; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .mixups { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .mixups .label { color: var(--warn); }
+    .mixups h3 { font-size: 1rem; margin: 1rem 0 0.3rem; }
+    .mixups ul { margin: 0.2rem 0 0.5rem; padding-left: 1.2rem; }
+    .worked { border: 1px solid var(--rule); }
+    .worked ol { padding-left: 1.3rem; }
+    .main-points { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .check .covers { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover:not(:disabled) { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button:disabled { cursor: default; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    .why-list { font-size: 0.88rem; margin: 0.5rem 0 0; padding-left: 1.2rem; }
+    .why-list:empty { display: none; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 1 &middot; 30 minutes</div>
+    <h1>Context and memory: what your agent keeps, and what it loses</h1>
+    <p class="lead">By the end of this lesson you can decide, for any piece of information your makerspace assistant needs, whether it belongs in the running context, should be fetched by retrieval, or should be written out as a persisted note &mdash; and say why, in terms of the context window's size and token cost.</p>
+    <div class="meta">
+      <span>Objective O3: context and memory in an agent</span>
+      <span>About 30 minutes</span>
+      <span>Builds on the agent loop and tool calling from your first session (quiz 0001)</span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>Your makerspace assistant has to answer from long machine manuals, check a booking calendar, and remember a student's training status between visits &mdash; on a small model budget. This lesson gives you the three ideas you need to design that: what the context window actually holds, what survives between steps versus between sessions, and how retrieval and notes give an agent memory without pasting everything into every call.</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#pre-quiz">Pre-quiz: what do you already know?</a></li>
+      <li><a href="#s1">The context window</a></li>
+      <li><a href="#s2">What persists between steps vs. between sessions</a></li>
+      <li><a href="#s3">Retrieval and notes as memory</a></li>
+      <li><a href="#main-points">Main points</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="pre-quiz">
+    <h2>Pre-quiz: what do you already know? <span class="section-time">3 min</span></h2>
+    <p>Answer one question per section. Each answer tells you whether you can skim that section or should read it closely.</p>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 1</span>
+      <p class="covers">Covers <a href="#s1">Section 1: The context window</a></p>
+      <p>The makerspace assistant's system prompt, the student's question, and three tool results are all sitting in the model's input for its fourth call in a run. What single fixed limit constrains how much of this the model can use, combined with its own answer?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The number of tools affects the tool-definition text that counts toward the window, but it isn't the limit itself. Read Section 1 closely.">The number of tools the assistant has defined</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: the context window is a fixed maximum token count shared by everything sent in and the output generated for that call. Skim Section 1.">The context window: a fixed maximum token count shared by everything sent in and the output generated</button></li>
+        <li><button type="button" data-correct="false" data-why="The system prompt is only one of several pieces that count toward the window, not the whole limit. Read Section 1 closely.">The length of the system prompt alone</button></li>
+        <li><button type="button" data-correct="false" data-why="This assumes the assistant automatically carries memory across sessions, which Section 2 shows is not how it works. Read Section 1 closely.">The number of previous sessions the assistant has had with this student</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 2</span>
+      <p class="covers">Covers <a href="#s2">Section 2: What persists between steps vs. between sessions</a></p>
+      <p>A student booked laser-cutter time last week in one conversation. Today they open a new conversation and ask to book again. What does the assistant's context contain about last week's conversation when today's session starts, by default?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="This is the belief that an agent automatically remembers every earlier conversation &mdash; already flagged as wrong in quiz 0001. Read Section 2 closely.">The full transcript of last week's conversation, since agents remember every past conversation</button></li>
+        <li><button type="button" data-correct="false" data-why="Nothing is generated or kept automatically at the end of a session; the model does not do this unprompted. Read Section 2 closely.">A short summary the model generated on its own at the end of last week's session</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: by default a new session's context is empty; anything from before has to have been written to storage and read back. Skim Section 2.">Nothing, unless the program deliberately wrote something to storage last week and reads it back today</button></li>
+        <li><button type="button" data-correct="false" data-why="Window size only changes how much one session's context can hold; it does not create persistence into the next session. Read Section 2 closely.">Nothing from last week, but today's window is large enough to hold the whole relationship with this student going forward</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 3</span>
+      <p class="covers">Covers <a href="#s3">Section 3: Retrieval and notes as memory</a></p>
+      <p>The assistant needs to tell a student whether they're cleared to use the laser cutter. Which approach fits that need best, and why?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="This pastes a large, mostly irrelevant spreadsheet into every call just to answer about one student &mdash; expensive and the wrong tool for a small, structured fact. Read Section 3 closely.">Paste the entire training-records spreadsheet into context on every request, so the model can look anyone up</button></li>
+        <li><button type="button" data-correct="false" data-why="The model has no automatic memory of earlier conversations with this student. Read Section 3 closely.">Have the model recall the student's status from an earlier conversation it had with them</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: a small, durable, per-student fact is exactly what a persisted notes/database read is for. Skim Section 3.">Look up a small persisted record for that one student, rather than retrieving it from the manual or re-deriving it</button></li>
+        <li><button type="button" data-correct="false" data-why="Training status is a per-student fact, not text written in the manuals, so searching manual text would not find it. Read Section 3 closely.">Run a retrieval search over the machine manuals for "training status"</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>The context window <span class="section-time">9 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Tell a token apart from a word, and estimate roughly how many tokens a piece of text costs.</li>
+      <li>State what the context window is and what counts toward it at a given step.</li>
+      <li>Explain why a growing context window drives up both cost and latency in an agent run.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>A language model's only inputs are its training plus the text it is given, from <a href="../learning-records/0001-what-a-language-model-does.md">learning record 0001</a> &mdash; the context window is exactly "the text it is given," made precise.</li>
+      <li>The agent loop: the model picks an action, it runs, the result comes back, and this repeats, from <a href="../learning-records/0002-the-agent-loop.md">learning record 0002</a> &mdash; this section looks inside one of those repeats.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>A <dfn>token</dfn> is the model's own unit of text &mdash; a character, part of a word, a whole word, or a piece of punctuation. It is not the same thing as a word: OpenAI's rule of thumb for English is about 0.75 words per token, so 100 tokens come out to roughly 75 words (<a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">OpenAI Help, "What are tokens and how to count them?"</a>). The exact ratio is model-specific, not fixed, but the direction is always the same: a token-based limit is stricter than a word count makes it look.</p>
+    <p>The <dfn>context window</dfn> is a fixed maximum number of tokens per request &mdash; the text the model can reference while generating a response, including the response itself (<a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform Docs, "Context windows"</a>). It is not the model's training data; it is the "working memory" available for one call. Everything in the request counts toward it: the system prompt, every message including tool results, the tool definitions the model was given, and the output the model writes for that turn.</p>
+    <p>In an agent run, this accumulates turn by turn. Each new tool result is appended to what came before, and nothing already in context disappears unless something is deliberately built to remove it. Because providers price input and output tokens separately, and every call resends the <em>whole</em> accumulated history as input &mdash; not just the newest piece &mdash; cost per step grows as a run goes on, and so does how long each call takes to process.</p>
+    <p>Two consequences follow. If the input alone already exceeds the window, the request is rejected outright; on current models, if generating the answer would push the total past the limit, the answer is cut short mid-way instead of failing outright (<a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform Docs, "Context windows"</a>). And a bigger window is not simply better: accuracy and recall degrade as token count grows, an effect sometimes called "context rot," so what is kept in context matters as much as how much room there is (<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, "Effective context engineering for AI agents"</a>).</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>Identify every piece currently sent on a call: instructions, tool definitions, the conversation so far, the latest tool result.</li>
+      <li>Estimate its token cost as roughly words &divide; 0.75, rather than assuming words equal tokens.</li>
+      <li>Remember that this whole total, not just the newest piece, is what gets billed and capped on every single call.</li>
+    </ul>
+
+    <figure>
+      <svg viewBox="0 0 640 240" role="img" aria-labelledby="f1-title">
+        <title id="f1-title">The context window is a fixed-size bar that fills with every piece sent on a call</title>
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            #f1-sweep { animation: f1-move 6s linear infinite; }
+          }
+          @keyframes f1-move { 0% { transform: translateX(0px); } 100% { transform: translateX(560px); } }
+        </style>
+        <text x="320" y="22" text-anchor="middle" font-size="20" fill="currentColor">Context window: fixed maximum tokens</text>
+        <rect x="20" y="48" width="600" height="68" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="560" y="48" width="60" height="68" fill="var(--warn-soft)"/>
+        <line x1="560" y1="38" x2="560" y2="124" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="560" y="30" text-anchor="middle" font-size="18" fill="var(--warn)">window limit</text>
+        <rect x="24" y="52" width="70" height="60" fill="var(--muted)"/>
+        <rect x="96" y="52" width="22" height="60" fill="var(--muted)" opacity="0.7"/>
+        <rect x="120" y="52" width="110" height="60" fill="var(--accent)"/>
+        <rect x="232" y="52" width="150" height="60" fill="var(--accent)" opacity="0.65"/>
+        <circle id="f1-sweep" cx="30" cy="82" r="7" fill="currentColor"/>
+        <text x="586" y="100" text-anchor="middle" font-size="18" fill="var(--warn)">overflow</text>
+        <g font-size="18" fill="currentColor">
+          <rect x="20" y="150" width="18" height="18" fill="var(--muted)"/>
+          <text x="44" y="165">system prompt</text>
+          <rect x="260" y="150" width="18" height="18" fill="var(--muted)" opacity="0.7"/>
+          <text x="284" y="165">question</text>
+          <rect x="20" y="182" width="18" height="18" fill="var(--accent)"/>
+          <text x="44" y="197">tool result 1</text>
+          <rect x="260" y="182" width="18" height="18" fill="var(--accent)" opacity="0.65"/>
+          <text x="284" y="197">tool result 2</text>
+        </g>
+        <text x="320" y="228" text-anchor="middle" font-size="18" fill="var(--muted)">the moving dot stands for one call reading across the whole bar, not just the newest piece</text>
+      </svg>
+      <figcaption>Figure 1. The system prompt, the question, and each tool result stack up inside one fixed-size window; the dashed line marks the limit and the shaded strip past it is what overflow looks like. Notice all four pieces sit inside the same call's input, not only the newest one.</figcaption>
+    </figure>
+
+    <h3>Worked example: sizing up the makerspace assistant's fourth call</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>A student asks the assistant whether the laser cutter is free tomorrow and whether they need training. The assistant's loop calls <code>check_calendar</code>, then <code>search_manuals</code>, then <code>check_training_record</code>, before writing its final answer &mdash; the fourth model call.</p>
+      <p><strong>Why this idea applies here:</strong> every one of those earlier results is still sitting in context when the fourth call happens, and the token/window facts above say exactly what that costs.</p>
+      <ol>
+        <li>List every piece in the fourth call's input: the system prompt describing the assistant's role and tools (roughly 300 tokens), the student's question (about 20 tokens), and the three tool results appended one after another &mdash; each a few hundred tokens, with the manual-search result being a roughly 500-word chunk, about 670 tokens at 0.75 words per token.</li>
+        <li>None of this is dropped between calls, so the fourth call resends and is billed for all five pieces, even though only the newest tool result is actually new information.</li>
+        <li>Compare that to the alternative where <code>search_manuals</code> returns the whole manual section instead of one chunk: 6,000 words comes to about 8,000 tokens, not 6,000 &mdash; already large enough that a single call could approach a smaller model's window and cost many times more.</li>
+      </ol>
+      <p><strong>The result:</strong> the real fourth call stays small because each tool handed back a narrow result, not a whole document. Keeping tool results narrow is exactly why Section 3's retrieval step returns one relevant chunk instead of an entire manual.</p>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 320" role="img" aria-labelledby="f2-title">
+        <title id="f2-title">Call 4's real input next to what it would look like if search_manuals returned the whole manual section</title>
+        <text x="20" y="22" font-size="18" fill="currentColor">Call 4's actual input (makerspace assistant)</text>
+        <rect x="20" y="34" width="600" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="24" y="38" width="60" height="42" fill="var(--muted)"/>
+        <rect x="86" y="38" width="10" height="42" fill="var(--muted)" opacity="0.7"/>
+        <rect x="98" y="38" width="90" height="42" fill="var(--accent)" opacity="0.55"/>
+        <rect x="190" y="38" width="140" height="42" fill="var(--accent)"/>
+        <rect x="332" y="38" width="90" height="42" fill="var(--accent)" opacity="0.55"/>
+        <g font-size="18" fill="currentColor">
+          <text x="20" y="104">system prompt ~300 tok</text>
+          <text x="20" y="128">question ~20 tok</text>
+          <text x="20" y="152">check_calendar result &#8212; a few hundred tok</text>
+          <text x="20" y="176">search_manuals chunk ~670 tok</text>
+          <text x="20" y="200">check_training_record result &#8212; a few hundred tok</text>
+        </g>
+        <text x="20" y="234" font-size="18" fill="currentColor">If search_manuals returned the whole 6,000-word section instead</text>
+        <rect x="20" y="246" width="600" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="24" y="250" width="90" height="42" fill="var(--muted)"/>
+        <rect x="114" y="250" width="480" height="42" fill="var(--warn)" opacity="0.75"/>
+        <line x1="606" y1="240" x2="606" y2="302" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="120" y="274" font-size="18" fill="currentColor">whole manual section ~8,000 tok</text>
+        <text x="606" y="314" text-anchor="end" font-size="18" fill="var(--warn)">near a small model's window</text>
+      </svg>
+      <figcaption>Figure 2. The top bar is what call 4 really carries: five small, named pieces. The bottom bar shows what one call would look like if search_manuals handed back the whole manual section instead of one chunk &#8212; a single call that already crowds a smaller model's window, which is exactly why Section 3's retrieval step returns a chunk, not the whole document.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>A token is basically the same thing as a word</h3>
+      <ul>
+        <li><strong>Right:</strong> a token is a smaller, model-specific chunk of text &mdash; roughly 0.75 words per token for English, and the ratio differs by model and language.</li>
+        <li><strong>Wrong:</strong> assuming word count predicts token count, so "the manual is 6,000 words" is read as "6,000 tokens."</li>
+        <li><strong>Why:</strong> that undercounts by roughly 30%; a 6,000-word manual chunk actually costs about 8,000 tokens, enough to blow a tight budget or push a request closer to the window's limit than the word count suggested.</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f3-title">
+        <title id="f3-title">A word count is not a token count: right and wrong ways to estimate a manual chunk's cost</title>
+        <rect x="20" y="50" width="280" height="170" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="50" width="280" height="170" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="76" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="76" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+        <g font-size="18" fill="currentColor" text-anchor="middle">
+          <text x="160" y="110">Manual chunk: 6,000 words</text>
+          <text x="160" y="140">Assumed: 6,000 tokens</text>
+          <text x="160" y="170">(treats 1 word as 1 token)</text>
+          <text x="160" y="200">budget looks fine &#8212; it isn't</text>
+          <text x="480" y="110">Manual chunk: 6,000 words</text>
+          <text x="480" y="140">Actual: &#8776;8,000 tokens</text>
+          <text x="480" y="170">(&#8776;0.75 words per token)</text>
+          <text x="480" y="200">budget needs 2,000 more tokens</text>
+        </g>
+        <text x="320" y="244" text-anchor="middle" font-size="18" fill="currentColor">Difference: about 2,000 tokens undercounted &#8212; enough to blow a tight budget</text>
+      </svg>
+      <figcaption>Figure 3. The misconception: treating word count as token count. A 6,000-word chunk is not a 6,000-token chunk; at roughly 0.75 words per token it costs about 8,000 tokens, the detail that makes the word-count estimate run short.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>Only the newest piece is billed each call</h3>
+      <ul>
+        <li><strong>Right:</strong> every call resends the entire accumulated history as input, so cost per call keeps growing across a run, not just the final total.</li>
+        <li><strong>Wrong:</strong> believing that since only the newest tool result is "new," it's the only thing that costs anything this step.</li>
+        <li><strong>Why:</strong> by the assistant's fourth call, the bill includes the system prompt, the question, and both earlier tool results too &mdash; a ten-step booking conversation costs far more than ten times a single short question, because step ten resends everything from steps one through nine as well.</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 280" role="img" aria-labelledby="f4-title">
+        <title id="f4-title">At call 4, is only the newest tool result billed, or is everything resent and billed?</title>
+        <rect x="20" y="50" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="50" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="74" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="74" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+        <g font-size="16" fill="currentColor" text-anchor="middle">
+          <text x="160" y="94">"only what's new this step"</text>
+          <text x="480" y="94">"the whole history, every step"</text>
+        </g>
+        <rect x="40" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+        <rect x="104" y="106" width="30" height="18" fill="var(--muted)" opacity="0.25"/>
+        <rect x="138" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+        <rect x="202" y="106" width="60" height="18" fill="var(--muted)" opacity="0.25"/>
+        <rect x="40" y="132" width="222" height="18" fill="var(--accent)"/>
+        <text x="160" y="160" text-anchor="middle" font-size="16" fill="currentColor">4 earlier pieces assumed free</text>
+        <text x="160" y="182" text-anchor="middle" font-size="16" fill="currentColor">only check_training_record billed</text>
+        <text x="160" y="212" text-anchor="middle" font-size="16" fill="var(--warn)">undercounts the real cost</text>
+        <rect x="360" y="106" width="60" height="18" fill="var(--muted)"/>
+        <rect x="424" y="106" width="30" height="18" fill="var(--muted)" opacity="0.7"/>
+        <rect x="458" y="106" width="60" height="18" fill="var(--accent)" opacity="0.6"/>
+        <rect x="522" y="106" width="60" height="18" fill="var(--accent)"/>
+        <text x="480" y="160" text-anchor="middle" font-size="16" fill="currentColor">prompt + question + both earlier</text>
+        <text x="480" y="182" text-anchor="middle" font-size="16" fill="currentColor">results + new result, all billed</text>
+        <text x="480" y="212" text-anchor="middle" font-size="16" fill="var(--ok)">matches the real bill</text>
+      </svg>
+      <figcaption>Figure 4. By the assistant's 4th call &#8212; after check_calendar, search_manuals, and check_training_record &#8212; the bill is not just the newest tool result. Every earlier piece is resent and billed again too; that is the one detail the wrong picture leaves out.</figcaption>
+    </figure>
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>The assistant's run so far has used 1,200 tokens of system prompt and history. The next tool result adds 400 tokens, and the model's answer will take about 150 tokens. Roughly how many tokens will this next call need to fit within the window?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="This counts only the new tool result and ignores that the 1,200 tokens of prior history are resent and billed on this call too.">400 (just the new tool result)</button></li>
+        <li><button type="button" data-correct="false" data-why="This adds the new result and the output but still drops the 1,200 tokens of history that this call also resends.">550 (tool result plus answer only)</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: 1,200 tokens of prior history, plus the new 400-token result, plus the 150-token answer, all count toward this call's total: 1,750.">1,750 (prior history, plus the new result, plus the answer)</button></li>
+        <li><button type="button" data-correct="false" data-why="This confuses what the model generates with everything that counts toward the window; the output is only one of several pieces.">150 (just the model's output, since that's the only new thing it generates)</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>What persists between steps vs. between sessions <span class="section-time">9 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Distinguish what carries forward automatically within one agent run from what does not carry forward once a session ends.</li>
+      <li>Explain why cross-session memory must be built deliberately, never assumed.</li>
+      <li>Decide, for a given fact, whether it is worth persisting between sessions.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>Section 1's facts about the context window and what accumulates in it turn by turn, from <a href="#s1">Section 1</a>.</li>
+      <li>The agent loop's result-goes-back-to-the-model mechanic, from <a href="../learning-records/0002-the-agent-loop.md">learning record 0002</a> and <a href="../quizzes/0001.json">quiz 0001's q5</a>: the program sends a tool's result back to the model as part of its next input.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>Within one run, each tool result is appended to the growing context before the next model call &mdash; this is Section 1's accumulation, now viewed as what carries a result forward from one step to the next. A <dfn>session</dfn> ends when that run's loop stops; at that point, its accumulated context exists only inside that one run.</p>
+    <p>By default, nothing from one session's context is available to the next session. A new session starts with an empty context, regardless of how long or how productive the previous one was. Anthropic's guidance on context engineering describes exactly this gap: long-running work needs "deliberate strategies to maintain coherence... over sequences of actions" once the work outlives a single context window, and one such strategy is structured note-taking, where the agent writes notes to storage outside the context window on purpose (<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, "Effective context engineering for AI agents"</a>).</p>
+    <p>Anything that must be available next time has to be written, by the surrounding program or by an agent tool built for the purpose, to storage outside the context window &mdash; a file or a database row &mdash; and then read back in when the next session starts. Deciding what to persist is a design choice, not a given: persist small, durable facts that are needed at the start of many future sessions, such as a student's training record. Do not try to persist large reference material that is cheaper to fetch fresh each time it is actually needed &mdash; that is Section 3's job, via retrieval.</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>Ask whether a future session will need this fact before it can even start reasoning about a new request.</li>
+      <li>If yes, and the fact is small and changes rarely, write it to durable storage now, and read it back at the start of the next relevant session.</li>
+      <li>If the fact is large, or best looked up only when actually needed, don't persist it &mdash; retrieve it on demand instead, which Section 3 covers.</li>
+    </ul>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f5-title">
+        <title id="f5-title">Within one run context accumulates automatically; across sessions it does not carry over by default</title>
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            #f5-sweep { animation: f5-move 5s linear infinite; }
+          }
+          @keyframes f5-move { 0% { transform: translateX(0px); } 100% { transform: translateX(230px); } }
+        </style>
+        <text x="150" y="26" text-anchor="middle" font-size="20" fill="currentColor">Within one run</text>
+        <rect x="20" y="40" width="260" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="24" y="44" width="70" height="42" fill="var(--accent)" opacity="0.5"/>
+        <rect x="98" y="44" width="70" height="42" fill="var(--accent)" opacity="0.7"/>
+        <rect x="172" y="44" width="70" height="42" fill="var(--accent)"/>
+        <circle id="f5-sweep" cx="30" cy="65" r="7" fill="currentColor"/>
+        <g font-size="16" fill="currentColor" text-anchor="middle">
+          <text x="59" y="108">step 1</text>
+          <text x="133" y="108">step 2</text>
+          <text x="207" y="108">step 3</text>
+        </g>
+        <text x="150" y="136" text-anchor="middle" font-size="18" fill="currentColor">each step's result is appended automatically</text>
+
+        <text x="470" y="26" text-anchor="middle" font-size="20" fill="currentColor">Across sessions</text>
+        <rect x="340" y="40" width="130" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="344" y="44" width="38" height="42" fill="var(--accent)" opacity="0.5"/>
+        <rect x="384" y="44" width="38" height="42" fill="var(--accent)" opacity="0.7"/>
+        <rect x="424" y="44" width="38" height="42" fill="var(--accent)"/>
+        <text x="405" y="108" text-anchor="middle" font-size="16" fill="currentColor">Session A ends, full</text>
+        <line x1="490" y1="40" x2="490" y2="90" stroke="var(--warn)" stroke-width="3"/>
+        <line x1="480" y1="50" x2="500" y2="80" stroke="var(--warn)" stroke-width="3"/>
+        <line x1="500" y1="50" x2="480" y2="80" stroke="var(--warn)" stroke-width="3"/>
+        <rect x="510" y="40" width="110" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="565" y="108" text-anchor="middle" font-size="16" fill="currentColor">Session B starts empty</text>
+        <text x="470" y="140" text-anchor="middle" font-size="18" fill="var(--warn)">no automatic connection, no matter the gap</text>
+      </svg>
+      <figcaption>Figure 5. Left: within one run, each step's tool result is appended automatically &#8212; the moving dot marks that carry-forward. Right: when the session ends, that full context is blocked from crossing (the crossed-out line); the next session's bar starts empty, which is left still on purpose because nothing moves there by default.</figcaption>
+    </figure>
+
+    <h3>Worked example: a training record that has to cross from Monday to Thursday</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>A student completes laser-cutter training on Monday, November 30, 2026, in session A. On Thursday, December 3, they open a new conversation to book time, in session B.</p>
+      <p><strong>Why this idea applies here:</strong> session B's context starts empty, so whether the assistant knows about Monday's training depends entirely on whether anything was written outside session A before it ended.</p>
+      <ol>
+        <li>Check what session B's context contains by default: nothing from Monday's conversation, no matter how long it was or how large the context window is.</li>
+        <li>If training completion was never written anywhere outside session A's context, the assistant on Thursday has no way to know it happened, and would have to ask again or wrongly deny the booking.</li>
+        <li>The fix: at the moment training is confirmed in session A, the program writes a record &mdash; student id, machine, date &mdash; to a small persisted store, a file or a database row.</li>
+        <li>At the start of session B, before its loop even begins, the program reads that student's record and places the relevant line, "trained: laser cutter, 2026-11-30," into session B's fresh context.</li>
+      </ol>
+      <p><strong>The result:</strong> that one line is cheap to carry forward every time it's needed; the full transcript of Monday's conversation would not be, and nothing in the system would carry it forward automatically anyway.</p>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="f6-title">
+        <title id="f6-title">A training record written at the end of Session A is read back at the start of Session B</title>
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            #f6-dot1 { animation: f6-path1 6s ease-in-out infinite; }
+            #f6-dot2 { animation: f6-path2 6s ease-in-out infinite; }
+          }
+          @keyframes f6-path1 { 0%, 10% { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 45% { offset-distance: 100%; opacity: 1; } 50%, 100% { opacity: 0; } }
+          @keyframes f6-path2 { 0%, 55% { offset-distance: 0%; opacity: 0; } 60% { opacity: 1; } 90% { offset-distance: 100%; opacity: 1; } 95%, 100% { opacity: 0; } }
+        </style>
+        <text x="80" y="26" text-anchor="middle" font-size="18" fill="currentColor">Session A &#8212; Monday</text>
+        <rect x="20" y="40" width="200" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="24" y="44" width="90" height="52" fill="var(--muted)" opacity="0.4"/>
+        <rect x="118" y="44" width="96" height="52" fill="var(--ok)" opacity="0.8"/>
+        <text x="166" y="118" text-anchor="middle" font-size="15" fill="currentColor">training confirmed</text>
+
+        <rect x="260" y="130" width="120" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="320" y="150" text-anchor="middle" font-size="14" fill="currentColor">training record</text>
+        <text x="320" y="166" text-anchor="middle" font-size="12" fill="currentColor">trained: laser cutter,</text>
+        <text x="320" y="178" text-anchor="middle" font-size="12" fill="currentColor">2026-11-30</text>
+
+        <text x="500" y="26" text-anchor="middle" font-size="18" fill="currentColor">Session B &#8212; Thursday</text>
+        <rect x="420" y="40" width="200" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="424" y="44" width="40" height="52" fill="var(--ok)" opacity="0.8"/>
+        <rect x="466" y="44" width="150" height="52" fill="none"/>
+        <text x="444" y="118" text-anchor="middle" font-size="15" fill="currentColor">record read in</text>
+        <text x="545" y="118" text-anchor="middle" font-size="15" fill="var(--muted)">rest starts empty</text>
+
+        <path d="M 170 90 L 300 150" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#f6-arrow)"/>
+        <path d="M 340 150 L 470 90" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#f6-arrow)"/>
+        <defs>
+          <marker id="f6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <circle id="f6-dot1" r="6" fill="var(--ok)" style="offset-path: path('M 170 90 L 300 150');"/>
+        <circle id="f6-dot2" r="6" fill="var(--ok)" style="offset-path: path('M 340 150 L 470 90');"/>
+
+        <text x="120" y="230" text-anchor="middle" font-size="18" fill="var(--warn)">Session A's full context fades &#8212; it never reaches Session B directly</text>
+        <line x1="220" y1="70" x2="420" y2="70" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 5"/>
+      </svg>
+      <figcaption>Figure 6. The program writes one small record ("trained: laser cutter, 2026-11-30") out of Session A and reads it back at the very start of Session B. The dots trace that deliberate write-then-read path; Session A's full conversation (the dashed line above) never travels that path at all.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>An agent automatically remembers every past conversation</h3>
+      <ul>
+        <li><strong>Right:</strong> session B has no access to session A's transcript unless something was explicitly saved and reloaded; nothing is automatic.</li>
+        <li><strong>Wrong:</strong> assuming the loop structure that makes something an agent also gives it memory of everything it has talked about before.</li>
+        <li><strong>Why:</strong> quiz 0001 already flagged this exact belief as wrong for what makes something an agent; a design that assumes the assistant "just remembers" a student's prior visit will silently fail, because the student has to be re-asked or the record has to be looked up every time, unless someone builds that lookup.</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 280" role="img" aria-labelledby="f7-title">
+        <title id="f7-title">Does Session B automatically recall Session A's conversation, or only a persisted record?</title>
+        <rect x="20" y="40" width="280" height="200" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="40" width="280" height="200" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+        <text x="90" y="110" font-size="15" fill="currentColor">Session A</text>
+        <text x="230" y="110" font-size="15" fill="currentColor" text-anchor="end">Session B</text>
+        <line x1="120" y1="104" x2="220" y2="104" stroke="var(--warn)" stroke-width="3" marker-end="url(#f7-arrow-w)"/>
+        <defs>
+          <marker id="f7-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+          </marker>
+          <marker id="f7-arrow-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+          </marker>
+        </defs>
+        <text x="160" y="150" text-anchor="middle" font-size="15" fill="currentColor">"assumed: Session B just</text>
+        <text x="160" y="170" text-anchor="middle" font-size="15" fill="currentColor">remembers last month's chat"</text>
+        <text x="160" y="206" text-anchor="middle" font-size="15" fill="var(--warn)">no such connection exists</text>
+
+        <text x="410" y="110" font-size="15" fill="currentColor">Session A</text>
+        <text x="570" y="110" font-size="15" fill="currentColor" text-anchor="end">Session B</text>
+        <line x1="445" y1="104" x2="540" y2="104" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 5"/>
+        <line x1="480" y1="104" x2="490" y2="120" stroke="var(--warn)" stroke-width="2"/>
+        <line x1="490" y1="104" x2="480" y2="120" stroke="var(--warn)" stroke-width="2"/>
+        <path d="M 420 130 Q 480 160 540 130" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#f7-arrow-o)"/>
+        <text x="480" y="180" text-anchor="middle" font-size="14" fill="currentColor">only via a persisted</text>
+        <text x="480" y="198" text-anchor="middle" font-size="14" fill="currentColor">training record (file/db)</text>
+        <text x="480" y="220" text-anchor="middle" font-size="15" fill="var(--ok)">if someone wrote it and read it back</text>
+      </svg>
+      <figcaption>Figure 7. The misconception: a direct line of memory from Session A straight into Session B. The difference to look at &#8212; that direct line does not exist (crossed out); the only path is the lower, curved one through a persisted record, and only if the program wrote it and read it back.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>A big enough window would make persistence unnecessary</h3>
+      <ul>
+        <li><strong>Right:</strong> window size only affects how much a single session's context can hold; it has no bearing on what happens after the session ends.</li>
+        <li><strong>Wrong:</strong> believing that if the context window were just big enough, the agent wouldn't need separate persistence, because the big window is itself a kind of long-term memory.</li>
+        <li><strong>Why:</strong> even on a one-million-token window, a fresh booking conversation that starts tomorrow begins with zero tokens of today's conversation in it. Conflating "big window" with "persistent memory" leads straight to skipping the deliberate storage step this section teaches.</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f8-title">
+        <title id="f8-title">Does a bigger context window carry memory into the next session?</title>
+        <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+        <rect x="40" y="80" width="240" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="160" y1="78" x2="160" y2="112" stroke="var(--warn)" stroke-width="2" stroke-dasharray="3 4"/>
+        <rect x="44" y="83" width="230" height="24" fill="var(--accent)" opacity="0.6"/>
+        <text x="160" y="126" text-anchor="middle" font-size="14" fill="currentColor">one 1,000,000-token window,</text>
+        <text x="160" y="144" text-anchor="middle" font-size="14" fill="currentColor">"today" and "tomorrow" treated as one bar</text>
+        <text x="160" y="178" text-anchor="middle" font-size="15" fill="var(--warn)">assumes size alone keeps content</text>
+        <text x="160" y="202" text-anchor="middle" font-size="15" fill="var(--warn)">across the session boundary</text>
+
+        <rect x="360" y="78" width="110" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="364" y="81" width="100" height="24" fill="var(--accent)" opacity="0.6"/>
+        <text x="415" y="120" text-anchor="middle" font-size="13" fill="currentColor">today, 1M-tok window, fills up</text>
+        <rect x="490" y="78" width="110" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="545" y="120" text-anchor="middle" font-size="13" fill="currentColor">tomorrow, same 1M-tok window</text>
+        <text x="545" y="138" text-anchor="middle" font-size="15" fill="var(--ok)">starts at 0 tokens</text>
+        <text x="480" y="178" text-anchor="middle" font-size="15" fill="currentColor">same size both times &#8212;</text>
+        <text x="480" y="202" text-anchor="middle" font-size="15" fill="var(--ok)">size never creates persistence</text>
+      </svg>
+      <figcaption>Figure 8. The wrong picture treats one huge window as if it spans "today" and "tomorrow" together. The right picture uses the same huge window size on both days, but tomorrow's still starts at zero &#8212; the one detail that differs is that window size never changes what the next session begins with.</figcaption>
+    </figure>
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>The assistant books equipment time in session A. In session B, three days later, the same student asks to check their booking. Which statement is correct?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="This assumes agents automatically remember prior interactions, which is the misconception flagged already in quiz 0001.">The assistant will recall the booking because it's an agent, and agents remember prior interactions</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: session B can only know about the booking if it was written to persisted storage, such as the calendar system, and session B reads that storage back.">The assistant will recall the booking only if session A's booking was written to persisted storage and session B reads it back</button></li>
+        <li><button type="button" data-correct="false" data-why="Window size changes how much one session's context can hold, not whether anything crosses into the next session.">The assistant will recall the booking only if session B's context window is large enough</button></li>
+        <li><button type="button" data-correct="false" data-why="It can know, but only through deliberate persistence, not automatically and not never; this overstates the limit in the other direction.">The assistant can never know about session A's booking, since nothing can cross between sessions</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>Retrieval and notes as memory <span class="section-time">9 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Explain how retrieval finds and returns the relevant piece of a large document instead of the whole thing.</li>
+      <li>Explain how notes and summaries carry small durable facts across sessions.</li>
+      <li>Choose which of the two fits a given piece of information the assistant needs.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>Section 1's facts about tokens, the window, and why pasting a whole document into context is costly, from <a href="#s1">Section 1</a>.</li>
+      <li>Section 2's point that nothing persists across sessions unless written out and read back deliberately, from <a href="#s2">Section 2</a>.</li>
+      <li>The model-requests, program-executes split from tool calling, from <a href="../quizzes/0001.json">quiz 0001</a> q2 and q6 &mdash; retrieval reuses this same split.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>Two practical patterns extend an agent's memory past the raw context window. <dfn>Retrieval</dfn> fetches just the relevant piece of a large stored document into context on demand. <dfn>Notes</dfn>, sometimes called summaries, write small durable facts out to storage and read them back later. Both appear in Anthropic's guidance on context engineering as ways to maintain information "beyond a single context window" (<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, "Effective context engineering for AI agents"</a>).</p>
+    <p>Retrieval's usual mechanics go by the name <dfn>RAG</dfn>, retrieval-augmented generation. A large document is split into chunks small enough for an embedding model's own limits. Each chunk is converted into an <dfn>embedding</dfn>, a numeric vector capturing its meaning, and stored in a vector store alongside the original text. At query time, the question is embedded the same way, and a similarity search returns the top-matching chunk or chunks &mdash; the only part that is actually pasted into context (<a href="https://www.databricks.com/blog/rag-workflow">Databricks, "End-to-End RAG Workflow"</a>). Chunk size is a real tradeoff: chunks too small lose the surrounding context a passage needs; chunks too large dilute the one relevant passage among a lot of unrelated text, and both hurt retrieval quality.</p>
+    <p>Retrieval's payoff is direct: it lets an agent work with documents far larger than any context window could hold at once, and it is far cheaper per request than pasting the whole document into every call, because only the retrieved chunk is billed as input tokens, tying straight back to Section 1's cost facts.</p>
+    <p>Notes work differently. The agent, or the surrounding program, writes a short, durable fact or summary to external storage at the point it is learned or confirmed &mdash; this is exactly Section 2's persistence mechanism, now named. A later session's setup step reads that fact back into the new session's otherwise-empty context. Choosing between the two comes down to the shape of the information: retrieval suits large, rarely-changing reference material queried with unpredictable questions, such as machine manuals; notes suit small structured facts that change occasionally and are needed at the start of many future sessions, such as a student's training status or an open booking. The two combine naturally in one assistant.</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>Chunk the document into pieces sized for the embedding model, balancing lost context against diluted relevance.</li>
+      <li>Embed every chunk once, and store the embeddings together with their source text.</li>
+      <li>At each question, embed the question the same way and retrieve only the closest-matching chunk or chunks.</li>
+      <li>Hand just that retrieved text to the model as the tool's result &mdash; never the whole document.</li>
+    </ul>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f9-title">
+        <title id="f9-title">Building retrieval for the laser-cutter manual: chunk, embed, store</title>
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            .f9-flow circle { animation: f9-flow 7s linear infinite; }
+            .f9-flow circle:nth-of-type(2) { animation-delay: 1.4s; }
+            .f9-flow circle:nth-of-type(3) { animation-delay: 2.8s; }
+          }
+          @keyframes f9-flow { 0% { opacity: 0; transform: translateX(0px); } 10% { opacity: 1; } 90% { opacity: 1; transform: translateX(460px); } 100% { opacity: 0; } }
+        </style>
+        <rect x="20" y="70" width="120" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="80" y="95" text-anchor="middle" font-size="14" fill="currentColor">laser-cutter</text>
+        <text x="80" y="113" text-anchor="middle" font-size="14" fill="currentColor">manual, 40 pages</text>
+
+        <g font-size="12" fill="currentColor" text-anchor="middle">
+          <rect x="180" y="40" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+          <text x="225" y="57">lens cleaning</text>
+          <rect x="180" y="72" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+          <text x="225" y="89">safe focal height</text>
+          <rect x="180" y="104" width="90" height="26" rx="4" fill="var(--accent)" opacity="0.7"/>
+          <text x="225" y="121">material settings</text>
+          <rect x="180" y="136" width="90" height="22" rx="4" fill="var(--accent)" opacity="0.4"/>
+          <text x="225" y="151">other section</text>
+          <rect x="180" y="162" width="90" height="22" rx="4" fill="var(--accent)" opacity="0.4"/>
+          <text x="225" y="177">other section</text>
+        </g>
+        <text x="225" y="24" text-anchor="middle" font-size="15" fill="currentColor">chunks</text>
+
+        <text x="350" y="24" text-anchor="middle" font-size="15" fill="currentColor">embeddings</text>
+        <g class="f9-flow">
+          <circle cx="350" cy="53" r="6" fill="var(--ok)"/>
+          <circle cx="350" cy="85" r="6" fill="var(--ok)"/>
+          <circle cx="350" cy="117" r="6" fill="var(--ok)"/>
+        </g>
+
+        <path d="M470 70 L470 160 Q470 180 490 180 L530 180 Q550 180 550 160 L550 70 Q550 50 530 50 L490 50 Q470 50 470 70 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="510" y="200" text-anchor="middle" font-size="14" fill="currentColor">vector store</text>
+        <text x="510" y="216" text-anchor="middle" font-size="12" fill="currentColor">(embeddings + text)</text>
+
+        <line x1="140" y1="100" x2="176" y2="100" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+        <line x1="270" y1="85" x2="316" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+        <line x1="390" y1="85" x2="466" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#f9-arrow)"/>
+        <defs>
+          <marker id="f9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>Figure 9. The manual is split into chunks sized for the embedding model, each chunk is embedded once into a vector, and every embedding is stored with its source text in a vector store. The moving dots mark that one-time embedding step; nothing here involves the model yet.</figcaption>
+    </figure>
+
+    <h3>Worked example: cleaning the lens vs. checking a training record</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>The laser-cutter manual is 40 pages. Pasting it whole into context on every request would cost thousands of tokens on every single call, most of it irrelevant to any one question.</p>
+      <p><strong>Why this idea applies here:</strong> the manual is exactly the kind of large, rarely-changing document retrieval is for, while a student's training status is exactly the kind of small, structured fact notes are for &mdash; the two tools in the same assistant need two different mechanisms.</p>
+      <ol>
+        <li>Build retrieval once: the assistant's <code>search_manuals</code> tool chunks the manual into sections, such as "lens cleaning," "safe focal height," and "material settings," and embeds each chunk once when the manual is loaded.</li>
+        <li>At question time: a student asks "how do I clean the lens?" The tool embeds that question, finds the "lens cleaning" chunk as the closest match, and returns only that paragraph to the model &mdash; a few hundred tokens instead of thousands.</li>
+        <li>Contrast with <code>check_training_record</code>: it is not retrieval at all. It reads one row &mdash; this student, this machine, trained or not &mdash; from the small persisted store that was written the day the student completed training, exactly Section 2's mechanism.</li>
+      </ol>
+      <p><strong>The result:</strong> the manual is retrieved fresh every time because it is long and rarely needs any one student's context; the training status is read as a note because it is small, per-student, and needed at the very start of the booking flow, before any searching would even make sense.</p>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="f10-title">
+        <title id="f10-title">Retrieving the lens-cleaning chunk by similarity search, next to reading the training record directly</title>
+        <style>
+          @media (prefers-reduced-motion: no-preference) {
+            #f10-dot { animation: f10-move 6s ease-in-out infinite; }
+          }
+          @keyframes f10-move { 0%, 8% { transform: translateX(0px); } 45%, 60% { transform: translateX(270px); } 95%, 100% { transform: translateX(270px); opacity: 0; } }
+        </style>
+        <text x="320" y="20" text-anchor="middle" font-size="18" fill="currentColor">Retrieval: "how do I clean the lens"</text>
+        <rect x="20" y="34" width="150" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="95" y="58" text-anchor="middle" font-size="13" fill="currentColor">student's question</text>
+        <rect x="200" y="34" width="110" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="255" y="58" text-anchor="middle" font-size="13" fill="currentColor">embed question</text>
+        <g font-size="11" fill="currentColor" text-anchor="middle">
+          <rect x="350" y="20" width="80" height="22" rx="4" fill="var(--accent)" opacity="0.35"/>
+          <text x="390" y="35">safe focal height</text>
+          <rect x="350" y="46" width="80" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+          <text x="390" y="61" fill="currentColor">lens cleaning</text>
+          <rect x="350" y="72" width="80" height="22" rx="4" fill="var(--accent)" opacity="0.35"/>
+          <text x="390" y="87">material settings</text>
+        </g>
+        <text x="390" y="104" text-anchor="middle" font-size="12" fill="currentColor">similarity search</text>
+        <rect x="460" y="34" width="150" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="535" y="52" text-anchor="middle" font-size="12" fill="currentColor">lens-cleaning chunk</text>
+        <text x="535" y="66" text-anchor="middle" font-size="12" fill="currentColor">(a few hundred tok) &#8594; model</text>
+        <circle id="f10-dot" cx="95" cy="54" r="6" fill="var(--ok)"/>
+        <line x1="170" y1="54" x2="196" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+        <line x1="310" y1="54" x2="346" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+        <line x1="430" y1="54" x2="456" y2="54" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+        <defs>
+          <marker id="f10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <line x1="20" y1="150" x2="620" y2="150" stroke="var(--rule)" stroke-width="1"/>
+        <text x="320" y="178" text-anchor="middle" font-size="18" fill="currentColor">Notes: check_training_record</text>
+        <rect x="20" y="192" width="200" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="120" y="212" text-anchor="middle" font-size="13" fill="currentColor">training record</text>
+        <text x="120" y="228" text-anchor="middle" font-size="12" fill="currentColor">(one row, this student)</text>
+        <line x1="220" y1="217" x2="420" y2="217" stroke="currentColor" stroke-width="2" marker-end="url(#f10-arrow)"/>
+        <rect x="420" y="192" width="200" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="520" y="217" text-anchor="middle" font-size="13" fill="currentColor">session start</text>
+        <text x="320" y="270" text-anchor="middle" font-size="16" fill="var(--muted)">no chunking, no embedding, no search &#8212; a direct read</text>
+      </svg>
+      <figcaption>Figure 10. Top: the question is embedded and compared to every stored chunk; only the closest match, "lens cleaning," is handed to the model. Bottom: the training record never goes through that search at all &#8212; it is read straight into the session's start, which is the difference between retrieval and a notes or database read.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>The model itself reads the manual</h3>
+      <ul>
+        <li><strong>Right:</strong> a program outside the model does the chunking, embedding, and similarity search, and only hands the model whatever chunk that search returns &mdash; the same division already seen for ordinary tool calls.</li>
+        <li><strong>Wrong:</strong> picturing the model reading through the whole document the way a person would skim it, the moment it "searches the manual."</li>
+        <li><strong>Why:</strong> believing the model "reads" the manual leads to skipping the chunking and embedding infrastructure entirely, and to expecting the model to somehow know the whole document from a single reference to it. In the assistant, <code>search_manuals("laser cutter", "lens cleaning")</code> never hands the model the whole laser-cutter manual; a program finds the closest chunk and returns only that text.</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f11-title">
+        <title id="f11-title">Does the model read the whole manual, or does a program hand it only a matched chunk?</title>
+        <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+
+        <rect x="40" y="86" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="85" y="108" text-anchor="middle" font-size="12" fill="currentColor">40-page manual</text>
+        <line x1="130" y1="104" x2="190" y2="104" stroke="var(--warn)" stroke-width="3" marker-end="url(#f11-arrow-w)"/>
+        <rect x="190" y="86" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="235" y="108" text-anchor="middle" font-size="12" fill="currentColor">model "reads" it</text>
+        <defs>
+          <marker id="f11-arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+          </marker>
+          <marker id="f11-arrow-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+          </marker>
+        </defs>
+        <text x="160" y="156" text-anchor="middle" font-size="14" fill="currentColor">like a person skimming the whole book</text>
+        <text x="160" y="196" text-anchor="middle" font-size="14" fill="var(--warn)">no chunking or search needed, wrongly assumed</text>
+
+        <rect x="360" y="70" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="405" y="92" text-anchor="middle" font-size="12" fill="currentColor">40-page manual</text>
+        <line x1="450" y1="88" x2="480" y2="88" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+        <rect x="480" y="70" width="90" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text x="525" y="86" text-anchor="middle" font-size="11" fill="currentColor">program: chunk,</text>
+        <text x="525" y="100" text-anchor="middle" font-size="11" fill="currentColor">embed, search</text>
+        <line x1="525" y1="106" x2="480" y2="140" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+        <rect x="400" y="140" width="160" height="36" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="480" y="162" text-anchor="middle" font-size="12" fill="currentColor">one matched chunk only</text>
+        <line x1="400" y1="158" x2="330" y2="158" stroke="var(--ok)" stroke-width="2" marker-end="url(#f11-arrow-o)"/>
+        <text x="365" y="150" text-anchor="middle" font-size="11" fill="currentColor">&#8594; model</text>
+        <text x="480" y="202" text-anchor="middle" font-size="14" fill="var(--ok)">model never sees the rest of the manual</text>
+      </svg>
+      <figcaption>Figure 11. The wrong picture skips straight from manual to model, as if the model skims the whole book. The right picture puts a program in between that chunks, embeds, and searches &#8212; the model only ever sees the one matched chunk it returns, the same division already seen for tool calls generally.</figcaption>
+    </figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>Retrieval always finds the answer if it's in the manual</h3>
+      <ul>
+        <li><strong>Right:</strong> retrieval can miss or return the wrong chunk because of imperfect chunking, a mismatch between how the question is phrased and how the manual's text is phrased, or a gap in the knowledge base.</li>
+        <li><strong>Wrong:</strong> assuming similarity search is exhaustive &mdash; if the fact is genuinely written in the manual, retrieval will always surface it.</li>
+        <li><strong>Why:</strong> Databricks calls poor retrieval "the most common RAG failure mode"; a safety warning that spans the end of one chunk and the start of the next may not score as the top match for either chunk individually, so a question asking specifically about it can retrieve neither, and nothing in the system flags that the miss happened (<a href="https://www.databricks.com/blog/rag-workflow">Databricks, "End-to-End RAG Workflow"</a>).</li>
+      </ul>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="f12-title">
+        <title id="f12-title">Is similarity search exhaustive, or can it miss a passage that is really in the manual?</title>
+        <rect x="20" y="40" width="280" height="190" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+        <rect x="340" y="40" width="280" height="190" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="160" y="62" text-anchor="middle" font-size="20" fill="var(--warn)">&#10007; Wrong</text>
+        <text x="480" y="62" text-anchor="middle" font-size="20" fill="var(--ok)">&#10003; Right</text>
+        <text x="160" y="92" text-anchor="middle" font-size="14" fill="currentColor">"if it's in the manual,</text>
+        <text x="160" y="110" text-anchor="middle" font-size="14" fill="currentColor">retrieval will find it"</text>
+        <rect x="60" y="130" width="200" height="30" rx="4" fill="var(--accent)" opacity="0.5"/>
+        <text x="160" y="150" text-anchor="middle" font-size="13" fill="currentColor">safety warning, one chunk</text>
+        <text x="160" y="200" text-anchor="middle" font-size="24" fill="var(--warn)">&#10003;</text>
+        <text x="160" y="218" text-anchor="middle" font-size="13" fill="var(--warn)">assumed always matched</text>
+
+        <rect x="360" y="110" width="110" height="36" rx="4" fill="var(--accent)" opacity="0.5"/>
+        <text x="415" y="132" text-anchor="middle" font-size="11" fill="currentColor">chunk N (end)</text>
+        <rect x="470" y="110" width="110" height="36" rx="4" fill="var(--accent)" opacity="0.5"/>
+        <text x="525" y="132" text-anchor="middle" font-size="11" fill="currentColor">chunk N+1 (start)</text>
+        <line x1="470" y1="105" x2="470" y2="150" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="470" y="98" text-anchor="middle" font-size="11" fill="var(--warn)">warning split here</text>
+        <text x="480" y="178" text-anchor="middle" font-size="13" fill="currentColor">neither half scores as the top match</text>
+        <rect x="420" y="190" width="120" height="30" rx="4" fill="none" stroke="var(--warn)" stroke-width="2"/>
+        <text x="480" y="210" text-anchor="middle" font-size="13" fill="var(--warn)">"not found"</text>
+      </svg>
+      <figcaption>Figure 12. The wrong picture assumes a fact present in the manual is always retrieved. The right picture shows the exact way it can fail: a safety warning split across the end of one chunk and the start of the next can score too low in both, so a direct question about it comes back "not found" even though the manual covers it.</figcaption>
+    </figure>
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>The assistant's search_manuals tool is asked about replacing the laser tube. The manual does cover this, but the answer comes back "not found in the manual." What is the most likely explanation?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The model never held the manual's contents in the first place, so there is nothing for it to forget between questions.">The model forgot the manual's contents between questions</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: the relevant text may have been split awkwardly across chunk boundaries, or phrased very differently from the question, so the similarity search didn't surface it as a top match.">The retrieved chunk or chunks didn't match well &mdash; the relevant text may have been split awkwardly across chunks or phrased differently from the question</button></li>
+        <li><button type="button" data-correct="false" data-why="A single short 'not found' answer is far from any window's limit; overflow would look like a rejected request or a cut-off answer, not a clean miss.">The context window overflowed</button></li>
+        <li><button type="button" data-correct="false" data-why="A student's training record is an unrelated, per-student fact; it has no bearing on whether the laser-tube passage was retrieved from the manual.">The training record for this student says they aren't trained on this machine</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <section id="main-points">
+    <h2>Main points <span class="section-time">1 min</span></h2>
+    <div class="box main-points">
+      <ul>
+        <li>A token is the model's own unit of text, not a word; the context window is a fixed maximum token count shared by everything sent in and generated out on one call.</li>
+        <li>Everything already in an agent run's context &mdash; system prompt, tool definitions, every prior message and tool result &mdash; is resent and re-billed on every later call, so cost and latency both grow as a run goes on.</li>
+        <li>Within one run, tool results accumulate into context step by step; across sessions, by default nothing survives, no matter the window's size.</li>
+        <li>Cross-session memory is never automatic: it exists only when a program deliberately writes a fact to storage and reads it back when the next session starts.</li>
+        <li>Retrieval chunks a large document, embeds the chunks, and returns only the closest-matching piece to a query &mdash; never the whole document, and not guaranteed to find the right piece every time.</li>
+        <li>Notes and summaries persist small, durable, structured facts, like a training record, across sessions; retrieval and notes solve different problems and often combine in one assistant.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read or watch next:</strong> <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude Platform Docs, "Context windows"</a>, for the exact mechanics of what counts toward the window and how overflow is handled.</p>
+    <ul>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, "Effective context engineering for AI agents"</a>: just-in-time retrieval and the memory-tool pattern for cross-session persistence.</li>
+      <li><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">OpenAI Help, "What are tokens and how to count them?"</a>: the token/word ratio and per-token pricing basics.</li>
+      <li><a href="https://www.databricks.com/blog/rag-workflow">Databricks, "End-to-End RAG Workflow"</a>: chunking, embeddings, similarity search, and why retrieval sometimes fails.</li>
+    </ul>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper.</p>
+    <p>When you want to check what stuck, ask me for a quiz on this lesson with <code>/quiz</code>.</p>
+  </footer>
+
+</main>
+<script>
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    var list = box.querySelector(".why-list");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var right = button.getAttribute("data-correct") === "true";
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          if (b.getAttribute("data-correct") === "true") { b.classList.add("right"); }
+        });
+        if (!right) { button.classList.add("wrong"); }
+        if (out) { out.textContent = (right ? "Right. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+        if (list) {
+          buttons.forEach(function (b) {
+            if (b === button) { return; }
+            var li = document.createElement("li");
+            var tag = b.getAttribute("data-correct") === "true" ? "Right answer: " : "Also wrong: ";
+            li.textContent = tag + b.textContent + " - " + (b.getAttribute("data-why") || "");
+            list.appendChild(li);
+          });
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

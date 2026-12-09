@@ -1,0 +1,51 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflow and agent design for the makerspace assistant",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your teammate argues the booking assistant must be 'an agent' because, for every request, it calls three different tools and the model is invoked at each step. In one or two sentences, what is the one question about the system that actually tells you whether it is a workflow or an agent, no matter how many tools or model calls it uses?"
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O4",
+      "stem": "For every laser-cutter booking request, your team's code calls check_calendar, then calls check_training_record, then, using an if/else rule on what those two calls returned, either calls book_slot or writes a message naming the missing requirement. This same three-step sequence, in this order, runs for every request that comes in. Is this piece a workflow or an agent, and what one fact about it makes that the right label?"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "A student types a free-form question into the makerspace assistant. For one student's question, the model calls search_manuals twice and then writes a final answer; for a different student's question, it calls check_calendar once, asks a follow-up question, then calls search_manuals before answering. At each step, the model itself is the one looking at the conversation so far and picking which of these to do next. Which of these best explains why this piece is an agent rather than a workflow?",
+      "options": [
+        {"id": "a", "text": "Because the model decides which action to take at each step, rather than the code fixing that path in advance"},
+        {"id": "b", "text": "Because it can call more than one kind of tool, and a workflow is limited to calling a single tool"},
+        {"id": "c", "text": "Because the exact order of calls can't be predicted ahead of time, and unpredictability is what makes a system an agent"},
+        {"id": "d", "text": "Because the model is given a longer, more detailed prompt describing its role and the tools it can use"},
+        {"id": "e", "text": "Because this piece uses a more capable or more expensive model than the booking workflow does"},
+        {"id": "f", "text": "Because the team built it with an agent framework or SDK instead of writing the steps directly in code"}
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Every laser-cutter booking request needs the exact same check: look up whether that student completed laser-cutter safety training, and if not, refuse with one of three fixed messages naming the missing module. This check runs several hundred times a day, and your sponsor's model budget is small. Should your team build this check as a fixed workflow or as an agent? Name the better choice and the one main reason, tied to this check's own traits, that makes it the better one."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A student describes, in their own words, a problem with a 3D print - it keeps warping, the first layer won't stick, or a dozen other things - without naming which machine, filament or setting is involved. The assistant needs to figure out, case by case, which manual section(s) might help, and for some complaints it has to ask the student a clarifying question before it can tell which section is relevant. Should your team build this piece as a fixed workflow or as an agent? Name the better choice and the one main reason, tied to this piece's own traits, that makes it the better one."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your team's booking-confirmation step always runs the same four actions in the same order: check_calendar, check_training_record, book_slot, send_confirmation. The one wrinkle: on rare occasions check_training_record fails because the training system is briefly down, and the team wants to just retry it once, a few minutes later, before continuing on to book_slot. Your teammate says: 'Let's add one more if/else branch for that retry and keep this whole step as a workflow - we don't need to turn it into an agent just for that.' Is your teammate right? In one or two sentences, explain why that is or isn't the right call."
+    }
+  ]
+}
