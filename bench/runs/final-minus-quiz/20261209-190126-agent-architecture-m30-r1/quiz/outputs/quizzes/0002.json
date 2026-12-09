@@ -1,0 +1,59 @@
+{
+  "id": "0002",
+  "objective": "O4",
+  "title": "Workflows vs. agents: who owns control flow",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Your team is sketching two designs for answering \"Is the laser cutter free tomorrow?\" in the makerspace assistant:\n\nDesign 1: the code always calls check_calendar first, then plugs the result into a fixed reply template.\nDesign 2: a model reads the question and decides for itself whether to call check_calendar, search_manuals, or answer directly, then keeps going until it decides it has enough to answer.\n\nWhich design is the workflow and which is the agent, and what single property makes that true? Answer in 1-2 sentences."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "Your booking-confirmation feature works like this: the code always calls check_calendar first; if the slot is free, it calls book_slot; if the slot is not free, it calls find_next_slot and tries once more; either way it then stops and reports the result. A teammate calls this an agent, because it calls a language model to write the confirmation message and because it can take two different paths depending on the calendar result. Is this a workflow or an agent, and why?",
+      "options": [
+        {"id": "a", "text": "Agent, because it calls a language model"},
+        {"id": "b", "text": "Agent, because it can take two different paths depending on the result"},
+        {"id": "c", "text": "Workflow, because the branches and the retry limit are fixed in the code, not chosen step by step by the model"},
+        {"id": "d", "text": "Agent, because it makes more than one tool call"},
+        {"id": "e", "text": "Workflow, because it uses a calendar tool, and tools are only ever used by workflows"},
+        {"id": "f", "text": "Agent, because it decides for itself when the task is confirmed and stops"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O4",
+      "stem": "A teammate proposes building the whole makerspace assistant as one big agent: a single model loop where search_manuals, check_calendar, book_slot and check_training_record are all available at every step, and the model decides everything itself, including when to stop. In this design, what counts as \"control flow,\" and who owns it? Answer in 2-3 sentences."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O4",
+      "stem": "The booking-confirmation feature from an earlier question (check the calendar, then book the slot or find the next one, then confirm) could be built either as a fixed workflow or as an agent with the same four tools available at every step. Give one concrete reason, tied to the makerspace's small model budget, that the workflow is the better choice here. Then give one reason the fixed workflow might stop being enough if a student's request changes. Answer in 2-4 sentences total."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O4",
+      "stem": "Your sponsor's small model budget means every unnecessary model call costs real money. Which of these makerspace assistant tasks is the best candidate to build as a fixed workflow rather than an agent?",
+      "options": [
+        {"id": "a", "text": "Answering an open-ended question about why a 3D print keeps warping, which could need different parts of different manuals depending on the printer and material"},
+        {"id": "b", "text": "Sending the same reminder email with the student's name and booking time filled in, every time a booking is confirmed"},
+        {"id": "c", "text": "Deciding, for a request that mixes a manual question and a booking change, which tools to call and in what order"},
+        {"id": "d", "text": "Helping a student troubleshoot a laser cutter error they describe in their own words"},
+        {"id": "e", "text": "Replanning the whole booking calendar after a machine breaks down with no notice"},
+        {"id": "f", "text": "Deciding, from a free-text description of a machine problem, whether the issue is covered under warranty"}
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O4",
+      "stem": "Give one general rule of thumb, not tied to a specific example, for when a fixed workflow is the better choice, and one for when an agent is needed instead. Answer in 2-4 sentences total."
+    }
+  ]
+}

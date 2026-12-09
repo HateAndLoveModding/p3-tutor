@@ -1,0 +1,56 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "Design 1 is the workflow and Design 2 is the agent, because in Design 1 the code decides the fixed next step no matter what the input is, while in Design 2 the model decides at each step what happens next.",
+      "accepted": [
+        "Design 1 is the workflow, Design 2 is the agent, because the code owns the sequence of steps in Design 1 but the model owns it in Design 2",
+        "Design 1 workflow, Design 2 agent: who decides the next step, the code or the model"
+      ],
+      "rationale": "The property that separates them is who owns control flow: in Design 1 the code always runs check_calendar then the template, regardless of what the question was, so the code decides the step. In Design 2 the model itself chooses which action to take and whether to keep going, so the model decides the step. An answer that points to the model being called, or to Design 2 having more steps, instead of to who decides the next step, shows M3 or M4."
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The sequence of possible paths here (free -> book_slot; not free -> find_next_slot -> book or stop) and the one retry are all fixed in the code ahead of time. The model is only used to word the confirmation message, not to choose which tool runs next or whether to retry, so the code owns control flow and this is a workflow, not an agent.",
+      "distractors": {
+        "a": "M3",
+        "b": "M5",
+        "d": "M4",
+        "f": "M7"
+      }
+    },
+    {
+      "id": "q3",
+      "answer": "Control flow is the decision of what happens next at each step, meaning which tool to call and when to stop, and in this design the model owns that decision at every step.",
+      "accepted": [
+        "Control flow is what tool runs next and when to stop; the model owns it here, not the code",
+        "The model owns control flow, since the code just runs whatever the model asks for instead of deciding the order itself"
+      ],
+      "rationale": "Because no code in this design fixes an order of tools or a stopping rule ahead of time, every choice of which tool to call and when the task is done is made by the model at run time. The code's job shrinks to carrying out whatever the model requests, which is exactly what makes this an agent rather than a workflow."
+    },
+    {
+      "id": "q4",
+      "answer": "The workflow is cheaper and more predictable because the steps and branches (check, then book or find-next, then confirm) are known in advance, so the code runs that short fixed sequence and calls the model only to word the message, instead of paying for a model call to decide each step. It stops being enough if a request needs a path the workflow did not anticipate, such as booking into any free machine among several, which needs the model to decide the order of tool calls itself.",
+      "rationale": "This is the central trade-off for O4: a workflow is cheaper and more reliable exactly because it fixes the predictable part of the task in code, so the model is only paid for where it adds value (e.g. wording a message), not for deciding steps that are already known. A workflow breaks down once the real path depends on information only available at run time, in a way that cannot be enumerated as a fixed set of branches in advance; that is when an agent earns its extra cost. An answer that gives a reason unrelated to predictability or cost (e.g. 'workflows are simpler to code') is incomplete; an answer that says a workflow is always worse because it is 'less flexible,' without weighing cost or predictability, shows M6."
+    },
+    {
+      "id": "q5",
+      "answer": "b",
+      "rationale": "Sending a reminder email with the student's name and time filled in is the same fixed sequence every time: no step depends on reasoning about varied input, so a workflow does it reliably and far more cheaply than paying for a model to decide anything. Every other option needs a decision that depends on free-text input or on information only available at run time (which manual section applies, which tools to call in what order, how to troubleshoot an open-ended description, how to replan a disrupted calendar, or whether free text describes a warranty case), so the path cannot be fixed in code ahead of time and an agent is the better fit.",
+      "distractors": {
+        "a": "M6",
+        "e": "M6"
+      }
+    },
+    {
+      "id": "q6",
+      "answer": "Use a fixed workflow when the steps, branches and stopping point for a task are known and limited in advance, so the code can decide control flow cheaply and reliably; use an agent when the right path cannot be planned ahead of time, because it genuinely depends on what comes back at each step or on input that varies too much to enumerate, so the model needs to decide control flow itself.",
+      "accepted": [
+        "Workflow when the task's steps and branches are predictable ahead of time; agent when the path depends on run-time results or varies too much to fix in code"
+      ],
+      "rationale": "This is the decision rule the objective asks for: predictability of the steps, not the presence of a model call or the number of steps, is what should decide the architecture. An answer that recommends an agent by default for flexibility, without naming predictability or cost as the deciding factor, shows M6."
+    }
+  ]
+}

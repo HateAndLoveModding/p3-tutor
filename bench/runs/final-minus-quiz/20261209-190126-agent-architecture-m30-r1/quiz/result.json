@@ -1,0 +1,74 @@
+{
+  "is_error": false,
+  "duration_api_ms": 205046,
+  "num_turns": 14,
+  "stop_reason": "end_turn",
+  "session_id": "037a6cb4-e9a6-403a-8179-6d3afab083a4",
+  "total_cost_usd": 0.6740262,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 56381,
+    "cache_read_input_tokens": 275944,
+    "output_tokens": 16861,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 56381,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 314,
+        "cache_read_input_tokens": 59587,
+        "cache_creation_input_tokens": 1928,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1928
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "claude-sonnet-5": {
+      "inputTokens": 14,
+      "outputTokens": 16861,
+      "cacheReadInputTokens": 275944,
+      "cacheCreationInputTokens": 56381,
+      "webSearchRequests": 0,
+      "costUSD": 0.6740262,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "canonicalModel": "claude-sonnet-5",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013WAspjtLjMqosegPFWNr6N",
+      "tool_input": {
+        "command": "echo \"--- quizzes ---\" && ls quizzes/ 2>/dev/null && echo \"--- keys ---\" && ls keys/ 2>/dev/null && echo \"--- lessons ---\" && ls lessons/ 2>/dev/null && echo \"--- learning-records ---\" && ls learning-records/ 2>/dev/null",
+        "description": "List quizzes, keys, lessons, learning-records directories"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The quiz is written: `quizzes/0002.json`, with its key at `keys/0002.json`, six items on objective O4 (workflows vs. agents).\n\n- **q1** (short) – label two concrete assistant designs as workflow/agent and name the deciding property\n- **q2** (mcq, 6 options) – judge an ambiguous booking-confirmation feature a teammate wrongly calls an \"agent\"\n- **q3** (short) – define control flow and say who owns it in an all-agent assistant design\n- **q4** (short) – weigh cost/predictability for the booking-confirmation feature, and when it breaks down\n- **q5** (mcq, 6 options) – pick the best fixed-workflow candidate among six makerspace tasks\n- **q6** (short) – state the general rule of thumb for choosing workflow vs. agent\n\nYou can ask me anything about it, or ask for a lesson on O4 first if you'd like to go through the material before taking it.",
+  "ttft_ms": 5204,
+  "ttft_stream_ms": 1544,
+  "time_to_request_ms": 90,
+  "type": "result",
+  "duration_ms": 205519,
+  "uuid": "e173208e-fabc-4c01-8484-a37d28842f58"
+}

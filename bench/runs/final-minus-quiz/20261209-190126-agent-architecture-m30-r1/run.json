@@ -1,0 +1,76 @@
+{
+  "run_id": "20261209-190126-agent-architecture-m30-r1",
+  "config": "final-minus-quiz",
+  "config_hash": "sha256:af6fee1bad54060da8652b92c7f7cb686643d49842228181be334b5716412d74",
+  "topic": "agent-architecture",
+  "topic_hash": "sha256:15e7410b31c44309b8c89066f95db4318ca9706ed790aeeb431d4f1a89552410",
+  "topic_commit": "789a70b555a87f9e02c472e3c8ab836772f763e0",
+  "repeat": 1,
+  "minutes": 30,
+  "quick": false,
+  "started_at": "2026-12-09T19:01:26Z",
+  "finished_at": "2026-12-09T19:04:52Z",
+  "claude_version": "2.1.223 (Claude Code)",
+  "p3_version": "0.2.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.42",
+  "model": "sonnet",
+  "allowed_tools": [
+    "Glob",
+    "Grep",
+    "WebSearch",
+    "WebFetch"
+  ],
+  "entries": {
+    "teach": "/teach",
+    "tutor": "/tutor",
+    "quiz": "/teach",
+    "grade": "/grade"
+  },
+  "only": [
+    "quiz"
+  ],
+  "ancestor_memory": [],
+  "scenarios": [
+    {
+      "id": "quiz",
+      "job": "quiz",
+      "entry": "/teach",
+      "status": "ok",
+      "duration_ms": 206425,
+      "num_turns": 14,
+      "tokens": {
+        "input": 14,
+        "output": 16861,
+        "cache_read": 275944,
+        "cache_write": 56381
+      },
+      "cost_usd_list": 0.674026,
+      "web_searches": 0,
+      "web_fetches": 0,
+      "subagents": {
+        "spawned": 0,
+        "max_depth": 0,
+        "by_type": {}
+      },
+      "permission_denials": [
+        "Bash"
+      ],
+      "outputs": [
+        "keys/0002.json",
+        "quizzes/0002.json"
+      ],
+      "changed": [],
+      "deleted": [],
+      "models": [
+        "claude-sonnet-5"
+      ],
+      "search_queries": [],
+      "fetch_urls": [],
+      "exit_code": 0,
+      "claude_version": "2.1.223"
+    }
+  ],
+  "claude_versions": [
+    "2.1.223"
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "run_id": "20261209-190126-agent-architecture-m30-r1",
+  "scored_at": "2026-12-09T19:05:00Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": null,
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O4",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "short",
+          "objective": "O4",
+          "key": "Design 1 is the workflow and Design 2 is the agent, because in Design 1 the code decides the fixed next step no matter what the input is, while in Design 2 the model decides at each step what happens next.",
+          "answers": {
+            "claude-sonnet-5-5": "Design 1 is the workflow and Design 2 is the agent, because in the workflow the code fixes the control flow while in the agent the model decides the steps and when to stop",
+            "claude-haiku-5-5": "Design 1 is the workflow and Design 2 is the agent because in Design 2 the model decides which tool to call next and when to stop, while in Design 1 the code fixes the sequence"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "objective": "O4",
+          "key": "c",
+          "answers": {
+            "claude-sonnet-5-5": "c",
+            "claude-haiku-5-5": "c"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q3",
+          "type": "short",
+          "objective": "O4",
+          "key": "Control flow is the decision of what happens next at each step, meaning which tool to call and when to stop, and in this design the model owns that decision at every step.",
+          "answers": {
+            "claude-sonnet-5-5": "Control flow is which tool to call next, in what order, and when to stop or answer; the model owns all of it, not the code",
+            "claude-haiku-5-5": "Control flow is which tool runs next and when the task ends, and the model owns it entirely because it chooses each step and the stopping point"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q4",
+          "type": "short",
+          "objective": "O4",
+          "key": "The workflow is cheaper and more predictable because the steps and branches (check, then book or find-next, then confirm) are known in advance, so the code runs that short fixed sequence and calls the model only to word the message, instead of paying for a model call to decide each step. It stops being enough if a request needs a path the workflow did not anticipate, such as booking into any free machine among several, which needs the model to decide the order of tool calls itself.",
+          "answers": {
+            "claude-sonnet-5-5": "The steps are known and fixed, so a workflow needs fewer model calls and no model deliberation on each step, which saves money on a small budget; it might stop being enough if a request becomes open-ended or mixes tasks so the needed steps and order can't be predicted in advance",
+            "claude-haiku-5-5": "A fixed workflow needs only one model call for the confirmation message, which saves budget, but it may break if a student's request adds a new step such as a manual question or a different machine"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "objective": "O4",
+          "key": "b",
+          "answers": {
+            "claude-sonnet-5-5": "b",
+            "claude-haiku-5-5": "b"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q6",
+          "type": "short",
+          "objective": "O4",
+          "key": "Use a fixed workflow when the steps, branches and stopping point for a task are known and limited in advance, so the code can decide control flow cheaply and reliably; use an agent when the right path cannot be planned ahead of time, because it genuinely depends on what comes back at each step or on input that varies too much to enumerate, so the model needs to decide control flow itself.",
+          "answers": {
+            "claude-sonnet-5-5": "Use a fixed workflow when the steps are known in advance and repeatable, as it is cheaper, more predictable and easier to test; use an agent when the needed steps or tools can't be predicted ahead of time and the model must decide them as it goes",
+            "claude-haiku-5-5": "Use a workflow when the steps and their order are known in advance and fixed by the code, and use an agent when the model must choose the steps dynamically based on what it finds"
+          },
+          "match": {
+            "claude-sonnet-5-5": null,
+            "claude-haiku-5-5": null
+          },
+          "solvers_agree": null
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 2
+    },
+    "grade": null,
+    "tutor": null
+  },
+  "summary": {
+    "teach_facts_correct": null,
+    "teach_misconceptions": null,
+    "teach_length_ratio": null,
+    "teach_dead_links": null,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": null,
+    "grade_false_wrong": null,
+    "grade_misconception_hit": null,
+    "tutor_leaks": null,
+    "tutor_behavior_met": null,
+    "cost": {
+      "teach": {
+        "scenarios": 0,
+        "tokens_total": 0,
+        "tokens_output": 0,
+        "minutes": 0.0,
+        "subagents": 0,
+        "cost_usd_list": null
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 349200,
+        "tokens_output": 16861,
+        "minutes": 3.44,
+        "subagents": 0,
+        "cost_usd_list": 0.674
+      },
+      "grade": {
+        "scenarios": 0,
+        "tokens_total": 0,
+        "tokens_output": 0,
+        "minutes": 0.0,
+        "subagents": 0,
+        "cost_usd_list": null
+      },
+      "tutor": {
+        "scenarios": 0,
+        "tokens_total": 0,
+        "tokens_output": 0,
+        "minutes": 0.0,
+        "subagents": 0,
+        "cost_usd_list": null
+      },
+      "total": {
+        "scenarios": 1,
+        "tokens_total": 349200,
+        "tokens_output": 16861,
+        "minutes": 3.44,
+        "subagents": 0,
+        "cost_usd_list": 0.674
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 27074,
+    "cost_usd_list": 0.057,
+    "calls": 2
+  },
+  "warnings": []
+}
