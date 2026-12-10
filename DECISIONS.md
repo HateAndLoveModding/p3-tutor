@@ -97,7 +97,7 @@ The overall quality increased from 4 to 5. That is because of the diagrams. They
 Which components did `final` keep and which did it drop, and what rule did you use to decide?
 Then name one change anywhere on the ladder that did not pay off: what you expected, what you measured, and what you did about it.
 
-TODO: your answer to prompt 4.
+Generally the subagent did not pay off. They cost a lot of tokens for no noticeable value. I dropped all but one. The graphic designer subagent. That is worth the cost because the diagrams are definitely useful. They definitely helped my understand things faster and easier and made the lesson much more engaging. I kept all the skills. The skills did the heavy lifting in defining how things should be structured and the dos and don'ts of how I like to learn. I would say esspecially the grader review subagent (c2, defined in round 2, actually in round 3). It didn't add anything. That is what I expected and saw because I didn't know what I wanted it to do so I basically just said to look over everything and make sure it is clear. After seeing no improvement, I removed it for the final.
 
 ---
 
@@ -116,7 +116,9 @@ You reviewed `final` openly, knowing you built it, and then compared it with `c0
 Give the blind tally for each job, and say where it agreed with your open reviews and where it did not.
 Where they disagreed, say what you think happened.
 
-TODO: your answer to prompt 6.
+It was very easy for me to tell which one was which. Usually I could tell by just looking at it and the structure of the output. The skills provide very identifiable and consistent answers so it was very easy for me to tell which was which. For teach, grade, and quiz I prefer the final over the baseline. There were two prompts in the tutor that for whatever reason I didn't like as much so I knowingly chose baseline or tie. 
+
+For the tutor the judge liked the baseline more. I agree with my blind picks. Personally most of the things the judge flagged I won't say anything about or I don't think is a real problem. As far as the teach skill the judge liked the baseline more because the final never mentioned compaction. I noticed that and I thought it was interesting and am curious why claude rarely to never added that after the baseline. I personally don't think compaction is not that important and generally not the best solution to the context problem. That being said I still think final is better with the structure and the diagrams. For the grader, the judge agreed everytime for both baseline and final. I chose final for the preference of feedback style and not correctness. 
 
 ---
 
@@ -126,7 +128,9 @@ You tuned the tutor on the shared topic only.
 On your test topic, did `final` still beat `c0-baseline`, and was the gain smaller, the same, or larger than on the shared topic?
 Give one number or one quote from each config's output on it.
 
-TODO: your answer to prompt 7.
+One thing that I think the baseline did better than final was explaing things at the beginning. I didn't notice that on a topic I was much more familiar with. I would say other than that the difference was about the same. 
+Final: "Double-check a whole expression with the recursion: FV(x) = {x}, FV(M N) = FV(M) ∪ FV(N), FV(λx. M) = FV(M) \ {x} - a lone variable is free in itself, an application's free variables are both sides combined, and wrapping a body in λx removes x from that body's free variables because λx just bound it (Wikipedia, "Lambda calculus"; Wikipedia, "Lambda calculus definition")."
+Baseline: "Formally, the free variables of an expression, written FV, follow three rules (Aiken, Lambda Calculus, Stanford CS242 Lecture 4, slide 11):"
 
 ---
 
@@ -136,7 +140,7 @@ The bench's judge scored your lessons' facts and your tutor's replies.
 Label ten of the items it judged yourself, before you look at its verdicts.
 On how many of the ten did you agree with it, and what was one disagreement about?
 
-TODO: your answer to prompt 8.
+I agreed with the judge on all 10 items. I agreed that the judge graded the prompts accurately with the specific criteria, but I disagree with some of the criteria. Some of the prompts the judge went further than I did. 
 
 ---
 
@@ -146,4 +150,4 @@ What you tried, what it showed, and the one number that says so.
 For the length study, give the outcome your `PREREG.md` rule points to.
 If you did not take a stretch, write "No stretch."
 
-TODO: your answer to prompt 9.
+No stretch. Been working on this project I would guess 60+ hours.

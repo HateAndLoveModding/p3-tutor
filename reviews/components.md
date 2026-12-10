@@ -117,4 +117,4 @@ Check your answer"
 - Purpose: I think to handle the quiz key so that it wasn't leaked to the skill.
 - With and without: no quick round; configs/c3-split (without, grading in the main conversation) and configs/final (with)
 - Review: I do not think anything was leaked to the skill.
-- Kept in final: I think so.
+- Kept in final: Yes
