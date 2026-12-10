@@ -1,76 +1,109 @@
 {
   "id": "0001",
   "objective": "O1",
-  "title": "Reservoir sampling in simulation",
+  "title": "The Y combinator and evaluation order",
   "items": [
     {
       "id": "q1",
-      "type": "numeric",
+      "type": "short",
       "objective": "O1",
-      "stem": "A queueing simulation keeps a reservoir of k = 5 customer records with Algorithm R, numbering records from 1. Customer 40 arrives. What is the probability that customer 40 is written into slot 3 at that moment? Give a decimal."
+      "stem": "Reduce the term (λx.λy.x) a ((λz.z z)(λz.z z)) once with normal order and once with applicative order. For each strategy, give the normal form it reaches, or say that it never terminates."
     },
     {
       "id": "q2",
-      "type": "short",
+      "type": "mcq",
       "objective": "O1",
-      "stem": "A classmate wrote this reservoir sampler for a simulation's output stream, with k slots:\n\nR = []\nfor i, x in enumerate(stream):      # i = 0, 1, 2, ...\n    if i < k:\n        R.append(x)\n    else:\n        j = random.randint(1, i)    # 1..i inclusive\n        if j < k:\n            R[j] = x\n\nOne particular record is in the final sample on every run. Which record is it, and what in the code causes it? Answer in one or two sentences."
+      "stem": "Alice and Bob reduce the same lambda term T. Alice uses normal order and reaches the normal form λy.y. Bob uses applicative order, and his reduction also terminates in a normal form. What can you conclude about Bob's result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It may be a different normal form, because the two strategies substitute in a different order"
+        },
+        {
+          "id": "b",
+          "text": "It cannot exist, because applicative order loops whenever normal order terminates"
+        },
+        {
+          "id": "c",
+          "text": "It is λy.y, because a term reduces to at most one normal form"
+        },
+        {
+          "id": "d",
+          "text": "It is λy.y only if T contains no argument that its function ignores"
+        },
+        {
+          "id": "e",
+          "text": "It may be any normal form beta-equivalent to T, which need not be λy.y itself"
+        },
+        {
+          "id": "f",
+          "text": "It is λy.y, but Bob must have needed more beta steps than Alice did"
+        }
+      ]
     },
     {
       "id": "q3",
-      "type": "mcq",
+      "type": "numeric",
       "objective": "O1",
-      "stem": "A particle-detector simulation emits collision events one at a time. You do not know how many events the run will produce, and you can store only 100. Which scheme gives every event the same probability of being among the 100 stored at the end of the run?",
-      "options": [
-        {"id": "a", "text": "Store the first 100 events and ignore every event after them"},
-        {"id": "b", "text": "Accept event i with probability 100/i and overwrite the oldest stored event"},
-        {"id": "c", "text": "Accept each event with probability 1/2 and overwrite a random stored event"},
-        {"id": "d", "text": "Accept event i with probability 100/i and overwrite a random stored event"},
-        {"id": "e", "text": "Accept each event with probability 100/N, N being the run length planned beforehand"},
-        {"id": "f", "text": "Store every 1000th event and drop the oldest stored event when storage is full"}
-      ]
+      "stem": "Treat + and * as built-in operators whose arguments are reduced like any other subterm, with no sharing of results. Under normal order, how many times is the multiplication (* 2 3) carried out while reducing (λx. + x (+ x x)) (* 2 3) to a number?",
+      "unit": "multiplications"
     },
     {
       "id": "q4",
-      "type": "numeric",
+      "type": "short",
       "objective": "O1",
-      "stem": "Algorithm R runs with k = 3 over a stream that turns out to have n = 12 records. Record 4 has just been written into the reservoir. Given that, what is the probability that record 4 is still in the reservoir after record 12? Give a decimal to three places."
+      "stem": "You want POW2 n = 2 to the power n, for whole numbers n, as Y G in a lambda calculus with the built-ins IF, =, *, - and numerals, written in prefix form such as (* n 2). Write G, so that Y G computes POW2."
     },
     {
       "id": "q5",
-      "type": "short",
+      "type": "numeric",
       "objective": "O1",
-      "stem": "A classmate claims Algorithm R favors early records: the first k records enter the reservoir with certainty, while record i > k enters only with probability k/i. In one or two sentences, explain why every record still ends in the final sample with the same probability, and state that probability for a stream of n records."
+      "stem": "Let G = λf.λn. IF (= n 0) 1 (* n (f (- n 1))). Reduce Y G 2 under normal order until you reach a number. How many times does Y unfold once (the step written Y G → G (Y G) in a trace), counting the first time?",
+      "unit": "unfoldings"
     },
     {
       "id": "q6",
-      "type": "mcq",
+      "type": "short",
       "objective": "O1",
-      "stem": "A traffic simulation produces n = 1000 vehicle records, and Algorithm R keeps k = 10 of them. Record 7 goes into the reservoir as soon as it arrives. What is the probability that record 7 is in the reservoir at the end of the run?",
-      "options": [
-        {"id": "a", "text": "0.007"},
-        {"id": "b", "text": "0.1"},
-        {"id": "c", "text": "0.01"},
-        {"id": "d", "text": "1.0"},
-        {"id": "e", "text": "0.001"}
-      ]
+      "stem": "A classmate writes factorial as FAC = Y (λn. IF (= n 0) 1 (* n (FAC (- n 1)))) and says it should work because Y handles the recursion. Explain in one or two sentences what is wrong with this definition."
     },
     {
       "id": "q7",
-      "type": "numeric",
+      "type": "short",
       "objective": "O1",
-      "stem": "A ray tracer streams four candidate lights for one pixel through a one-item weighted reservoir (add w to a running sum w_sum, then replace the stored light with probability w / w_sum). The weights arrive in the order 4, 1, 3, 2. What is the probability that the third light (weight 3) is the final stored light? Give a decimal."
+      "stem": "In JavaScript, a teammate writes const Y = f => (x => f(x(x)))(x => f(x(x))) and a factorial step g = rec => n => (n <= 1 ? 1 : n * rec(n - 1)). Calling Y(g)(5) throws a stack overflow, and they propose changing the base case to n === 0 to fix it. Will that change fix the overflow? Answer yes or no and explain where the overflow happens."
     },
     {
       "id": "q8",
-      "type": "short",
+      "type": "mcq",
       "objective": "O1",
-      "stem": "In a renderer's one-item light reservoir, a programmer changes the update so a new candidate light replaces the stored one only when its weight is larger than the stored light's weight. Over many frames, which lights for a pixel ever get chosen, and what goes wrong in the rendered image? Answer in one or two sentences."
-    },
-    {
-      "id": "q9",
-      "type": "numeric",
-      "objective": "O1",
-      "stem": "Three candidate lights stream through a one-item weighted reservoir (add w to w_sum, then replace with probability w / w_sum) with weights 2, 6 and 4, in that order. After the second candidate, the stored light is the second one (weight 6). Given that, what is the probability it is still the stored light after the third candidate? Give a decimal to three places."
+      "stem": "Which of these terms works as a fixed-point combinator under call by value, so that applying it to a factorial step G and then to 5 returns 120 in a strict language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "λf.(λx.f (x x))(λx.f (x x))"
+        },
+        {
+          "id": "b",
+          "text": "λf.λv.(λx.f (x x))(λx.f (x x)) v"
+        },
+        {
+          "id": "c",
+          "text": "λf.(λx.x x)(λx.f (x x))"
+        },
+        {
+          "id": "d",
+          "text": "λf.(λx.f (λv.x x v))(λx.f (λv.x x v))"
+        },
+        {
+          "id": "e",
+          "text": "λf.f (λv.f v)"
+        },
+        {
+          "id": "f",
+          "text": "λf.(λx.f (x x v))(λx.f (x x v))"
+        }
+      ]
     }
   ]
 }

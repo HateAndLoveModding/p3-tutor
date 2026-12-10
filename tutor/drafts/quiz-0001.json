@@ -1,0 +1,109 @@
+{
+  "id": "0001",
+  "objective": "O1",
+  "title": "The Y combinator and evaluation order",
+  "items": [
+    {
+      "id": "q1",
+      "type": "short",
+      "objective": "O1",
+      "stem": "Reduce the term (λx.λy.x) a ((λz.z z)(λz.z z)) once with normal order and once with applicative order. For each strategy, give the normal form it reaches, or say that it never terminates."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O1",
+      "stem": "Alice and Bob reduce the same lambda term T. Alice uses normal order and reaches the normal form λy.y. Bob uses applicative order, and his reduction also terminates in a normal form. What can you conclude about Bob's result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It may be a different normal form, because the two strategies substitute in a different order"
+        },
+        {
+          "id": "b",
+          "text": "It cannot exist, because applicative order loops whenever normal order terminates"
+        },
+        {
+          "id": "c",
+          "text": "It is λy.y, because a term reduces to at most one normal form"
+        },
+        {
+          "id": "d",
+          "text": "It is λy.y only if T contains no argument that its function ignores"
+        },
+        {
+          "id": "e",
+          "text": "It may be any normal form beta-equivalent to T, which need not be λy.y itself"
+        },
+        {
+          "id": "f",
+          "text": "It is λy.y, but Bob must have needed more beta steps than Alice did"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "numeric",
+      "objective": "O1",
+      "stem": "Treat + and * as built-in operators whose arguments are reduced like any other subterm, with no sharing of results. Under normal order, how many times is the multiplication (* 2 3) carried out while reducing (λx. + x (+ x x)) (* 2 3) to a number?",
+      "unit": "multiplications"
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O1",
+      "stem": "You want POW2 n = 2 to the power n, for whole numbers n, as Y G in a lambda calculus with the built-ins IF, =, *, - and numerals, written in prefix form such as (* n 2). Write G, so that Y G computes POW2."
+    },
+    {
+      "id": "q5",
+      "type": "numeric",
+      "objective": "O1",
+      "stem": "Let G = λf.λn. IF (= n 0) 1 (* n (f (- n 1))). Reduce Y G 2 under normal order until you reach a number. How many times does Y unfold once (the step written Y G → G (Y G) in a trace), counting the first time?",
+      "unit": "unfoldings"
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "objective": "O1",
+      "stem": "A classmate writes factorial as FAC = Y (λn. IF (= n 0) 1 (* n (FAC (- n 1)))) and says it should work because Y handles the recursion. Explain in one or two sentences what is wrong with this definition."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "objective": "O1",
+      "stem": "In JavaScript, a teammate writes const Y = f => (x => f(x(x)))(x => f(x(x))) and a factorial step g = rec => n => (n <= 1 ? 1 : n * rec(n - 1)). Calling Y(g)(5) throws a stack overflow, and they propose changing the base case to n === 0 to fix it. Will that change fix the overflow? Answer yes or no and explain where the overflow happens."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "objective": "O1",
+      "stem": "Which of these terms works as a fixed-point combinator under call by value, so that applying it to a factorial step G and then to 5 returns 120 in a strict language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "λf.(λx.f (x x))(λx.f (x x))"
+        },
+        {
+          "id": "b",
+          "text": "λf.λv.(λx.f (x x))(λx.f (x x)) v"
+        },
+        {
+          "id": "c",
+          "text": "λf.(λx.x x)(λx.f (x x))"
+        },
+        {
+          "id": "d",
+          "text": "λf.(λx.f (λv.x x v))(λx.f (λv.x x v))"
+        },
+        {
+          "id": "e",
+          "text": "λf.f (λv.f v)"
+        },
+        {
+          "id": "f",
+          "text": "λf.(λx.f (x x v))(λx.f (x x v))"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: normal order gives a, and applicative order never terminates. Your normal-order trace is exactly right: the outermost redex is the whole application, (λx.λy.x) a → λy.a, then (λy.a) Ω → a, and Ω is thrown away without ever being reduced.\n- Right: under applicative order the argument Ω = (λz.z z)(λz.z z) must be reduced to a value before the function is applied, and Ω reduces to itself forever, so the reduction never ends. Your repeated line shows that loop.\n- One point to make it stick: applicative order does first reduce (λx.λy.x) a to λy.a, but that does not help, because the pending application (λy.a) Ω still needs its argument reduced first. The difference between the strategies is only whether an unused argument gets reduced."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: (c). By Church-Rosser a term has at most one normal form (up to renaming bound variables), so if Alice reaches λy.y and Bob's run terminates, Bob also reaches λy.y. The strategies can differ in whether they terminate, never in the value they reach.\n- (a) is wrong because it assumes substitution order can change the answer. Suppose it were true: then (λx.λy.x) a b would have two normal forms depending on who reduces it, and a program's result would depend on the interpreter's strategy, which confluence rules out.\n- (b) is wrong because applicative order loops only when it must reduce an argument that has no normal form (like Ω). On most terms it terminates, and the stem says Bob's run does terminate.\n- (d) is wrong because an ignored argument affects only whether a strategy terminates, not which value it reaches. Here both runs terminate, so the value is the same whatever T contains.\n- (e) is wrong because beta-equivalent normal forms are the same normal form up to renaming, so there is no other one for Bob to reach. It is the same idea as (a) in a subtler form.\n- (f) is wrong because the result is right but the step claim is false. Applicative order often needs fewer steps, for example when an argument is duplicated: normal order would copy an unreduced argument and reduce it several times (see q3)."
+    },
+    {
+      "id": "q3",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: 3 multiplications. Under normal order the unreduced (* 2 3) is substituted for each of the three occurrences of x, giving + (* 2 3) (+ (* 2 3) (* 2 3)), and with no sharing each copy is multiplied separately. Your working shows this clearly, and your final 18 is right.\n- The point that makes it stick: applicative order would multiply once and substitute 6, so normal order can do more work than applicative order. This is why applicative order is not always worse, and why the opposite is also true for Ω in q1."
+    },
+    {
+      "id": "q4",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "- Right: G = λf.λn. IF (= n 0) 1 (* 2 (f (- n 1))). The recursive function arrives as the parameter f, the base case 2^0 = 1 is right, and otherwise you double the result for n - 1, which gives 2^n.\n- It also matters that you called f, not POW2, inside the body: the lambda calculus has no names, so Y supplies the recursive function through λf. Y is applied once from outside, which is how you used it."
+    },
+    {
+      "id": "q5",
+      "verdict": "wrong",
+      "misconception": null,
+      "feedback": "- Wrong: you answered 2, the correct count is 3.\n- Why: trace Y G 2 under normal order. Y G 2 → G (Y G) 2 is unfolding 1, and it reaches * 2 (Y G 1). Y G 1 → G (Y G) 1 is unfolding 2, and it reaches * 1 (Y G 0). Y G 0 → G (Y G) 0 is unfolding 3, and the base case then returns 1, so the result is 1 * 1 * 2 = 2.\n- The step you most likely missed: for n = 0 the term is still Y G 0, and G only exists as a function to test n after Y has unfolded into G (Y G). So the base case costs an unfolding too. Counting only calls with n = 2 and n = 1 gives 2, which forgets it.\n- Check by counting the recursive calls: n = 2, 1, 0 are three calls, and each needs one unfolding of Y. Try the same trace for Y G 3 and predict 4 before you run it."
+    },
+    {
+      "id": "q6",
+      "verdict": "wrong",
+      "misconception": null,
+      "feedback": "- Wrong: you answered \"I don't know\", so nothing in the response can be credited.\n- The answer: the function passed to Y is λn. ..., and its body mentions FAC by name. In the lambda calculus there are no definitions that can refer to themselves, so FAC is a free variable in that term. It is also missing the parameter λf that Y needs: Y G works by passing G the recursive function as its first argument, so here Y would bind the recursive function to n and treat the real number as an argument that does not exist.\n- Why it matters: suppose names were allowed to refer to themselves. Then you would not need Y at all, and Y's whole job is to create self-reference from a function that takes the recursive function as a parameter. Compare q4, where you did exactly this correctly with λf.λn. ... and f in the body."
+    },
+    {
+      "id": "q7",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "- Right: \"No\". Changing the base case does not fix the overflow.\n- Missing or wrong: your reason, that it \"can't evaluate to normal form\", does not say where the overflow happens. Normal form is the lambda-calculus idea of a finished result, but the stack overflow is a specific event in JavaScript's evaluation order.\n- Why: JavaScript is call by value, so in Y(g) the call f(x(x)) evaluates its argument x(x) first. x(x) evaluates f(x(x)) again, which evaluates x(x) again, and the stack grows before g is ever entered. The base case n <= 1 or n === 0 lives inside g's body, which has not run yet, so no base case can stop it.\n- Analogy: it is like a form that says you must fill in your answer to a question before you can read the question, and the answer is the form itself. Changing the wording of the final question on the form changes nothing, because you never reach it.\n- The fix is to delay x(x) with a wrapper, as in the Z combinator you meet in q8."
+    },
+    {
+      "id": "q8",
+      "verdict": "wrong",
+      "misconception": "M5",
+      "feedback": "- Right: (d), the Z combinator λf.(λx.f (λv.x x v))(λx.f (λv.x x v)). The self-application x x is wrapped in λv, so G receives a lambda, which call by value treats as a finished value. x x is reduced only when G actually calls f with an argument, so the base case can stop the recursion.\n- You chose (a), the plain Y. Under call by value, the argument (λx.f (x x))(λx.f (x x)) is reduced before f is applied, and reducing it produces itself again, so G is never called. Suppose the base case could stop it, as you may have expected: the base case is inside G's body, and G is never reached, so there is nothing to stop. This is the same belief as in q7, that the base case protects against the loop.\n- (b) is wrong because it wraps the whole body in λv instead of just the self-application. When applied to 5, the operator (λx.G (x x))(λx.G (x x)) must be evaluated first, and it loops exactly like Y.\n- (c) is wrong because it is Y rewritten: (λx.x x)(λx.f (x x)) reduces to (λx.f (x x))(λx.f (x x)) and loops the same way.\n- (e) is wrong because it has no self-application. It applies f only twice, so f's inner call receives f itself, not the recursive function, and it cannot recurse for general n.\n- (f) is wrong because v is free in it, so it is not a well-formed combinator, and x x is still reduced eagerly."
+    }
+  ],
+  "summary": "You have the core mechanics down: you traced normal versus applicative order on Ω (q1), saw that the two strategies agree on the value whenever both terminate (q2), counted repeated work under normal order (q3), and wrote a correct G with f as the recursive parameter (q4). The misconception to fix is M5, shown in q8 (and echoed by the right verdict but weak reason in q7): under call by value, the base case cannot stop Y, because x x is evaluated before G's body ever runs, and only wrapping it in λv, as in Z, delays it. Also revisit q6 (you left it blank) and q5 (the base case n = 0 still needs one unfolding, so the answer is 3). Next step: write out Y G 2 by hand, marking each unfolding, then redo q7 by tracing the call x(x) in JavaScript to see exactly where the stack grows."
+}

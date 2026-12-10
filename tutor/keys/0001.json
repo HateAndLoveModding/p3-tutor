@@ -3,73 +3,78 @@
   "items": [
     {
       "id": "q1",
-      "answer": 0.025,
-      "tolerance": 0.0005,
-      "rationale": "Customer 40 is accepted with probability k/i = 5/40, and an accepted record lands on a uniformly random slot, 1/5, so the chance of slot 3 is 5/40 x 1/5 = 1/40 = 0.025. Common wrong answers: 0.125 is the chance of entering at all, forgetting the specific slot; 0.2 is the slot chance alone, forgetting acceptance; 0.005 (1/200) multiplies by 1/k twice. The right method with an arithmetic slip is partial."
+      "answer": "normal order: a; applicative order: never terminates",
+      "accepted": [
+        "normal order gives a, applicative order loops",
+        "a under normal order; applicative order does not terminate",
+        "normal: a, applicative: loops forever",
+        "Normal order reduces (λx.λy.x) a to λy.a, then applies it to Ω and discards Ω, giving a. Applicative order reduces (λx.λy.x) a to λy.a, then must reduce the argument Ω before applying, and Ω reduces to itself forever."
+      ],
+      "rationale": "Normal order: the outermost redex is the whole application; (λx.λy.x) a → λy.a, then (λy.a) Ω → a, discarding Ω. Applicative order: the leftmost innermost redex is (λx.λy.x) a → λy.a; then the innermost redex is Ω, which reduces to itself forever. Answering 'both give a' shows the learner thinks applicative order also skips unused arguments; answering 'both loop' shows they think Ω is reduced first under normal order too. Saying applicative 'gets stuck' rather than loops is partial: right outcome, wrong reason. Giving λy.a as the final answer misses the second step and is partial."
     },
     {
       "id": "q2",
-      "answer": "the first record, because randint(1, i) never returns 0, so slot R[0] is never overwritten",
-      "accepted": [
-        "the first record, since j is never 0 so R[0] is never replaced",
-        "record 0 (the first one); randint starts at 1 so slot 0 is never overwritten",
-        "the first record stays forever because the random range 1..i skips index 0",
-        "The first record in the stream: the code draws j from 1 to i instead of 0 to i, so j is never 0 and R[0] keeps the first record on every run.",
-        "first record, off-by-one in randint(1, i)"
-      ],
-      "rationale": "With 0-based i, the range should be randint(0, i) so that record i+1 enters with probability k/(i+1) and every slot can be hit. Drawing from 1..i means j is never 0, so R[0], which holds the first record, is never overwritten (and the acceptance chance is also wrong, (k-1)/i). This is M2, an off-by-one in the random range. Naming the first record without the cause, or naming the cause without the record, is partial. Answering 'the last record' or 'record k' is wrong."
+      "answer": "c",
+      "rationale": "By Church-Rosser, a term has at most one normal form (up to renaming bound variables), so whenever two strategies both terminate they reach the same one: λy.y. a: encodes M1, that the strategy can change the value; tempting because the steps differ, wrong because confluence rules out two normal forms. b: overgeneralizes the Ω examples; applicative order loops only when it must reduce an argument that has no normal form, and terminates on most terms. d: tempting because the lesson's differences came from ignored arguments, but an ignored argument affects only whether a strategy terminates, not the value it reaches. e: M1 in a subtler form; two beta-equivalent normal forms are the same normal form (up to renaming), so there is no other one to reach. f: the result is right but the step claim is false; applicative order often needs fewer steps, for example when an argument is duplicated (M2).",
+      "distractors": {
+        "a": "M1",
+        "e": "M1",
+        "f": "M2"
+      }
     },
     {
       "id": "q3",
-      "answer": "d",
-      "rationale": "Algorithm R accepts event i with probability k/i and overwrites a uniformly random slot; every event then ends in the sample with probability 100/n. (a) Keeping the first 100 gives later events zero chance, biasing the sample toward the warm-up period. (b) Evicting the oldest instead of a random slot breaks the survival calculation: an early event is evicted after a fixed number of later acceptances, so early events end up less likely than late ones (M6). (c) A fixed 1/2 makes recent events far more likely, because an early event must survive many coin flips (M1). (e) 100/N uses a length known only after the run; if the run is longer or shorter than planned, the sample is the wrong size and not uniform (M1). (f) Every 1000th event with oldest dropped keeps only the latest stored events, a recency bias, and its sample size depends on the run length.",
-      "distractors": {"b": "M6", "c": "M1", "e": "M1"}
+      "answer": 3,
+      "tolerance": 0,
+      "rationale": "Normal order substitutes the unreduced (* 2 3) for each of the three occurrences of x: + (* 2 3) (+ (* 2 3) (* 2 3)), so the multiplication is carried out three times. Applicative order would multiply once and substitute 6. An answer of 1 describes applicative order or call by need (sharing), and may show M2 reversed: believing normal order never repeats work. An answer of 2 counts only the occurrences inside the inner + and misses the first x."
     },
     {
       "id": "q4",
-      "answer": 0.333,
-      "tolerance": 0.002,
-      "rationale": "Each later record m evicts record 4 with probability (k/m)(1/k) = 1/m, so record 4 survives step m with probability (m-1)/m. The product over m = 5 to 12 telescopes to 4/12 = 0.333. Common wrong answers: 0.25 is k/n, the unconditional final chance, ignoring that record 4 is already in (M5); 0.917 (11/12) is survival of only the last step; 0.083 (1/12) confuses survival with being the one record chosen."
+      "answer": "λf.λn. IF (= n 0) 1 (* 2 (f (- n 1)))",
+      "accepted": [
+        "λf.λn.IF (= n 0) 1 (* 2 (f (- n 1)))",
+        "G = λf.λn. IF (= n 0) 1 (* 2 (f (- n 1)))",
+        "λf.λn. IF (= n 0) 1 (* (f (- n 1)) 2)",
+        "\\f.\\n. IF (= n 0) 1 (* 2 (f (- n 1)))"
+      ],
+      "rationale": "G takes the recursive function as its first parameter f, returns 1 for n = 0 (2^0 = 1), and otherwise doubles the result of f on n - 1. Equivalent forms (operands of * swapped, different parameter names, base case written with IF (= n 0) and the same branches) are correct. Common wrong answers: calling POW2 or G by name inside the body instead of f (the recursion has no binder, M4); leaving out λf, so Y passes the recursive function as n; base case 0 or 2 instead of 1 (wrong arithmetic, partial); calling f n instead of f (- n 1), which never reaches the base case; (* n (f (- n 1))), which copies factorial and computes n! (wrong). Applying Y inside G is wrong: Y is applied once from outside."
     },
     {
       "id": "q5",
-      "answer": "Early records face more later records that could evict them, and this exactly balances their higher entry chance: k/i to enter times i/n to survive gives k/n for every record.",
-      "accepted": [
-        "Early records get in more easily but have more chances to be evicted later; entry k/i times survival i/n is k/n for every record.",
-        "the higher entry chance of early records is cancelled by more eviction steps, so each record ends with probability k/n",
-        "k/n, because entering with k/i and surviving with i/n multiply to k/n for every i",
-        "Each record survives each later step m with probability (m-1)/m, which telescopes to i/n, and k/i times i/n is k/n, so early records' advantage at entry is lost to more evictions."
-      ],
-      "rationale": "The full answer needs both the reason (more chances of eviction for early records, or the k/i x i/n calculation) and the probability k/n. The probability alone without a reason, or a correct reason with no probability or the wrong one, is partial. Agreeing that early records are favored is M3. Saying the probability is k/i, or 1/n, is wrong: k/i is only the chance of entering at step i (M5), and 1/n ignores that k records are kept."
+      "answer": 3,
+      "tolerance": 0,
+      "rationale": "Y unfolds once for each call that needs G's body: Y G 2 → G (Y G) 2, which reaches * 2 (Y G 1); Y G 1 → G (Y G) 1, which reaches * 2 (* 1 (Y G 0)); Y G 0 → G (Y G) 0, which returns 1 from the base case without using its own Y G. That is 3 unfoldings, and the result is 2. An answer of 2 forgets that the base case n = 0 still needs Y G 0 to unfold into G before G can test n. An answer of 4 counts an unfolding for the unused Y G in the base case's else branch, which normal order never reduces (or believes Y unfolds eagerly). An answer of 1 thinks Y unfolds only at the start."
     },
     {
       "id": "q6",
-      "answer": "c",
-      "rationale": "Record 7 starts in the reservoir and must survive records 11 to 1000; each step m keeps it with probability (m-1)/m, and the product from m = 11 to 1000 is 10/1000 = 0.01, which is k/n, the same as every other record. (a) 0.007 applies the survival formula i/n with i = 7, but for the first k records survival starts after record k, so the product is k/n. (b) 0.1 is 1/k, the chance of one particular slot, not the chance of being in the sample. (d) 1.0 assumes a record that enters with certainty stays, ignoring later evictions (M3). (e) 0.001 is 1/n, forgetting that the reservoir holds k records.",
-      "distractors": {"d": "M3"}
+      "answer": "The function passed to Y has no λf parameter for the self-call; it refers to FAC by name, which is free in the term because lambda terms cannot name themselves.",
+      "accepted": [
+        "FAC is a free variable inside the term; the self-call must be a parameter f, as in λf.λn. ...",
+        "It refers to FAC by name instead of taking the recursive function as a parameter, and Y would pass that function as n.",
+        "The body uses FAC, which is not bound anywhere, and it lacks the λf. that Y needs to hand it the recursive function.",
+        "missing λf; FAC is free"
+      ],
+      "rationale": "Y G works only if G takes the recursive function as its first argument; here the first (and only) parameter is n, so Y would bind the recursive function to n, and FAC inside the body is a free variable, since there are no names in the lambda calculus (M4). A complete answer names either point: the free FAC, or the missing λf parameter (best: both). An answer saying only 'it is circular' without saying why is partial. An answer blaming the base case or the arithmetic is wrong. An answer saying Y must also be applied inside is wrong."
     },
     {
       "id": "q7",
-      "answer": 0.3,
-      "tolerance": 0.005,
-      "rationale": "In one-item weighted reservoir sampling, each candidate ends as the sample with probability equal to its share of the total weight: 3 / (4 + 1 + 3 + 2) = 3/10 = 0.3. Check: it enters with 3/8 and survives the fourth candidate with 8/10, and 3/8 x 8/10 = 0.3. Common wrong answers: 0.375 (3/8) is the chance of entering at its step, not the final chance (M5); 0.25 treats all lights as equally likely; 0.333 (3/9) adds a weight wrongly."
+      "answer": "No. JavaScript is call by value, so x(x) is evaluated before f is called, again and again, while building g's argument; g's body, and so its base case, never runs.",
+      "accepted": [
+        "no; the overflow happens while evaluating x(x) before g is ever entered",
+        "No, because the argument x(x) is evaluated eagerly and loops before the base case is tested; Y needs the self-application wrapped in a lambda, as in Z.",
+        "No. The stack overflows inside Y, building the argument x(x) forever, so changing the base case changes nothing.",
+        "no, the base case is never reached"
+      ],
+      "rationale": "Under call by value, Y(g) evaluates f(x(x)), which first evaluates x(x), which evaluates f(x(x)) again, so the stack grows before g runs even once; Y(g) overflows before 5 is passed in. Changing the base case cannot help (M5). Answering 'yes' shows M5. 'No' with no reason or a wrong reason (for example, 'n <= 1 and n === 0 are equivalent for 5') is partial: right verdict, but the reason misses where the loop is. Mentioning Z or the λv wrapper as the fix is a good extra but not required."
     },
     {
       "id": "q8",
-      "answer": "only the light with the largest weight is ever chosen, so the other lights are never sampled and their light is missing from the image",
-      "accepted": [
-        "only the brightest (heaviest) light; the dimmer lights never get sampled, so the image is biased and missing their contribution",
-        "the max-weight light every time; the others are ignored so the image is wrong (too dark, missing lights)",
-        "Only the heaviest light wins, deterministically, so dimmer lights contribute nothing and the rendered lighting is biased.",
-        "always the largest-weight light; lights other than it never appear in the image"
-      ],
-      "rationale": "The correct update replaces with probability w / w_sum, so every light with positive weight is chosen in proportion to its share and its light is averaged in over frames. Replacing only on a larger weight makes the choice deterministic: the maximum-weight light wins every time (M4), and the other lights' contribution is never sampled, so the image is biased, missing or underestimating their light. Naming the brightest light without the effect on the image, or the effect without saying only the heaviest light is chosen, is partial. Saying 'the last light' or 'it still works but is noisier' is wrong."
-    },
-    {
-      "id": "q9",
-      "answer": 0.667,
-      "tolerance": 0.002,
-      "rationale": "At the third candidate, w_sum becomes 2 + 6 + 4 = 12, and the third light replaces the stored one with probability 4/12; the stored light survives with 1 - 4/12 = 8/12 = 0.667. Common wrong answers: 0.5 (6/12) is the second light's unconditional final chance, ignoring that it is already stored (M5); 0.333 (4/12) is the replacement chance, not the survival chance; 0.6 (6/10) divides by the wrong sum."
+      "answer": "d",
+      "rationale": "d is the Z combinator: the self-application x x is wrapped in λv, so G receives a lambda, which call by value treats as a finished value; x x is reduced only when G calls f with an argument. a is Y: under call by value its argument (λx.f (x x))(λx.f (x x)) is reduced before f is applied, forever (M5 shows up when learners expect the base case to stop it). b wraps the whole Y body instead of the self-application: Z' G is a value, but when it is applied to 5, (λx.G (x x))(λx.G (x x)) is evaluated as the operator and loops exactly like Y (M7). c is Y rewritten: (λx.x x)(λx.f (x x)) reduces to (λx.f (x x))(λx.f (x x)) and then loops the same way. e applies f only twice and has no self-application, so it is not recursive; f's inner call receives f itself, not the recursive function. f has v free, so it is not a well-formed combinator, and x x is still reduced eagerly.",
+      "distractors": {
+        "a": "M5",
+        "b": "M7"
+      }
     }
   ]
 }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: Y, Z and evaluation order</title>
+  <style>
+    :root { --bg:#fffdf8; --text:#1f1d1a; --muted:#6b665e; --rule:#e4dfd4; --code-bg:#f3efe6; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#171614; --text:#e9e5dc; --muted:#a49e93; --rule:#36332e; --code-bg:#23211e; } }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: Charter, Georgia, serif; line-height:1.55; }
+    main { max-width:40rem; margin:0 auto; padding:2rem 1.25rem; }
+    h1 { font-size:1.6rem; } h2 { font-size:1.1rem; margin-top:1.8rem; }
+    code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:0.88em; background:var(--code-bg); border-radius:4px; }
+    code { padding:0.1em 0.3em; } pre { padding:0.8rem; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th, td { text-align:left; padding:0.4rem 0.5rem; border-bottom:1px solid var(--rule); vertical-align:top; }
+    p.small { color:var(--muted); font-size:0.85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Y, Z and evaluation order</h1>
+  <p class="small">From <a href="../lessons/0001-y-combinator-evaluation-order.html">Lesson 0001</a>.</p>
+
+  <h2>Strategies</h2>
+  <table>
+    <tr><th>Strategy</th><th>Next redex</th><th>Under λ?</th><th>Where you meet it</th></tr>
+    <tr><td>Normal order</td><td>leftmost outermost</td><td>yes</td><td>theory; always finds a normal form if one exists</td></tr>
+    <tr><td>Applicative order</td><td>leftmost innermost</td><td>yes</td><td>theory; can loop on an unused argument</td></tr>
+    <tr><td>Call by name</td><td>leftmost outermost</td><td>no</td><td>weak normal order</td></tr>
+    <tr><td>Call by value</td><td>leftmost innermost</td><td>no</td><td>Python, JavaScript, Scheme</td></tr>
+    <tr><td>Call by need</td><td>call by name, results shared</td><td>no</td><td>Haskell (lazy)</td></tr>
+  </table>
+  <p>Church-Rosser: if two strategies both finish, they reach the same normal form.</p>
+
+  <h2>Recursion recipe</h2>
+  <ol>
+    <li>Replace the self-call with a parameter f: <code>G = λf.λn. ... f (n-1) ...</code></li>
+    <li>Recursive function = <code>Y G</code> (normal order or lazy) or <code>Z G</code> (call by value).</li>
+  </ol>
+  <pre><code>Y = λf.(λx.f (x x))(λx.f (x x))          Y G ≡ G (Y G)
+Z = λf.(λx.f (λv.x x v))(λx.f (λv.x x v))  Z G v = G (Z G) v</code></pre>
+
+  <h2>Python</h2>
+  <pre><code>Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))
+G = lambda f: lambda n: 1 if n == 0 else n * f(n - 1)
+Z(G)(5)   # 120; the same with Y raises RecursionError</code></pre>
+</main>
+</body>
+</html>

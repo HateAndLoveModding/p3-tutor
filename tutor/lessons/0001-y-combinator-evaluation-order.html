@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="15">
+  <meta name="p3-objective" content="O1">
+  <title>The Y combinator and evaluation order</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, th, nav.toc, footer.closing, .part-label, .choices .why-list {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    .part-label { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+                  color: var(--muted); margin: 1.5rem 0 0.3rem; }
+    .part-label + ul { margin-top: 0.2rem; }
+    dfn { font-style: normal; font-weight: 600; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .mixups { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .mixups .label { color: var(--warn); }
+    .mixups h3 { font-size: 1rem; margin: 1rem 0 0.3rem; }
+    .mixups ul { margin: 0.2rem 0 0.5rem; padding-left: 1.2rem; }
+    .worked { border: 1px solid var(--rule); }
+    .worked ol { padding-left: 1.3rem; }
+    .main-points { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .check .covers { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover:not(:disabled) { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button:disabled { cursor: default; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    .why-list { font-size: 0.88rem; margin: 0.5rem 0 0; padding-left: 1.2rem; }
+    .why-list:empty { display: none; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 0001 &middot; 15 minutes</div>
+    <h1>The Y combinator and evaluation order</h1>
+    <p class="lead">By the end of this lesson you can trace a recursive function built with Y under normal order, say why the same term loops under applicative order, and write the Z combinator that works in a strict language such as Python.</p>
+    <div class="meta">
+      <span>Objective O1: recursion with Y, and normal versus applicative order</span>
+      <span>About 15 minutes</span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>You already know beta reduction, free and bound variables, and how <code>let</code> translates. This lesson adds the two things that turn the lambda calculus into a working programming language: a way to write loops (recursion) and a rule for which step to take next.</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#pre-quiz">Pre-quiz: what do you already know?</a></li>
+      <li><a href="#s1">Normal order versus applicative order</a></li>
+      <li><a href="#s2">The Y combinator</a></li>
+      <li><a href="#s3">Why Y loops under applicative order, and the Z fix</a></li>
+      <li><a href="#main-points">Main points</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="pre-quiz">
+    <h2>Pre-quiz: what do you already know? <span class="section-time">1 min</span></h2>
+    <p>Answer one question per section. Each answer tells you whether you can skim that section or should read it closely.</p>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 1</span>
+      <p class="covers">Covers <a href="#s1">Section 1: Normal order versus applicative order</a></p>
+      <p>In <code>(λx.x x)((λy.y) a)</code>, which redex does normal order reduce first?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="That is the innermost redex, the one applicative order picks first. Read Section 1 closely.">The inner redex <code>(λy.y) a</code></button></li>
+        <li><button type="button" data-correct="true" data-why="Normal order picks the leftmost outermost redex, which is the whole application; the argument is substituted unreduced, giving ((λy.y) a)((λy.y) a). Skim Section 1.">The whole term, with <code>(λy.y) a</code> passed in unreduced</button></li>
+        <li><button type="button" data-correct="false" data-why="Beta reduction contracts one redex per step; no standard strategy reduces two at once. Read Section 1 closely.">Both redexes in the same single step</button></li>
+        <li><button type="button" data-correct="false" data-why="x x is not a redex, because x is a variable, not a lambda. Read Section 1 closely.">The body <code>x x</code>, before anything else</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 2</span>
+      <p class="covers">Covers <a href="#s2">Section 2: The Y combinator</a></p>
+      <p>With <code>Y = λf.(λx.f (x x))(λx.f (x x))</code>, what does <code>Y G</code> become after two beta steps?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="G does not swallow its argument; it is applied to something. Read Section 2 closely.">Just <code>G</code>, with the rest discarded</button></li>
+        <li><button type="button" data-correct="false" data-why="Y itself was reduced away in the first step, so the text Y G cannot reappear; what appears is an equivalent term. Read Section 2 closely.">Exactly the text <code>G (Y G)</code></button></li>
+        <li><button type="button" data-correct="true" data-why="Step one substitutes G for f; step two substitutes λx.G(x x) for x, giving G applied to the self-application. Skim Section 2.">The term <code>G((λx.G(x x))(λx.G(x x)))</code></button></li>
+        <li><button type="button" data-correct="false" data-why="That is only half of the self-application; after step one there are two copies, and step two applies one to the other. Read Section 2 closely.">The lone abstraction <code>λx.G(x x)</code></button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Pre-quiz 3</span>
+      <p class="covers">Covers <a href="#s3">Section 3: Why Y loops under applicative order, and the Z fix</a></p>
+      <p>A Python factorial built with <code>Y = lambda f: (lambda x: f(x(x)))(lambda x: f(x(x)))</code> crashes with <code>RecursionError</code>. Why?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The base case is never even tested: the crash happens before the factorial body runs. Read Section 3 closely.">The factorial's base case is written wrong</button></li>
+        <li><button type="button" data-correct="false" data-why="Python allows x(x) fine; a function can be passed to itself. Read Section 3 closely.">Python forbids passing a function to itself</button></li>
+        <li><button type="button" data-correct="false" data-why="Python integers do not overflow; they grow as needed. Read Section 3 closely.">The integers overflow during multiplication</button></li>
+        <li><button type="button" data-correct="true" data-why="Python is call by value: it evaluates the argument x(x) before calling f, and that evaluation calls f(x(x)) again, forever. Skim Section 3.">Python evaluates <code>x(x)</code> before calling <code>f</code>, again and again</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ Section 1 ============ -->
+  <section id="s1">
+    <h2>1. Normal order versus applicative order <span class="section-time">4 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Pick the next redex under normal order and under applicative order.</li>
+      <li>Predict when the two strategies differ: one finishes and the other loops.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>Beta reduction: <code>(λx.M) N</code> becomes M with N substituted for x.</li>
+      <li>Bound and free variables, so you substitute without capture.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>A <dfn>redex</dfn> is a subterm <code>(λx.M) N</code>; a term with no redex is in <dfn>normal form</dfn> (<a href="https://cs.columbia.edu/~aho/cs3261/Lectures/L24-Lambda_Calculus_II.html">Aho, Columbia COMS W3261</a>). A <dfn>reduction strategy</dfn> decides which redex to reduce next.</p>
+    <p><dfn>Normal order</dfn> reduces the leftmost <em>outermost</em> redex (one not inside another), so the function is applied first and the argument goes in unreduced. <dfn>Applicative order</dfn> reduces the leftmost <em>innermost</em> redex, so arguments are reduced first (<a href="https://en.wikipedia.org/wiki/Reduction_strategy">Wikipedia, Reduction strategy</a>).</p>
+    <p>Normal order is <dfn>normalizing</dfn>: if a normal form exists, it reaches it. Applicative order can loop on an argument the function never uses (<a href="https://cs.columbia.edu/~aho/cs3261/Lectures/L24-Lambda_Calculus_II.html">Aho</a>). By the Church-Rosser theorem a term has at most one normal form, so when both finish, they agree.</p>
+    <p>Languages use the <em>weak</em> versions, which never reduce inside a lambda body: <dfn>call by value</dfn> (Python, JavaScript) and <dfn>call by name</dfn>; <dfn>call by need</dfn>, call by name with shared results, is Haskell's lazy evaluation (<a href="https://en.wikipedia.org/wiki/Reduction_strategy">Wikipedia</a>).</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>List every redex in the term.</li>
+      <li>Normal order: keep only redexes not inside another; applicative order: keep only redexes with no redex inside them.</li>
+      <li>Of those, take the leftmost, reduce it, and repeat until no redex is left.</li>
+    </ul>
+
+    <h3>Worked example: a discarded argument that never finishes</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>Let <code>Ω = (λx.x x)(λx.x x)</code>, which reduces to itself, so it has no normal form. Reduce <code>(λx.1) Ω</code>, a function that ignores its argument.</p>
+      <p><strong>Why this idea applies here:</strong> there are two redexes, the whole term (outermost) and Ω (innermost), so the strategy decides the outcome.</p>
+      <ol>
+        <li>Normal order substitutes Ω for x in <code>1</code>; x does not occur, so the result is <code>1</code>.</li>
+        <li>Applicative order reduces Ω first; Ω becomes Ω, and the same redex is picked forever.</li>
+        <li>In Python, <code>1 if True else loop_forever()</code> returns 1 because the conditional evaluates only one branch, while ordinary arguments are evaluated first.</li>
+      </ol>
+      <p><strong>The result:</strong> normal order gives 1, applicative order nothing. Normal order is not always cheaper: <code>(λx.x+x)(2*3)</code> becomes <code>(2*3)+(2*3)</code> and multiplies twice.</p>
+    </div>
+
+<figure>
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="f1-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f1-title">The term (λx.1) Ω reduced two ways: normal order reaches 1 in one step, applicative order reduces Ω to itself forever.</title>
+<style>
+.f1-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f1-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){.f1-loop{animation:f1-march 3s linear infinite}@keyframes f1-march{to{stroke-dashoffset:-28}}}
+</style>
+<defs>
+<marker id="f1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+<marker id="f1-aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--warn)"/></marker>
+</defs>
+<text class="f1-s" x="160" y="26" text-anchor="middle" style="font-weight:bold">Normal order</text>
+<text class="f1-s" x="480" y="26" text-anchor="middle" style="font-weight:bold;fill:var(--warn)">Applicative order</text>
+<line x1="320" y1="40" x2="320" y2="240" style="stroke:var(--rule)" stroke-width="2"/>
+<rect x="60" y="50" width="200" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f1-t" x="160" y="77" text-anchor="middle">(λx.1) Ω</text>
+<line x1="160" y1="92" x2="160" y2="148" style="stroke:currentColor" stroke-width="2" marker-end="url(#f1-ah)"/>
+<text class="f1-s" x="172" y="125">outside first</text>
+<rect x="110" y="152" width="100" height="40" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f1-t" x="160" y="179" text-anchor="middle" style="fill:var(--ok)">1</text>
+<text class="f1-s" x="160" y="226" text-anchor="middle" style="fill:var(--ok)">done: normal form</text>
+<rect x="380" y="50" width="200" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f1-t" x="480" y="77" text-anchor="middle">(λx.1) Ω</text>
+<line x1="480" y1="92" x2="480" y2="148" style="stroke:currentColor" stroke-width="2" marker-end="url(#f1-ah)"/>
+<text class="f1-s" x="492" y="125">Ω → Ω</text>
+<rect x="380" y="152" width="200" height="40" rx="6" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f1-t" x="480" y="179" text-anchor="middle">(λx.1) Ω</text>
+<path class="f1-loop" d="M580 172 C628 172 628 70 582 70" fill="none" style="stroke:var(--warn)" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#f1-aw)"/>
+<text class="f1-s" x="480" y="226" text-anchor="middle" style="fill:var(--warn)">inside first: never ends</text>
+</svg>
+<figcaption>Figure 1. Here Ω stands for (λx.x x)(λx.x x). Normal order applies the outer λx.1 and never touches Ω, so it finishes with 1; applicative order must reduce the argument Ω first, and Ω reduces to itself forever.</figcaption>
+</figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>"Different strategies can give different answers"</h3>
+      <ul>
+        <li><strong>Right:</strong> if two strategies both reach a normal form, it is the same one (Church-Rosser).</li>
+        <li><strong>Wrong:</strong> the strategy can change the value.</li>
+        <li><strong>Why:</strong> it only decides whether you finish and in how many steps: <code>(λx.1) Ω</code> gives 1 or nothing, never 2.</li>
+      </ul>
+      <h3>"Applicative order is never worse"</h3>
+      <ul>
+        <li><strong>Right:</strong> it avoids repeating a duplicated argument, but can loop where normal order finishes.</li>
+        <li><strong>Wrong:</strong> it is always at least as good.</li>
+        <li><strong>Why:</strong> <code>(λx.x+x)(2*3)</code> costs normal order one multiplication; <code>(λx.1) Ω</code> costs applicative order the answer.</li>
+      </ul>
+    </div>
+
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>Which statement about <code>(λx.λy.y)((λz.z z)(λz.z z))</code> is correct?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Normal order reduces the outer redex first and discards the argument, so it never touches the looping part.">Both strategies loop forever</button></li>
+        <li><button type="button" data-correct="false" data-why="The argument is Ω, which has no normal form, so applicative order, which must reduce it first, never finishes.">Both strategies reach <code>λy.y</code></button></li>
+        <li><button type="button" data-correct="true" data-why="Normal order substitutes the argument for x, which does not occur in λy.y, so it is done in one step; applicative order reduces Ω first and loops.">Normal order reaches <code>λy.y</code>; applicative order loops</button></li>
+        <li><button type="button" data-correct="false" data-why="This reverses the strategies: the innermost redex is the looping one, and applicative order picks it.">Applicative order reaches <code>λy.y</code>; normal order loops</button></li>
+        <li><button type="button" data-correct="false" data-why="Church-Rosser rules this out: a term has at most one normal form.">The strategies reach two different normal forms</button></li>
+        <li><button type="button" data-correct="false" data-why="The whole term is a redex, since the function is a lambda; it is not stuck.">The term is stuck with no redex to reduce</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ Section 2 ============ -->
+  <section id="s2">
+    <h2>2. The Y combinator <span class="section-time">5 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Turn a recursive definition into a non-recursive function G.</li>
+      <li>Show that <code>Y G</code> is a fixed point of G.</li>
+      <li>Trace <code>Y G 1</code> under normal order to its answer.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>Let translation: <code>let x = e1 in e2</code> is <code>(λx.e2) e1</code>.</li>
+      <li>Normal order, from <a href="#s1">Section 1</a>.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>Lambda terms have no names, so a function cannot call itself: <code>let fac = λn. ... fac (n-1) ... in fac 3</code> translates to <code>(λfac. fac 3)(λn. ... fac (n-1) ...)</code>, where the inner <code>fac</code> is free.</p>
+    <p>So make the self-reference a parameter: <code>G = λf.λn. IF (= n 0) 1 (* n (f (- n 1)))</code>, one step of factorial given some f for the rest. Factorial satisfies <code>FAC = G FAC</code>; a value x with <code>G x = x</code> is a <dfn>fixed point</dfn> of G (<a href="https://cs.columbia.edu/~aho/cs3261/Lectures/L24-Lambda_Calculus_II.html">Aho</a>).</p>
+    <p>A <dfn>fixed-point combinator</dfn> computes it: <code>Y = λf.(λx.f (x x))(λx.f (x x))</code>, and <code>FAC = Y G</code> (<a href="https://en.wikipedia.org/wiki/Fixed-point_combinator">Wikipedia, Fixed-point combinator</a>). With <code>W = λx.G(x x)</code>, <code>Y G → W W → G(W W)</code>. Since <code>W W</code> is what <code>Y G</code> became after one step, <code>Y G</code> and <code>G (Y G)</code> are beta-equivalent; the self-application <code>x x</code> makes a fresh copy each time G calls f.</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>Replace the self-call with a parameter f and wrap the body in <code>λf.</code>; that is G.</li>
+      <li>The recursive function is <code>Y G</code>.</li>
+      <li>Reduce in normal order: each time G reaches <code>f ...</code>, Y unfolds once more.</li>
+    </ul>
+
+    <h3>Worked example: factorial of 1, traced</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>You are writing an interpreter for a small language with functions but no built-in recursion, and you want factorial: compute <code>Y G 1</code>.</p>
+      <p><strong>Why this idea applies here:</strong> no name can refer to itself, which is the gap Y fills.</p>
+      <ol>
+        <li><code>Y G 1 → G (Y G) 1</code> (writing Y G for its copy).</li>
+        <li>Apply G with f = Y G, n = 1: <code>IF (= 1 0) 1 (* 1 (Y G (- 1 1)))</code>, then <code>* 1 (Y G 0)</code>.</li>
+        <li>Y unfolds again: <code>* 1 (G (Y G) 0)</code>, then <code>* 1 (IF (= 0 0) 1 ...)</code>.</li>
+        <li>The IF gives 1, and its unused branch, holding another Y G, is never reduced: <code>* 1 1 → 1</code>.</li>
+      </ol>
+      <p><strong>The result:</strong> 1. Y unfolded only as often as G asked.</p>
+    </div>
+
+<figure>
+<svg viewBox="0 0 640 430" role="img" aria-labelledby="f3-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f3-title">Top: Y G becomes W W, which becomes G applied to W W, where W is λx.G(x x). Below: the seven lines of the normal-order trace of Y G 1, ending in 1.</title>
+<style>
+.f3-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f3-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){.f3-hl{animation:f3-walk 7s steps(1,end) infinite}
+@keyframes f3-walk{0%{transform:translateY(0)}14.28%{transform:translateY(40px)}28.57%{transform:translateY(80px)}42.85%{transform:translateY(120px)}57.14%{transform:translateY(160px)}71.42%{transform:translateY(200px)}85.71%{transform:translateY(240px)}}}
+</style>
+<defs>
+<marker id="f3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<text class="f3-s" x="10" y="24" style="font-weight:bold">Y unfolds once (W = λx.G(x x))</text>
+<rect x="10" y="38" width="70" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f3-t" x="45" y="64" text-anchor="middle">Y G</text>
+<line x1="82" y1="57" x2="128" y2="57" style="stroke:currentColor" stroke-width="2" marker-end="url(#f3-ah)"/>
+<rect x="132" y="38" width="90" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f3-t" x="177" y="64" text-anchor="middle">W W</text>
+<line x1="224" y1="57" x2="270" y2="57" style="stroke:currentColor" stroke-width="2" marker-end="url(#f3-ah)"/>
+<rect x="274" y="38" width="130" height="38" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f3-t" x="339" y="64" text-anchor="middle">G (W W)</text>
+<text class="f3-s" x="420" y="57" style="fill:var(--ok)">G's argument is a copy of</text>
+<text class="f3-s" x="420" y="79" style="fill:var(--ok)">what Y G just became</text>
+<text class="f3-s" x="10" y="124" style="font-weight:bold">Normal order: Y G 1</text>
+<g class="f3-hl"><rect x="6" y="134" width="410" height="34" rx="6" style="fill:var(--accent);opacity:.18"/></g>
+<text class="f3-t" x="14" y="158">Y G 1</text>
+<text class="f3-t" x="14" y="198">G (Y G) 1</text>
+<text class="f3-s" x="430" y="198">Y unfolds</text>
+<text class="f3-t" x="14" y="238">IF (= 1 0) 1 (* 1 (Y G 0))</text>
+<text class="f3-s" x="430" y="238">G applied, n = 1</text>
+<text class="f3-t" x="14" y="278">* 1 (Y G 0)</text>
+<text class="f3-s" x="430" y="278">IF: n is not 0</text>
+<text class="f3-t" x="14" y="318">* 1 (G (Y G) 0)</text>
+<text class="f3-s" x="430" y="318">Y unfolds, n = 0</text>
+<text class="f3-t" x="14" y="358">* 1 1</text>
+<text class="f3-s" x="430" y="358">IF: n = 0 gives 1</text>
+<text class="f3-t" x="14" y="398" style="fill:var(--ok);font-weight:bold">1</text>
+<text class="f3-s" x="430" y="398">* 1 1 = 1</text>
+</svg>
+<figcaption>Figure 2. Normal order never reduces Y G until G asks for it: each time G's body needs the recursive call, Y G unfolds once more, and the IF with n = 0 finally returns 1. The shaded line steps down the trace.</figcaption>
+</figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>"Y G reduces to exactly G (Y G)"</h3>
+      <ul>
+        <li><strong>Right:</strong> it reduces to <code>G(W W)</code>, which is beta-equivalent to <code>G (Y G)</code>.</li>
+        <li><strong>Wrong:</strong> the literal text <code>Y G</code> reappears.</li>
+        <li><strong>Why:</strong> Y is consumed in the first step (<a href="https://en.wikipedia.org/wiki/Fixed-point_combinator">Wikipedia</a>); <code>G (Y G)</code> in a trace is shorthand.</li>
+      </ul>
+      <h3>"Y lets the function call itself by name"</h3>
+      <ul>
+        <li><strong>Right:</strong> G receives the copy <code>W W</code> as f, and calling f rebuilds <code>G(W W)</code>.</li>
+        <li><strong>Wrong:</strong> a hidden name is looked up.</li>
+        <li><strong>Why:</strong> every variable in <code>Y G</code> is bound; <code>x x</code> does the copying.</li>
+      </ul>
+    </div>
+
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>You want <code>SUM n = n + (n-1) + ... + 0</code> as <code>Y G</code>. Which G is correct?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="SUM is free here: it names the function being defined, which is exactly what the lambda calculus cannot do. The self-call must be the parameter f.">λf.λn. IF (= n 0) 0 (+ n (SUM (- n 1)))</button></li>
+        <li><button type="button" data-correct="true" data-why="The self-call is the parameter f, the base case returns 0, and each call shrinks n by one, so Y G computes SUM.">λf.λn. IF (= n 0) 0 (+ n (f (- n 1)))</button></li>
+        <li><button type="button" data-correct="false" data-why="f is called with n itself, so n never shrinks and the base case is never reached for n above 0.">λf.λn. IF (= n 0) 0 (+ n (f n))</button></li>
+        <li><button type="button" data-correct="false" data-why="Without λf, f is free; Y passes the recursive function as G's first argument, so G must take it as a parameter.">λn. IF (= n 0) 0 (+ n (f (- n 1)))</button></li>
+        <li><button type="button" data-correct="false" data-why="Y is applied once from outside, as Y G; calling Y inside G applies Y to a number, which builds nothing useful.">λf.λn. IF (= n 0) 0 (+ n (Y (- n 1)))</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ Section 3 ============ -->
+  <section id="s3">
+    <h2>3. Why Y loops under applicative order, and the Z fix <span class="section-time">4 min</span></h2>
+
+    <span class="part-label">Learning goals</span>
+    <ul>
+      <li>Point to the exact step where <code>Y G</code> loops under call by value.</li>
+      <li>Write the Z combinator and explain why it stops.</li>
+    </ul>
+
+    <span class="part-label">What you need to know first</span>
+    <ul>
+      <li>Call by value reduces arguments first and never reduces inside a lambda, from <a href="#s1">Section 1</a>.</li>
+      <li>How <code>Y G</code> unfolds to <code>G(W W)</code>, from <a href="#s2">Section 2</a>.</li>
+    </ul>
+
+    <h3>The general idea</h3>
+    <p>Under call by value, <code>Y G</code> reduces to <code>G(W W)</code>, and the argument <code>W W</code> is a redex, so it is reduced before G is applied: <code>G(G(W W))</code>, <code>G(G(G(W W)))</code>, without end. G never runs, so its base case is never tested; in a strict language this is a stack overflow (<a href="https://en.wikipedia.org/wiki/Fixed-point_combinator">Wikipedia, Fixed-point combinator</a>).</p>
+    <p><dfn>Eta-expansion</dfn> replaces M with <code>λv.M v</code> (v not free in M), which behaves the same when applied. The <dfn>Z combinator</dfn> is Y with <code>x x</code> eta-expanded:</p>
+    <pre><code>Z = λf.(λx.f (λv.x x v))(λx.f (λv.x x v))</code></pre>
+    <p><code>Z G</code> reduces to G applied to a lambda, which call by value treats as finished, so G runs at once; the self-application waits until G calls f, and <code>Z G v = G (Z G) v</code> (<a href="https://en.wikipedia.org/wiki/Fixed-point_combinator">Wikipedia</a>). Z relies on not reducing under λ, so it suits call by value, not strong applicative order. Lazy Haskell needs no fix: <code>fix f = let x = f x in x</code> (<a href="https://en.wikibooks.org/wiki/Haskell/Fix_and_recursion">Haskell Wikibook</a>).</p>
+
+    <h3>Important steps</h3>
+    <ul>
+      <li>Reduce <code>Y G</code> one step and look at G's argument: a redex means a loop under call by value.</li>
+      <li>Wrap the self-application in <code>λv. ... v</code> so the argument is a value.</li>
+      <li>Make sure the base case's branch is evaluated only when chosen.</li>
+    </ul>
+
+    <h3>Worked example: factorial in Python</h3>
+    <div class="box worked">
+      <span class="label">The case</span>
+      <p>Python is call by value, so it tests this section directly:</p>
+      <pre><code>G = lambda f: lambda n: 1 if n == 0 else n * f(n - 1)
+Y = lambda f: (lambda x: f(x(x)))(lambda x: f(x(x)))
+Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))</code></pre>
+      <p><strong>Why this idea applies here:</strong> Python evaluates every argument before the call, the behavior that breaks Y.</p>
+      <ol>
+        <li><code>Y(G)(5)</code>: to call f, Python first evaluates <code>x(x)</code>, which evaluates <code>f(x(x))</code> again, and so on; G is never entered, and Python raises <code>RecursionError</code>.</li>
+        <li><code>Z(G)(5)</code>: f's argument is <code>lambda v: x(x)(v)</code>, which is not run when built, so G returns <code>lambda n</code> at once.</li>
+        <li>Called with 5, it reaches <code>f(4)</code>, which runs <code>x(x)(4)</code>: one more step of factorial.</li>
+        <li>At <code>n == 0</code> the conditional evaluates only <code>1</code>. With Church booleans, call by value would evaluate both branches, so they would need <code>λ</code> wrappers too.</li>
+      </ol>
+      <p><strong>The result:</strong> <code>Z(G)(5)</code> returns 120; <code>Y(G)(5)</code> crashes.</p>
+    </div>
+
+<figure>
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="f5-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f5-title">Under call by value, Y G keeps building G(G(G(W W))) without ever running G. Z G produces G applied to a lambda, which counts as a finished value, so G runs.</title>
+<style>
+.f5-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f5-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){
+.f5-a{animation:f5-a 6s infinite}.f5-b{animation:f5-b 6s infinite}.f5-c{animation:f5-c 6s infinite}
+@keyframes f5-a{0%,15%{opacity:0}25%,100%{opacity:1}}
+@keyframes f5-b{0%,40%{opacity:0}50%,100%{opacity:1}}
+@keyframes f5-c{0%,65%{opacity:0}75%,100%{opacity:1}}}
+</style>
+<defs>
+<marker id="f5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<rect x="4" y="4" width="632" height="136" rx="8" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-s" x="18" y="30" style="fill:var(--warn);font-weight:bold">Y under call by value: the argument W W is reduced first</text>
+<rect x="14" y="48" width="80" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f5-t" x="54" y="74" text-anchor="middle">Y G</text>
+<g class="f5-a"><line x1="96" y1="67" x2="124" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="128" y="48" width="110" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="183" y="74" text-anchor="middle">G(W W)</text></g>
+<g class="f5-b"><line x1="240" y1="67" x2="268" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="272" y="48" width="150" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="347" y="74" text-anchor="middle">G(G(W W))</text></g>
+<g class="f5-c"><line x1="424" y1="67" x2="452" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="456" y="48" width="170" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="541" y="74" text-anchor="middle">G(G(G(W W)))…</text></g>
+<text class="f5-s" x="18" y="116" style="fill:var(--warn)">W W is a redex, so it goes first; G never runs, n = 0 is never tested</text>
+<rect x="4" y="156" width="632" height="140" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f5-s" x="18" y="182" style="fill:var(--ok);font-weight:bold">Z under call by value: the argument is a lambda, already a value</text>
+<rect x="14" y="200" width="80" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f5-t" x="54" y="226" text-anchor="middle">Z G</text>
+<line x1="96" y1="219" x2="124" y2="219" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="128" y="200" width="250" height="38" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f5-t" x="253" y="226" text-anchor="middle">G (λv. W' W' v)</text>
+<text class="f5-s" x="394" y="226" style="fill:var(--ok)">G runs now</text>
+<text class="f5-s" x="18" y="270" style="fill:var(--ok)">W' W' is reduced only when G calls f with a value v</text>
+<text class="f5-s" x="18" y="290" style="fill:var(--ok);font-size:16px">(W' = λx.G(λv.x x v))</text>
+</svg>
+<figcaption>Figure 3. Under call by value, Y's argument W W is reduced before G is applied, so the chain grows without G ever running; Z hides the same self-application behind λv, a lambda that counts as finished, so G runs and calls it only when it needs to.</figcaption>
+</figure>
+
+    <div class="box mixups">
+      <span class="label">Common Mix-Ups</span>
+      <h3>"The base case stops Y's loop in a strict language"</h3>
+      <ul>
+        <li><strong>Right:</strong> the loop happens while building G's argument, so <code>n == 0</code> is never tested.</li>
+        <li><strong>Wrong:</strong> a correct base case makes Y terminate.</li>
+        <li><strong>Why:</strong> <code>Y(G)</code> crashes before 5 is even passed in.</li>
+      </ul>
+      <h3>"Z computes something different from Y"</h3>
+      <ul>
+        <li><strong>Right:</strong> where both finish, they give the same result.</li>
+        <li><strong>Wrong:</strong> Z is a different recursion with a different answer.</li>
+        <li><strong>Why:</strong> <code>λv.x x v</code> applied to v does what <code>x x</code> applied to v does; only the timing changes.</li>
+      </ul>
+    </div>
+
+
+    <div class="check" data-check>
+      <span class="label">Check Yourself</span>
+      <p>Under call by value, why does <code>Z G</code> stop growing when <code>Y G</code> does not?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Z still self-applies with x x; it only puts that self-application inside a lambda.">Z removes the self-application <code>x x</code> entirely</button></li>
+        <li><button type="button" data-correct="true" data-why="Call by value treats a lambda as a finished value and does not reduce its body, so x x waits until G calls f with an argument.">G's argument is a lambda, which call by value does not reduce inside</button></li>
+        <li><button type="button" data-correct="false" data-why="Z is untouched by the base case; G is the same function in both, and the difference is in what G receives.">Z checks G's base case before it unfolds</button></li>
+        <li><button type="button" data-correct="false" data-why="Call by value has no such switch; the same strategy runs both, and only the shape of the argument differs.">Z switches the evaluator to normal order for one step</button></li>
+        <li><button type="button" data-correct="false" data-why="Z has the same number of copies as Y, two; the change is the λv wrapper, not a count.">Z makes one copy of G instead of two</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <ul class="why-list"></ul>
+    </div>
+  </section>
+
+  <section id="main-points">
+    <h2>Main points <span class="section-time">1 min</span></h2>
+    <div class="box main-points">
+      <ul>
+        <li>Normal order: leftmost outermost redex; applicative order: leftmost innermost, arguments first.</li>
+        <li>Normal order finds a normal form whenever one exists; applicative order can loop on an unused argument.</li>
+        <li>When two strategies both finish, they agree (Church-Rosser).</li>
+        <li>Recursion without names: G takes the self-call as parameter f; the recursive function is G's fixed point, <code>Y G</code>.</li>
+        <li>Under call by value, Y loops building G's argument; Z adds <code>λv</code> around <code>x x</code> and works in Python.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read next:</strong> <a href="https://cs.columbia.edu/~aho/cs3261/Lectures/L24-Lambda_Calculus_II.html">Aho, Columbia COMS W3261, Lecture 24: Lambda Calculus II</a>, the clearest single page on normal form, the two strategies, Church-Rosser and factorial with Y.</p>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/Fixed-point_combinator">Wikipedia, Fixed-point combinator</a>: Y, Z, and other fixed-point combinators.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Reduction_strategy">Wikipedia, Reduction strategy</a>: strong and weak strategies, call by name, value and need.</li>
+      <li><a href="https://en.wikibooks.org/wiki/Haskell/Fix_and_recursion">Haskell Wikibook, Fix and recursion</a>: <code>fix</code> in a lazy language.</li>
+    </ul>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper.</p>
+    <p>When you want to check what stuck, ask me for a quiz on this lesson with <code>/quiz</code>.</p>
+  </footer>
+
+</main>
+<script>
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    var list = box.querySelector(".why-list");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var right = button.getAttribute("data-correct") === "true";
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          if (b.getAttribute("data-correct") === "true") { b.classList.add("right"); }
+        });
+        if (!right) { button.classList.add("wrong"); }
+        if (out) { out.textContent = (right ? "Right. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+        if (list) {
+          buttons.forEach(function (b) {
+            if (b === button) { return; }
+            var li = document.createElement("li");
+            var tag = b.getAttribute("data-correct") === "true" ? "Right answer: " : "Also wrong: ";
+            li.textContent = tag + b.textContent + " - " + (b.getAttribute("data-why") || "");
+            list.appendChild(li);
+          });
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

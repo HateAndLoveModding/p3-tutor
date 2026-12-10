@@ -2,14 +2,13 @@
   "quiz": "0001",
   "learner": "learner",
   "answers": [
-    {"id": "q1", "response": "0.125"},
-    {"id": "q2", "response": "R[0] is always in the final sample because is 1 indexed and not 0 indexed. It should be j<=k and R[j-1]."},
-    {"id": "q3", "response": "D"},
-    {"id": "q4", "response": "0.25"},
-    {"id": "q5", "response": "Later records enter with probability of k/i and are only accepted with probability of i/n and multiplying those together gets k/n which is what we would expect and want."},
-    {"id": "q6", "response": "C"},
-    {"id": "q7", "response": "0.3"},
-    {"id": "q8", "response": "The ordering of the lights really matters. If the brightest light is first, then it will stay. If the lowest light is first, then there is chance that it will get updated. It favors brighter lights and results in a non-equal probability that each light is chosen."},
-    {"id": "q9", "response": "0.667"}
+    {"id": "q1", "response": "Normal order\n(λx.λy.x) a ((λz.z z)(λz.z z))\n(λy.a)((λz.z z)(λz.z z))\na\nApplicative order\n(λx.λy.x) a ((λz.z z)(λz.z z))\n(λx.λy.x) a ((λz.z z)(λz.z z))\nNever terminates"},
+    {"id": "q2", "response": "C"},
+    {"id": "q3", "response": "(λx. + x (+ x x)) (* 2 3)\n(+ (* 2 3) (+ (* 2 3) (* 2 3)))\n(+ (* 2 3) (+ 6 6))\n(+ 6 12)\n18\n3 multiplications"},
+    {"id": "q4", "response": "G = λf.λn. IF (= n 0) 1 (* 2 (f (- n 1)))"},
+    {"id": "q5", "response": "2"},
+    {"id": "q6", "response": "I don't know"},
+    {"id": "q7", "response": "No. const Y = f => (x => f(x(x)))(x => f(x(x))) because this can't evaulate to normal form."},
+    {"id": "q8", "response": "a"}
   ]
 }

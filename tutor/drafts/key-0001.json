@@ -1,0 +1,80 @@
+{
+  "id": "0001",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "normal order: a; applicative order: never terminates",
+      "accepted": [
+        "normal order gives a, applicative order loops",
+        "a under normal order; applicative order does not terminate",
+        "normal: a, applicative: loops forever",
+        "Normal order reduces (λx.λy.x) a to λy.a, then applies it to Ω and discards Ω, giving a. Applicative order reduces (λx.λy.x) a to λy.a, then must reduce the argument Ω before applying, and Ω reduces to itself forever."
+      ],
+      "rationale": "Normal order: the outermost redex is the whole application; (λx.λy.x) a → λy.a, then (λy.a) Ω → a, discarding Ω. Applicative order: the leftmost innermost redex is (λx.λy.x) a → λy.a; then the innermost redex is Ω, which reduces to itself forever. Answering 'both give a' shows the learner thinks applicative order also skips unused arguments; answering 'both loop' shows they think Ω is reduced first under normal order too. Saying applicative 'gets stuck' rather than loops is partial: right outcome, wrong reason. Giving λy.a as the final answer misses the second step and is partial."
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "By Church-Rosser, a term has at most one normal form (up to renaming bound variables), so whenever two strategies both terminate they reach the same one: λy.y. a: encodes M1, that the strategy can change the value; tempting because the steps differ, wrong because confluence rules out two normal forms. b: overgeneralizes the Ω examples; applicative order loops only when it must reduce an argument that has no normal form, and terminates on most terms. d: tempting because the lesson's differences came from ignored arguments, but an ignored argument affects only whether a strategy terminates, not the value it reaches. e: M1 in a subtler form; two beta-equivalent normal forms are the same normal form (up to renaming), so there is no other one to reach. f: the result is right but the step claim is false; applicative order often needs fewer steps, for example when an argument is duplicated (M2).",
+      "distractors": {
+        "a": "M1",
+        "e": "M1",
+        "f": "M2"
+      }
+    },
+    {
+      "id": "q3",
+      "answer": 3,
+      "tolerance": 0,
+      "rationale": "Normal order substitutes the unreduced (* 2 3) for each of the three occurrences of x: + (* 2 3) (+ (* 2 3) (* 2 3)), so the multiplication is carried out three times. Applicative order would multiply once and substitute 6. An answer of 1 describes applicative order or call by need (sharing), and may show M2 reversed: believing normal order never repeats work. An answer of 2 counts only the occurrences inside the inner + and misses the first x."
+    },
+    {
+      "id": "q4",
+      "answer": "λf.λn. IF (= n 0) 1 (* 2 (f (- n 1)))",
+      "accepted": [
+        "λf.λn.IF (= n 0) 1 (* 2 (f (- n 1)))",
+        "G = λf.λn. IF (= n 0) 1 (* 2 (f (- n 1)))",
+        "λf.λn. IF (= n 0) 1 (* (f (- n 1)) 2)",
+        "\\f.\\n. IF (= n 0) 1 (* 2 (f (- n 1)))"
+      ],
+      "rationale": "G takes the recursive function as its first parameter f, returns 1 for n = 0 (2^0 = 1), and otherwise doubles the result of f on n - 1. Equivalent forms (operands of * swapped, different parameter names, base case written with IF (= n 0) and the same branches) are correct. Common wrong answers: calling POW2 or G by name inside the body instead of f (the recursion has no binder, M4); leaving out λf, so Y passes the recursive function as n; base case 0 or 2 instead of 1 (wrong arithmetic, partial); calling f n instead of f (- n 1), which never reaches the base case; (* n (f (- n 1))), which copies factorial and computes n! (wrong). Applying Y inside G is wrong: Y is applied once from outside."
+    },
+    {
+      "id": "q5",
+      "answer": 3,
+      "tolerance": 0,
+      "rationale": "Y unfolds once for each call that needs G's body: Y G 2 → G (Y G) 2, which reaches * 2 (Y G 1); Y G 1 → G (Y G) 1, which reaches * 2 (* 1 (Y G 0)); Y G 0 → G (Y G) 0, which returns 1 from the base case without using its own Y G. That is 3 unfoldings, and the result is 2. An answer of 2 forgets that the base case n = 0 still needs Y G 0 to unfold into G before G can test n. An answer of 4 counts an unfolding for the unused Y G in the base case's else branch, which normal order never reduces (or believes Y unfolds eagerly). An answer of 1 thinks Y unfolds only at the start."
+    },
+    {
+      "id": "q6",
+      "answer": "The function passed to Y has no λf parameter for the self-call; it refers to FAC by name, which is free in the term because lambda terms cannot name themselves.",
+      "accepted": [
+        "FAC is a free variable inside the term; the self-call must be a parameter f, as in λf.λn. ...",
+        "It refers to FAC by name instead of taking the recursive function as a parameter, and Y would pass that function as n.",
+        "The body uses FAC, which is not bound anywhere, and it lacks the λf. that Y needs to hand it the recursive function.",
+        "missing λf; FAC is free"
+      ],
+      "rationale": "Y G works only if G takes the recursive function as its first argument; here the first (and only) parameter is n, so Y would bind the recursive function to n, and FAC inside the body is a free variable, since there are no names in the lambda calculus (M4). A complete answer names either point: the free FAC, or the missing λf parameter (best: both). An answer saying only 'it is circular' without saying why is partial. An answer blaming the base case or the arithmetic is wrong. An answer saying Y must also be applied inside is wrong."
+    },
+    {
+      "id": "q7",
+      "answer": "No. JavaScript is call by value, so x(x) is evaluated before f is called, again and again, while building g's argument; g's body, and so its base case, never runs.",
+      "accepted": [
+        "no; the overflow happens while evaluating x(x) before g is ever entered",
+        "No, because the argument x(x) is evaluated eagerly and loops before the base case is tested; Y needs the self-application wrapped in a lambda, as in Z.",
+        "No. The stack overflows inside Y, building the argument x(x) forever, so changing the base case changes nothing.",
+        "no, the base case is never reached"
+      ],
+      "rationale": "Under call by value, Y(g) evaluates f(x(x)), which first evaluates x(x), which evaluates f(x(x)) again, so the stack grows before g runs even once; Y(g) overflows before 5 is passed in. Changing the base case cannot help (M5). Answering 'yes' shows M5. 'No' with no reason or a wrong reason (for example, 'n <= 1 and n === 0 are equivalent for 5') is partial: right verdict, but the reason misses where the loop is. Mentioning Z or the λv wrapper as the fix is a good extra but not required."
+    },
+    {
+      "id": "q8",
+      "answer": "d",
+      "rationale": "d is the Z combinator: the self-application x x is wrapped in λv, so G receives a lambda, which call by value treats as a finished value; x x is reduced only when G calls f with an argument. a is Y: under call by value its argument (λx.f (x x))(λx.f (x x)) is reduced before f is applied, forever (M5 shows up when learners expect the base case to stop it). b wraps the whole Y body instead of the self-application: Z' G is a value, but when it is applied to 5, (λx.G (x x))(λx.G (x x)) is evaluated as the operator and loops exactly like Y (M7). c is Y rewritten: (λx.x x)(λx.f (x x)) reduces to (λx.f (x x))(λx.f (x x)) and then loops the same way. e applies f only twice and has no self-application, so it is not recursive; f's inner call receives f itself, not the recursive function. f has v free, so it is not a well-formed combinator, and x x is still reduced eagerly.",
+      "distractors": {
+        "a": "M5",
+        "b": "M7"
+      }
+    }
+  ]
+}

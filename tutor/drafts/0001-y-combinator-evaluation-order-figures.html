@@ -1,0 +1,234 @@
+<!-- Figure 1 | Section 1, Normal order versus applicative order, worked example | two reduction traces side by side | why: shows the same term finishing under one strategy and looping under the other | animated -->
+<figure>
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="f1-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f1-title">The term (λx.1) Ω reduced two ways: normal order reaches 1 in one step, applicative order reduces Ω to itself forever.</title>
+<style>
+.f1-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f1-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){.f1-loop{animation:f1-march 3s linear infinite}@keyframes f1-march{to{stroke-dashoffset:-28}}}
+</style>
+<defs>
+<marker id="f1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+<marker id="f1-aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--warn)"/></marker>
+</defs>
+<text class="f1-s" x="160" y="26" text-anchor="middle" style="font-weight:bold">Normal order</text>
+<text class="f1-s" x="480" y="26" text-anchor="middle" style="font-weight:bold;fill:var(--warn)">Applicative order</text>
+<line x1="320" y1="40" x2="320" y2="240" style="stroke:var(--rule)" stroke-width="2"/>
+<rect x="60" y="50" width="200" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f1-t" x="160" y="77" text-anchor="middle">(λx.1) Ω</text>
+<line x1="160" y1="92" x2="160" y2="148" style="stroke:currentColor" stroke-width="2" marker-end="url(#f1-ah)"/>
+<text class="f1-s" x="172" y="125">outside first</text>
+<rect x="110" y="152" width="100" height="40" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f1-t" x="160" y="179" text-anchor="middle" style="fill:var(--ok)">1</text>
+<text class="f1-s" x="160" y="226" text-anchor="middle" style="fill:var(--ok)">done: normal form</text>
+<rect x="380" y="50" width="200" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f1-t" x="480" y="77" text-anchor="middle">(λx.1) Ω</text>
+<line x1="480" y1="92" x2="480" y2="148" style="stroke:currentColor" stroke-width="2" marker-end="url(#f1-ah)"/>
+<text class="f1-s" x="492" y="125">Ω → Ω</text>
+<rect x="380" y="152" width="200" height="40" rx="6" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f1-t" x="480" y="179" text-anchor="middle">(λx.1) Ω</text>
+<path class="f1-loop" d="M580 172 C628 172 628 70 582 70" fill="none" style="stroke:var(--warn)" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#f1-aw)"/>
+<text class="f1-s" x="480" y="226" text-anchor="middle" style="fill:var(--warn)">inside first: never ends</text>
+</svg>
+<figcaption>Figure 1. Here Ω stands for (λx.x x)(λx.x x). Normal order applies the outer λx.1 and never touches Ω, so it finishes with 1; applicative order must reduce the argument Ω first, and Ω reduces to itself forever.</figcaption>
+</figure>
+
+<!-- Figure 2 | Section 1, Common Mix-Ups: "different strategies give different answers" and "applicative order is always at least as good" | right and wrong | why: separates what a strategy can change (whether and how fast you finish) from what it cannot (the value) -->
+<figure>
+<svg viewBox="0 0 640 330" role="img" aria-labelledby="f2-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f2-title">Wrong picture: the two strategies can give different values such as 1 and 2. Right picture: they give 1 or no answer, never a different value, and each strategy can cost more in some terms.</title>
+<style>
+.f2-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f2-s{font-size:18px;fill:currentColor}
+</style>
+<defs>
+<marker id="f2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<rect x="4" y="4" width="632" height="150" rx="8" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f2-s" x="18" y="30" style="fill:var(--warn);font-weight:bold">Wrong: the strategy can change the answer</text>
+<rect x="20" y="62" width="150" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f2-t" x="95" y="89" text-anchor="middle">(λx.1) Ω</text>
+<line x1="172" y1="72" x2="318" y2="60" style="stroke:currentColor" stroke-width="2" marker-end="url(#f2-ah)"/>
+<line x1="172" y1="92" x2="318" y2="116" style="stroke:currentColor" stroke-width="2" marker-end="url(#f2-ah)"/>
+<text class="f2-s" x="190" y="52">normal</text>
+<text class="f2-s" x="190" y="136">applicative</text>
+<rect x="322" y="40" width="70" height="40" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f2-t" x="357" y="67" text-anchor="middle">1</text>
+<rect x="322" y="100" width="70" height="40" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f2-t" x="357" y="127" text-anchor="middle" style="fill:var(--warn)">2 ?</text>
+<text class="f2-s" x="410" y="95" style="fill:var(--warn)">two values: impossible</text>
+<rect x="4" y="170" width="632" height="156" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f2-s" x="18" y="196" style="fill:var(--ok);font-weight:bold">Right: same value, or one strategy never finishes</text>
+<rect x="20" y="228" width="150" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f2-t" x="95" y="255" text-anchor="middle">(λx.1) Ω</text>
+<line x1="172" y1="238" x2="318" y2="226" style="stroke:currentColor" stroke-width="2" marker-end="url(#f2-ah)"/>
+<line x1="172" y1="258" x2="318" y2="282" style="stroke:currentColor" stroke-width="2" marker-end="url(#f2-ah)"/>
+<text class="f2-s" x="190" y="218">normal</text>
+<text class="f2-s" x="190" y="302">applicative</text>
+<rect x="322" y="206" width="70" height="40" rx="6" style="fill:none;stroke:var(--ok)" stroke-width="2"/>
+<text class="f2-t" x="357" y="233" text-anchor="middle" style="fill:var(--ok)">1</text>
+<rect x="322" y="266" width="70" height="40" rx="6" style="fill:none;stroke:var(--ok);stroke-dasharray:6 4" stroke-width="2"/>
+<text class="f2-t" x="357" y="293" text-anchor="middle" style="fill:var(--ok)">∞</text>
+<text class="f2-s" x="410" y="226" style="fill:var(--ok)">never a different</text>
+<text class="f2-s" x="410" y="248" style="fill:var(--ok)">value</text>
+<text class="f2-s" x="410" y="290">applicative can lose</text>
+<text class="f2-s" x="410" y="314">(λx.x+x)(2*3): normal loses</text>
+</svg>
+<figcaption>Figure 2. Mix-ups: "different strategies give different answers" and "applicative order is never worse." Look at the box under applicative order: it can be "no answer" (∞) but never a second value, and normal order pays too when it copies an argument, as in (λx.x+x)(2*3), which multiplies twice.</figcaption>
+</figure>
+
+<!-- Figure 3 | Section 2, The Y combinator, worked example | the unfolding of Y G and the normal-order trace of Y G 1 | why: shows Y G producing a copy of itself on demand while the trace steps through factorial of 1 | animated -->
+<figure>
+<svg viewBox="0 0 640 430" role="img" aria-labelledby="f3-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f3-title">Top: Y G becomes W W, which becomes G applied to W W, where W is λx.G(x x). Below: the seven lines of the normal-order trace of Y G 1, ending in 1.</title>
+<style>
+.f3-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f3-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){.f3-hl{animation:f3-walk 7s steps(1,end) infinite}
+@keyframes f3-walk{0%{transform:translateY(0)}14.28%{transform:translateY(40px)}28.57%{transform:translateY(80px)}42.85%{transform:translateY(120px)}57.14%{transform:translateY(160px)}71.42%{transform:translateY(200px)}85.71%{transform:translateY(240px)}}}
+</style>
+<defs>
+<marker id="f3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<text class="f3-s" x="10" y="24" style="font-weight:bold">Y unfolds once (W = λx.G(x x))</text>
+<rect x="10" y="38" width="70" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f3-t" x="45" y="64" text-anchor="middle">Y G</text>
+<line x1="82" y1="57" x2="128" y2="57" style="stroke:currentColor" stroke-width="2" marker-end="url(#f3-ah)"/>
+<rect x="132" y="38" width="90" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f3-t" x="177" y="64" text-anchor="middle">W W</text>
+<line x1="224" y1="57" x2="270" y2="57" style="stroke:currentColor" stroke-width="2" marker-end="url(#f3-ah)"/>
+<rect x="274" y="38" width="130" height="38" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f3-t" x="339" y="64" text-anchor="middle">G (W W)</text>
+<text class="f3-s" x="420" y="57" style="fill:var(--ok)">G's argument is a copy of</text>
+<text class="f3-s" x="420" y="79" style="fill:var(--ok)">what Y G just became</text>
+<text class="f3-s" x="10" y="124" style="font-weight:bold">Normal order: Y G 1</text>
+<g class="f3-hl"><rect x="6" y="134" width="410" height="34" rx="6" style="fill:var(--accent);opacity:.18"/></g>
+<text class="f3-t" x="14" y="158">Y G 1</text>
+<text class="f3-t" x="14" y="198">G (Y G) 1</text>
+<text class="f3-s" x="430" y="198">Y unfolds</text>
+<text class="f3-t" x="14" y="238">IF (= 1 0) 1 (* 1 (Y G 0))</text>
+<text class="f3-s" x="430" y="238">G applied, n = 1</text>
+<text class="f3-t" x="14" y="278">* 1 (Y G 0)</text>
+<text class="f3-s" x="430" y="278">IF: n is not 0</text>
+<text class="f3-t" x="14" y="318">* 1 (G (Y G) 0)</text>
+<text class="f3-s" x="430" y="318">Y unfolds, n = 0</text>
+<text class="f3-t" x="14" y="358">* 1 1</text>
+<text class="f3-s" x="430" y="358">IF: n = 0 gives 1</text>
+<text class="f3-t" x="14" y="398" style="fill:var(--ok);font-weight:bold">1</text>
+<text class="f3-s" x="430" y="398">* 1 1 = 1</text>
+<line x1="3" y1="172" x2="3" y2="404" style="stroke:var(--rule)" stroke-width="0"/>
+</svg>
+<figcaption>Figure 3. Normal order never reduces Y G until G asks for it: each time G's body needs the recursive call, Y G unfolds once more, and the IF with n = 0 finally returns 1. The shaded line steps down the trace.</figcaption>
+</figure>
+
+<!-- Figure 4 | Section 2, Common Mix-Ups: "Y G reduces to exactly G (Y G)" and "Y makes the function call itself by name" | right and wrong | why: shows that the copy W W, not the text Y G or a name, sits where G's f points -->
+<figure>
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="f4-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f4-title">Wrong: Y G becomes G (Y G), with Y G reappearing as a named call. Right: Y G becomes G (W W), where f holds a nameless copy W W.</title>
+<style>
+.f4-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f4-s{font-size:18px;fill:currentColor}
+</style>
+<rect x="4" y="4" width="632" height="132" rx="8" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f4-s" x="18" y="30" style="fill:var(--warn);font-weight:bold">Wrong: the text Y G comes back, a hidden name</text>
+<rect x="20" y="50" width="100" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f4-t" x="70" y="77" text-anchor="middle">G (</text>
+<rect x="124" y="50" width="90" height="40" rx="6" style="fill:var(--warn-soft);stroke:var(--warn);stroke-dasharray:6 4" stroke-width="2"/>
+<text class="f4-t" x="169" y="77" text-anchor="middle" style="fill:var(--warn)">Y G</text>
+<rect x="218" y="50" width="30" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f4-t" x="233" y="77" text-anchor="middle">)</text>
+<text class="f4-s" x="20" y="120" style="fill:var(--warn)">believed: f is the name Y G, looked up by name</text>
+<rect x="4" y="152" width="632" height="144" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f4-s" x="18" y="178" style="fill:var(--ok);font-weight:bold">Right: a nameless copy W W is what G receives as f</text>
+<rect x="20" y="198" width="100" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f4-t" x="70" y="225" text-anchor="middle">G (</text>
+<rect x="124" y="198" width="90" height="40" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f4-t" x="169" y="225" text-anchor="middle" style="fill:var(--ok)">W W</text>
+<rect x="218" y="198" width="30" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f4-t" x="233" y="225" text-anchor="middle">)</text>
+<text class="f4-s" x="270" y="215">W = λx.G(x x)</text>
+<text class="f4-s" x="270" y="239" style="font-size:16px"> </text>
+<text class="f4-s" x="20" y="268" style="fill:var(--ok)">every variable is bound; calling f runs W W, which rebuilds</text>
+<text class="f4-s" x="20" y="288" style="fill:var(--ok)">G (W W) on demand</text>
+</svg>
+<figcaption>Figure 4. Mix-ups: "Y G reduces to exactly G (Y G)" and "Y calls itself by name." Look at what sits in the parentheses: the real result holds the copy W W, with no Y and no name, and the copying is done by self-application x x.</figcaption>
+</figure>
+
+<!-- Figure 5 | Section 3, Applicative order breaks Y; Z fixes it, worked example | Y's growing chain versus Z stopping at a lambda | why: shows exactly where call by value loops for Y and why Z lets G run | animated -->
+<figure>
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="f5-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f5-title">Under call by value, Y G keeps building G(G(G(W W))) without ever running G. Z G produces G applied to a lambda, which counts as a finished value, so G runs.</title>
+<style>
+.f5-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f5-s{font-size:18px;fill:currentColor}
+@media (prefers-reduced-motion: no-preference){
+.f5-a{animation:f5-a 6s infinite}.f5-b{animation:f5-b 6s infinite}.f5-c{animation:f5-c 6s infinite}
+@keyframes f5-a{0%,15%{opacity:0}25%,100%{opacity:1}}
+@keyframes f5-b{0%,40%{opacity:0}50%,100%{opacity:1}}
+@keyframes f5-c{0%,65%{opacity:0}75%,100%{opacity:1}}}
+</style>
+<defs>
+<marker id="f5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<rect x="4" y="4" width="632" height="136" rx="8" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-s" x="18" y="30" style="fill:var(--warn);font-weight:bold">Y under call by value: the argument W W is reduced first</text>
+<rect x="14" y="48" width="80" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f5-t" x="54" y="74" text-anchor="middle">Y G</text>
+<g class="f5-a"><line x1="96" y1="67" x2="124" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="128" y="48" width="110" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="183" y="74" text-anchor="middle">G(W W)</text></g>
+<g class="f5-b"><line x1="240" y1="67" x2="268" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="272" y="48" width="150" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="347" y="74" text-anchor="middle">G(G(W W))</text></g>
+<g class="f5-c"><line x1="424" y1="67" x2="452" y2="67" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="456" y="48" width="170" height="38" rx="6" style="fill:none;stroke:var(--warn)" stroke-width="2"/>
+<text class="f5-t" x="541" y="74" text-anchor="middle">G(G(G(W W)))…</text></g>
+<text class="f5-s" x="18" y="116" style="fill:var(--warn)">W W is a redex, so it goes first; G never runs, n = 0 is never tested</text>
+<rect x="4" y="156" width="632" height="140" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f5-s" x="18" y="182" style="fill:var(--ok);font-weight:bold">Z under call by value: the argument is a lambda, already a value</text>
+<rect x="14" y="200" width="80" height="38" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f5-t" x="54" y="226" text-anchor="middle">Z G</text>
+<line x1="96" y1="219" x2="124" y2="219" style="stroke:currentColor" stroke-width="2" marker-end="url(#f5-ah)"/>
+<rect x="128" y="200" width="250" height="38" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f5-t" x="253" y="226" text-anchor="middle">G (λv. W' W' v)</text>
+<text class="f5-s" x="394" y="226" style="fill:var(--ok)">G runs now</text>
+<text class="f5-s" x="18" y="270" style="fill:var(--ok)">W' W' is reduced only when G calls f with a value v</text>
+<text class="f5-s" x="18" y="290" style="fill:var(--ok);font-size:16px">(W' = λx.G(λv.x x v))</text>
+</svg>
+<figcaption>Figure 5. Under call by value, Y's argument W W is reduced before G is applied, so the chain grows without G ever running; Z hides the same self-application behind λv, a lambda that counts as finished, so G runs and calls it only when it needs to.</figcaption>
+</figure>
+
+<!-- Figure 6 | Section 3, Common Mix-Ups: "the base case stops Y's loop in a strict language" and "Z computes something different from Y" | right and wrong | why: shows the loop happens before G runs, and that Z differs from Y by one eta-expansion only -->
+<figure>
+<svg viewBox="0 0 640 340" role="img" aria-labelledby="f6-title" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-width:640px">
+<title id="f6-title">Wrong: the base case n = 0 stops the loop. Right: the loop runs before G starts, so the n = 0 test is never reached. Bottom: Y and Z differ only by x x versus λv.x x v, and give the same result where both finish.</title>
+<style>
+.f6-t{font-size:18px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:currentColor}
+.f6-s{font-size:18px;fill:currentColor}
+</style>
+<defs>
+<marker id="f6-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:currentColor"/></marker>
+</defs>
+<rect x="4" y="4" width="632" height="104" rx="8" style="fill:var(--warn-soft);stroke:var(--warn)" stroke-width="2"/>
+<text class="f6-s" x="18" y="30" style="fill:var(--warn);font-weight:bold">Wrong: the base case stops the loop</text>
+<rect x="20" y="46" width="200" height="40" rx="6" style="fill:none;stroke:currentColor" stroke-width="2"/>
+<text class="f6-t" x="120" y="73" text-anchor="middle">G tests n = 0</text>
+<line x1="222" y1="66" x2="290" y2="66" style="stroke:currentColor" stroke-width="2" marker-end="url(#f6-ah)"/>
+<text class="f6-s" x="300" y="73" style="fill:var(--warn)">loop stops</text>
+<rect x="4" y="120" width="632" height="112" rx="8" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f6-s" x="18" y="146" style="fill:var(--ok);font-weight:bold">Right: the loop is before G starts</text>
+<rect x="20" y="162" width="250" height="40" rx="6" style="fill:var(--ok-soft);stroke:var(--ok)" stroke-width="2"/>
+<text class="f6-t" x="145" y="189" text-anchor="middle">build argument W W</text>
+<path d="M270 172 C300 172 300 154 270 154" fill="none" style="stroke:var(--ok)" stroke-width="2.5" marker-end="url(#f6-ah)"/>
+<text class="f6-s" x="316" y="165" style="fill:var(--ok)">repeats forever</text>
+<rect x="400" y="162" width="220" height="40" rx="6" style="fill:none;stroke:var(--muted);stroke-dasharray:6 4" stroke-width="2"/>
+<text class="f6-t" x="510" y="189" text-anchor="middle" style="fill:var(--muted)">G: n = 0 ?</text>
+<text class="f6-s" x="18" y="222" style="fill:var(--ok)">G never starts, so n = 0 is never tested</text>
+<rect x="4" y="244" width="632" height="92" rx="8" style="fill:none;stroke:var(--rule)" stroke-width="2"/>
+<text class="f6-s" x="18" y="270" style="font-weight:bold">Z is Y with one change; results match where both finish</text>
+<text class="f6-t" x="18" y="298">Y: f (x x)</text>
+<text class="f6-t" x="268" y="298">Z: f (<tspan style="fill:var(--accent);font-weight:bold">λv. x x v</tspan>)</text>
+<text class="f6-s" x="18" y="324">Python, factorial of 5: Y gives RecursionError, Z gives 120</text>
+</svg>
+<figcaption>Figure 6. Mix-ups: "the base case stops Y's loop in a strict language" and "Z computes something different from Y." Look at the order: the loop builds G's argument before G runs, and the highlighted λv is the only difference between Y and Z.</figcaption>
+</figure>
